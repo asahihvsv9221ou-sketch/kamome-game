@@ -5427,10 +5427,14 @@ button.cell.fillable.chosen .cell-badge.chosen{
    バーの中には金額だけを直接書き込み、課税札も従来どおり
    バーの中の金額の横に置く。増減チップは名前の行に重ならないよう、
    バーの内側寄りから浮かび上がる位置に寄せる */
-.race{gap:2px}
+.race{gap:1px}
 .race-names{display:flex;align-items:baseline;justify-content:space-between;
-  gap:8px;padding:0 4px;min-width:0}
-.race-names .actor-name{font-size:12.5px;line-height:1.3}
+  gap:8px;padding:0 4px;min-width:0;line-height:1.15}
+.race-names .actor-name{font-size:12.5px;line-height:1.15}
+/* 名前の行の上の間隔を詰める: 中央帯の行間（ラウンド表示の行と
+   名前の行の間）を最小にし、名前の行自体も行ボックスを詰めて、
+   ラウンド表示の行と同程度以下の高さに収める */
+.center{gap:2px}
 .race .race-actor .floaters{top:-6px}
 @media (min-width:760px){
   .race-names .actor-name{font-size:13.5px}
