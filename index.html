@@ -5149,11 +5149,11 @@ button.cl-cell.pending:active{transform:none}
     inset 0 1px 0 rgba(255,255,255,.65),
     0 2px 5px rgba(0,0,0,.35)}
 
-/* ===== 割り当て済みマスの数字: 白文字で消えないようにする =====
-   割り当て状態は金の枠で示し、数字の文字色は地の上で読める
-   濃い色のままにする（メイン表示の選択済みマスと、簡略表示の
-   選択済み印の両方）。以前は選択済みの指定で文字色が白になり、
-   平らなマスの明るい地に溶けて数字が見えなくなっていた */
+/* ===== 割り当て済みマスの数字: 地の色に対して読める色にする =====
+   割り当て状態は濃茶の地で示し（末尾の上書きブロック）、数字は
+   その地の上で読めるクリーム色にする（メイン表示の選択済み
+   マスと、簡略表示の選択済み印の両方）。ここでの指定は末尾の
+   ブロックで上書きされる */
 button.cell.fillable.chosen{color:var(--ink)}
 .mini-player .cell.chosen-mark{color:var(--ink)}
 
@@ -5182,13 +5182,29 @@ button.cell.fillable.exact{
   color:#2e2000;
   z-index:3}
 button.cell.fillable.exact .cell-num{font-weight:900;color:#2e2000}
+/* 完全一致＋割り当て済み: 金の地と墨色数字は完全一致のまま残し、
+   割り当て済みであることは濃茶の太枠と濃茶の下帯で示す。
+   下の .chosen ブロック（濃茶の地）より詳細度で勝たせ、金の地が
+   濃茶に上書きされないようにする。3状態の区別は:
+   完全一致のみ=金の地＋金の枠／割り当て済みのみ=濃茶の地＋
+   クリーム数字／両方=金の地＋墨色数字＋濃茶の太枠と下帯 */
 button.cell.fillable.exact.chosen{
+  background-color:var(--gold);
+  background-image:linear-gradient(180deg,
+    rgba(255,255,255,.38) 0,rgba(255,255,255,0) 52%,
+    rgba(90,58,0,.20) 100%);
+  border:3.5px solid #2e1a08;
   box-shadow:
     inset 0 0 0 2px #ffe9a8,
     inset 0 -4px 0 rgba(122,82,5,.55),
     0 0 0 2px var(--gold),
-    0 0 16px rgba(201,138,18,.8);
-  outline:3.5px solid #7a5205;outline-offset:-2px}
+    0 0 12px rgba(201,138,18,.65);
+  color:#2e2000;
+  z-index:3}
+button.cell.fillable.exact.chosen .cell-num{color:#2e2000;
+  text-decoration-color:#2e1a08}
+button.cell.fillable.exact.chosen .cell-badge.chosen{
+  background:#2e1a08}
 /* 数字下の帯は全マスとも文字なし・色だけにする（「★300」の
    ような文字は付けない）。帯は種類を示す色帯のままにし、
    中に文字が入っても見えないよう文字サイズをゼロにする */
@@ -5199,39 +5215,47 @@ button.cell.fillable.chosen .cell-badge.chosen{
   height:6px !important;min-height:6px;
   font-size:0 !important;line-height:0 !important;
   padding:0 !important;color:transparent;overflow:hidden}
-/* ===== 割り当て済みマス: 文字なしで「割り当てた」ことが分かる形 =====
-   駒を割り当てたマス（.chosen）は、完全一致かどうかによらず
-   一律に金のベタ塗り＋濃い金の太枠＋内側の明るい縁＋下辺の
-   太い濃茶の帯で示す。まだ割り当てていない置けるマス（地は
-   紙色のまま、枠は細い色枠）とは色・枠・帯の太さがはっきり
-   違うので、文字がなくても割り当て済みだと一目で分かる。
-   数字は金の地の上で読める濃い墨色のままにする（白文字に
-   しない）。簡略表示の割り当て印（.chosen-mark）も同じ
-   金＋濃い金の太枠にそろえる。点滅・震えは使わない */
+/* ===== 割り当て済みマス: 完全一致の金と被らない濃茶で示す =====
+   駒を割り当てたマス（.chosen）は濃茶のベタ塗り＋ひときわ濃い
+   茶の太枠＋内側の明るい縁＋下辺の淡いクリーム色の太帯で示す。
+   ただし完全一致でもあるマス（.exact.chosen）は上のブロックが
+   優先し、金の地＋墨色数字＋濃茶の太枠・下帯になる。どちらの
+   場合も数字には横線を引いて「潰した」ことを示す。
+   完全一致の金のベタ塗りとは地の色がまったく違うので、両者が
+   一目で区別できる。数字は濃茶の地の上で読めるクリーム色に
+   する。まだ割り当てていない置けるマス（地は紙色のまま、枠は
+   細い色枠）ともはっきり違う。簡略表示の割り当て印
+   （.chosen-mark）も同じ濃茶＋クリーム数字にそろえる。
+   点滅・震えは使わない */
 button.cell.fillable.chosen{
-  background-color:var(--gold);
+  background-color:#4a2c12;
   background-image:linear-gradient(180deg,
-    rgba(255,255,255,.38) 0,rgba(255,255,255,0) 52%,
-    rgba(90,58,0,.20) 100%);
-  border:3px solid #7a5205;
+    rgba(255,236,200,.22) 0,rgba(255,236,200,0) 52%,
+    rgba(0,0,0,.30) 100%);
+  border:3px solid #2e1a08;
   box-shadow:
-    inset 0 0 0 2px #ffe9a8,
-    inset 0 -5px 0 rgba(122,82,5,.55),
-    0 0 0 2px var(--gold),
-    0 0 14px rgba(201,138,18,.75);
-  color:#2e2000;
-  outline:3px solid #7a5205;outline-offset:-2px;
+    inset 0 0 0 2px rgba(240,220,176,.55),
+    inset 0 -5px 0 rgba(0,0,0,.42),
+    0 0 0 1.5px #2e1a08;
+  color:#fff6e3;
+  outline:3px solid #2e1a08;outline-offset:-2px;
   z-index:3}
-button.cell.fillable.chosen .cell-num{font-weight:900;color:#2e2000}
+/* 割り当て済みの数字は横線で潰す（実物のロトで数字を潰す表現）。
+   濃茶の地の上では金の線、完全一致の金の地の上では濃茶の線
+   （上の .exact.chosen .cell-num で色だけ差し替える） */
+button.cell.fillable.chosen .cell-num{font-weight:900;color:#fff6e3;
+  text-decoration:line-through;text-decoration-thickness:3px;
+  text-decoration-color:#f0c35c}
 button.cell.fillable.chosen .cell-badge.chosen{
-  height:9px !important;min-height:9px;background:#7a5205}
+  height:9px !important;min-height:9px;background:#f5e7c8}
 .mini-player .cell.chosen-mark{
-  background-color:var(--gold);color:#2e2000;
-  border:2.5px solid #7a5205;
-  box-shadow:inset 0 0 0 1.5px #ffe9a8,
-    inset 0 -3px 0 rgba(122,82,5,.6);
-  outline:3px solid #7a5205;outline-offset:-1px;
-  font-weight:900;opacity:1}
+  background-color:#4a2c12;color:#fff6e3;
+  border:2.5px solid #2e1a08;
+  box-shadow:inset 0 0 0 1.5px rgba(240,220,176,.55),
+    inset 0 -3px 0 rgba(0,0,0,.42);
+  outline:3px solid #2e1a08;outline-offset:-1px;
+  font-weight:900;opacity:1;
+  text-decoration:line-through;text-decoration-thickness:2px}
 /* 簡略表示・相手カード・手札確認の完全一致印も同じ金のベタ塗りに
    そろえる（従来は白文字で金の地に溶けていたので墨色にする） */
 .mini-player .cell.match-exact,.cards.enemy .cell.match-exact,
@@ -5249,6 +5273,11 @@ button.cell.fillable.chosen .cell-badge.chosen{
     inset 0 -3px 0 rgba(122,82,5,.6);
   outline:2.5px solid #7a5205;outline-offset:-1px;
   font-weight:900;opacity:1}
+/* 簡略表示でも完全一致＋割り当て済みは金の地＋墨色数字のまま、
+   枠だけ濃茶にして割り当て済みを示す（数字の横線は
+   .chosen-mark 側の指定が効く） */
+.mini-player .cell.exact-mark.chosen-mark{
+  border-color:#2e1a08;outline-color:#2e1a08}
 .hand-grid .cell.exact-open{
   background-color:var(--gold);color:#2e2000;
   border:2px solid #7a5205;
