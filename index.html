@@ -4023,11 +4023,11 @@ button.draw-big-keg.rerollable:focus-visible{
   font-size:10.5px;font-weight:900;line-height:1.55;min-height:22px}
 .effect-btn:active{transform:translateY(1px)}
 .cards.enemy .effect-btn{font-size:10px;padding:0 7px;min-height:20px}
-/* 印刷された数字: 明朝系で、少しだけインクのにじみを付ける */
+/* 数字は装飾なしの通常表示: 明朝やインクのにじみ（text-shadow）は
+   使わず、太いゴシックでそのまま読める形にする */
 .cell,.big-num-chip,.hands-piece b{
-  font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",
-    Georgia,serif;
-  text-shadow:0 .4px 0 color-mix(in srgb,currentColor 35%,transparent)}
+  font-family:"Zen Maru Gothic","Noto Sans JP",sans-serif;
+  font-weight:900;text-shadow:none}
 .cell{border-style:dotted}
 button.cell.fillable{border-style:solid}
 .cell.blank{border-style:none}
@@ -4184,6 +4184,56 @@ button.cell.fillable{border-style:solid}
       font-size:15px}
   }
 }
+
+/* ===== 補充カードのはみ出し修正・お金ゲージの色分けと透け =====
+   補充: 中のカード（.card）は「高さ100%＋比率2.55/1」で幅が
+   高さ×2.55（150px×2.55=382px）になり、入れ物（画面幅−余白で
+   約342px）より横に長くはみ出していた。カードの幅は入れ物の
+   幅100%に固定し、比率は外側（.refill-choice）だけが持つ形にして、
+   どの画面幅でもカードが画面内に縮尺されて収まるようにする */
+.refill-choices{width:100%;max-width:100%}
+.refill-choice{width:min(560px,100%);max-width:100%}
+.refill-choice .card{width:100%;max-width:100%;height:100%;
+  aspect-ratio:auto}
+.flip-face{overflow:hidden}
+/* お金ゲージ: 相手=はっきりした赤、あなた=はっきりした緑。
+   色だけでなく模様も変える（相手=斜線／あなた=点模様）ので、
+   色の見分けがつきにくい場合でも模様と位置で区別できる。
+   名前・金額の文字色も同じ赤／緑にそろえる */
+.race-fill.foe{background:
+  repeating-linear-gradient(45deg,rgba(255,255,255,.28) 0 6px,
+    transparent 6px 13px),
+  linear-gradient(180deg,#ef4a3d,#c22418)}
+.race-fill.me{background:
+  radial-gradient(rgba(255,255,255,.38) 1.4px,transparent 1.9px),
+  linear-gradient(180deg,#2fbf71,#0e7a3c);
+  background-size:10px 10px,auto}
+/* 0対0でも左右の色味と模様の向きで相手／あなたが分かるようにする */
+.race-track.zero .race-fill.foe{background:
+  repeating-linear-gradient(45deg,rgba(210,40,25,.38) 0 7px,
+    rgba(210,40,25,.14) 7px 14px),
+  var(--cell-blank)}
+.race-track.zero .race-fill.me{background:
+  repeating-linear-gradient(-45deg,rgba(15,150,70,.38) 0 7px,
+    rgba(15,150,70,.14) 7px 14px),
+  var(--cell-blank)}
+.race-marker.foe .race-coin{background:
+  radial-gradient(circle at 35% 30%,#f26d5f,#c22418 75%)}
+.race-marker.me .race-coin{background:
+  radial-gradient(circle at 35% 30%,#4cc987,#0e7a3c 75%)}
+.race-actor.foe .actor-name,.race-actor.foe .scorenum{color:var(--accent)}
+.race-actor.me .actor-name,.race-actor.me .scorenum{color:var(--good)}
+.race-actor.foe .actor-name::before{color:var(--accent)}
+.race-actor.me .actor-name::after{color:var(--good)}
+/* ゲージに載る表示（名前・金額の銘板、課税札、増減チップ）は
+   地を半透明にして、後ろのゲージ本体が透けて見えるようにする。
+   文字自体は不透明のままにして読みやすさは保つ */
+.race .race-id{background:color-mix(in srgb,var(--panel2) 62%,transparent);
+  border-color:color-mix(in srgb,var(--line) 55%,transparent)}
+.race .badge-shield{background:color-mix(in srgb,var(--shield) 68%,transparent)}
+.race .badge-shield.zero{opacity:1;color:var(--sub-strong);
+  background:color-mix(in srgb,var(--cell-blank) 68%,transparent)}
+.race .floater{background:color-mix(in srgb,var(--panel2) 75%,transparent)}
 
 </style>
 </head>
@@ -6354,20 +6404,43 @@ function decideDoubleUse(score,bonus){
   if(isFinalRound()&&total>=3)return true;
   return false;
 }
-/* トリックで交換できる駒: 自分側は選択中の駒と残り駒を除く。
-   相手側は残り駒を除く（集中で取った駒は交換の対象にしない） */
+/* すでに行き先を割り当て済みの駒。トリックの交換対象にはしない
+   （割り当てた駒まで入れ替わると、決めた配置が壊れてしまうため）。
+   あなたは選択中の割り当て（置く・破棄）と強制割当の選択、
+   相手は予定（G.enemyPlan）で置く・破棄が決まっている駒 */
+function trickAssignedIndices(actorKey){
+  var out={};
+  if(actorKey==="player"){
+    if(G.choice&&G.choice.pieces)
+      Object.keys(G.choice.pieces).forEach(function(k){
+        if(G.choice.pieces[k])out[k]=true;});
+    if(G.choice&&G.choice.focusWild!==null&&
+       G.choice.focusWild!==undefined)
+      out[G.choice.focusWild]=true;
+  }else if(G.enemyPlan&&G.enemyPlan.actions){
+    G.enemyPlan.actions.forEach(function(e){
+      if(e&&(e.type==="fill"||e.type==="discard")&&
+         e.piece!==null&&e.piece!==undefined)out[e.piece]=true;});
+  }
+  return out;
+}
+/* トリックで交換できる駒: 自分側は選択中の駒と残り駒と
+   割り当て済みの駒を除く。相手側も残り駒と割り当て済みの駒を
+   除く（集中で取った駒は交換の対象にしない） */
 function trickOwnCandidates(actorKey,selectedPiece){
   if(!G.draft||!G.draft.picks)return [];
   var leftover=G.draft.leftover;
+  var assigned=trickAssignedIndices(actorKey);
   return (G.draft.picks[actorKey]||[]).filter(function(i){
-    return i!==selectedPiece&&i!==leftover;});
+    return i!==selectedPiece&&i!==leftover&&!assigned[i];});
 }
 function trickFoeCandidates(actorKey){
   var foeKey=actorKey==="player"?"enemy":"player";
   if(!G.draft||!G.draft.picks)return [];
   var leftover=G.draft.leftover;
+  var assigned=trickAssignedIndices(foeKey);
   return (G.draft.picks[foeKey]||[]).filter(function(i){
-    return i!==leftover;});
+    return i!==leftover&&!assigned[i];});
 }
 function performTrick(actorKey,selectedPiece){
   var actor=G[actorKey];
@@ -8608,7 +8681,8 @@ function waitDotsHTML(label){
 
 /* 集中の現在量: ピザ型の円＋枚数の数字（0でも常時表示）。欠片は金1色で、
    塗れた欠片の数と数字がそのまま量を示す（上限5）。
-   自分の分は集中消費ボタンの左隣、相手の分はお金メーターの中。
+   自分の分は集中消費ボタンの左隣だけに出す（相手の集中は
+   お金ゲージの中には入れない）。
    集中が増えたときの飛翔表示・破棄の数字の飛翔先はこの円（data-focus） */
 function focusPipsHTML(actor,opts){
   opts=opts||{};
@@ -8656,14 +8730,10 @@ function raceActorData(actor,isPlayer,fx){
     (agg&&agg.shield>0?" fx-up":
      agg&&agg.shield<0?" fx-down":
      agg&&agg.notes.some(function(n){return n.indexOf("課税")===0;})?" fx-up":"");
-  var focusFx=agg&&agg.focus>0?"fx-up":
-    agg&&agg.focus<0?"fx-down":
-    agg&&agg.notes.some(function(n){return n.indexOf("集中")===0;})?"fx-up":"";
-  /* 相手の集中はこの行に。自分の集中は集中消費ボタンの左隣（focusBarHTML） */
+  /* 集中はお金ゲージの中には出さない。自分の集中は集中消費ボタンの
+     左隣（focusBarHTML）だけに出す */
   var taxHTML='<span class="'+shieldCls+'" data-shield="'+actor.key+
     '" title="課税：'+(isPlayer?"相手":"あなた")+'の儲けからこの金額だけ引く（ラウンド終了で消える、上限'+rub(CFG.shieldMax)+'）" aria-label="'+actor.name+'がかけた課税 −'+rub(shieldDisp)+'（'+(isPlayer?"相手":"あなた")+'の儲けから引く）">'+"課税 −"+rub(shieldDisp)+'</span>';
-  var focusHTML=isPlayer?"":focusPipsHTML(actor,
-    {value:displayStat(actor,"focus"),fxClass:focusFx});
   var amountHTML='<span class="scorenum'+(agg&&agg.score?" fx-pop":"")+
     '" data-amount="'+actor.key+'">'+rub(score)+'</span>';
   /* お金メーターは名前ではなく「相手」「あなた」のまま */
@@ -8671,7 +8741,7 @@ function raceActorData(actor,isPlayer,fx){
     esc(actor.name)+"</span>";
   return {actor:actor,isPlayer:isPlayer,score:score,agg:agg,
     nameHTML:nameHTML,amountHTML:amountHTML,
-    taxHTML:taxHTML,focusHTML:focusHTML,
+    taxHTML:taxHTML,
     shake:G.scoreShake&&G.scoreShake.actorKey===actor.key&&
       Date.now()-G.scoreShake.ts<500};
 }
@@ -8754,7 +8824,7 @@ function raceHTML(){
     '<span class="race-boundary'+(anim?" anim":"")+'"'+
     (anim?' style="'+animVars.slice(1)+'"':"")+'></span>'+
     '<span class="race-actor foe"><span class="race-id">'+
-    foe.nameHTML+foe.amountHTML+'</span>'+me.taxHTML+foe.focusHTML+
+    foe.nameHTML+foe.amountHTML+'</span>'+me.taxHTML+
     '<span class="floaters">'+
     (fx?deltaChipHTML(foe.agg,me.agg,elapsed):"")+'</span></span>'+
     '<span class="race-actor me">'+foe.taxHTML+
