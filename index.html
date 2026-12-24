@@ -1264,7 +1264,11 @@ button.cell.fillable.chosen{outline:3.5px solid var(--gold);outline-offset:-1px;
 .cards.player .main-card .cell{font-size:clamp(15px,calc(var(--usable)*.03),27px)}
 .cards.player .main-card button.cell.fillable .cell-num,
 .cards.player .main-card .cell.pending .cell-num{font-size:clamp(15px,calc(var(--usable)*.028),25px)}
-button.card.mini-player{width:100%;height:100%;text-align:left;padding:5px 7px;cursor:pointer}
+button.card.mini-player{width:100%;height:100%;text-align:left;padding:5px 7px;cursor:pointer;
+  /* 選択中ではない手札は少し暗くして、メイン表示のカードを浮かせる。
+     数字やマークは読める濃さに留める */
+  filter:brightness(.86) saturate(.82);transition:filter .18s ease}
+button.card.mini-player:hover,button.card.mini-player:focus-visible{filter:brightness(.97) saturate(.95)}
 button.card.mini-player:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
 .mini-player .card-head{row-gap:1px}
 .mini-player .card-name{font-size:13.5px}
