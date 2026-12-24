@@ -5416,7 +5416,16 @@ button.cell.fillable.chosen .cell-badge.chosen{
 <script>
 "use strict";
 var IS_SIM = (typeof __LOTO_SIM__ !== "undefined" && __LOTO_SIM__ === true);
-/* ===== 設定（v0.24.1: リロールを使うタイミングを抽選の開示後
+/* ===== 設定（v0.24.2: SEを4種追加した。カード（紙）を選ぶ
+   ときの「ペラッ」という紙めくりの音（配布・補充の選択。木駒の
+   コツンとは別に、ノイズの帯域を一気に上げ下げして合成）、
+   戻るボタン専用の音（柔らかく2音下がる）、スタートを押した
+   ときの音（始める／再戦／普通のロトのはじめる。明るく昇る
+   合図で、クリック音とは分けた）、マイナス効果が発動した
+   ときの音（効果の再生で、課税がかかった・妨害が発動した・
+   儲けが課税で引かれたステップに、低く下がる専用の音）。
+   戻る／スタートの操作はクリック音の対象から外した。
+   v0.24.1: リロールを使うタイミングを抽選の開示後
    から、ドラフトで自分の番に変更した。ドラフト画面で「↻ リロール」
    を押すとモードになり、まだ選ばれていない駒をタップで引き直す
    （使っても自分の番は続く）。相手も自分の番に使い、知らせは
@@ -6074,18 +6083,82 @@ function seItemUse(){
   seKnock(0,1050,0.3,0.06);
   seTone(0.04,1760,0.07,0.25);
 }
+/* 紙の「ペラッ」: ノイズの帯域を一気に上げて落とす、紙をめくる擦れ。
+   木駒のコツン（seFlip）とは別に、カード（紙）を選ぶとき専用 */
+function sePaperSwish(when,dur,vol){
+  var ctx=seCtx,t=ctx.currentTime+when;
+  var src=ctx.createBufferSource(); src.buffer=seNoiseBuf;
+  src.playbackRate.value=1.3+Math.random()*0.3;
+  var bp=ctx.createBiquadFilter(); bp.type="bandpass"; bp.Q.value=0.9;
+  bp.frequency.setValueAtTime(850,t);
+  bp.frequency.exponentialRampToValueAtTime(3400,t+dur*0.45);
+  bp.frequency.exponentialRampToValueAtTime(1100,t+dur);
+  var g=ctx.createGain();
+  g.gain.setValueAtTime(0.0001,t);
+  g.gain.exponentialRampToValueAtTime(vol,t+0.018);
+  g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+  src.connect(bp); bp.connect(g); g.connect(seMaster);
+  src.start(t); src.stop(t+dur+0.02);
+}
+function sePaperFlip(){
+  if(!seAudio())return;
+  sePaperSwish(0,0.17,0.5);
+  sePaperSwish(0.08,0.1,0.2);
+}
+/* 戻るボタン: 柔らかく2音下がる（クリックより低く、短く） */
+function seBack(){
+  if(!seAudio())return;
+  seKnock(0,900,0.16,0.05);
+  seTone(0,587,0.09,0.13);
+  seTone(0.07,440,0.09,0.2);
+}
+/* スタート（始める／再戦）: 明るく昇る短い合図 */
+function seStart(){
+  if(!seAudio())return;
+  seKnock(0,700,0.35,0.08);
+  seTone(0,523,0.11,0.2);
+  seTone(0.08,659,0.11,0.2);
+  seTone(0.16,784,0.12,0.3);
+  seTone(0.24,1046,0.09,0.38);
+}
+/* マイナス効果（課税・妨害・課税で引かれた）が発動: 低く下がる
+   3音に、鈍い唸りを薄く重ねる。お金が減る音（seMoneyLoss）より
+   重く、効果そのものの発動に合わせて鳴らす */
+function seMinusEffect(){
+  if(!seAudio())return;
+  seKnock(0,320,0.32,0.13);
+  seTone(0,392,0.09,0.2);
+  seTone(0.09,311,0.1,0.22);
+  seTone(0.18,233,0.11,0.34);
+  var ctx=seCtx,t=ctx.currentTime;
+  var osc=ctx.createOscillator(); osc.type="sawtooth";
+  osc.frequency.setValueAtTime(196,t);
+  osc.frequency.exponentialRampToValueAtTime(98,t+0.32);
+  var lp=ctx.createBiquadFilter(); lp.type="lowpass";
+  lp.frequency.value=650;
+  var g=ctx.createGain();
+  g.gain.setValueAtTime(0.05,t);
+  g.gain.exponentialRampToValueAtTime(0.001,t+0.34);
+  osc.connect(lp); lp.connect(g); g.connect(seMaster);
+  osc.start(t); osc.stop(t+0.36);
+}
+/* 戻るボタン専用の音を鳴らす操作（「戻る」と書かれたボタン類） */
+var BACK_SE_ACTS=["home-confirm-back","menu-back",
+  "spec-password-back","tut-back","draft-hands-close"];
+/* スタート専用の音を鳴らす操作（始める／再戦／はじめる） */
+var START_SE_ACTS=["home-start-confirm","newgame-confirm","restart",
+  "home-classic","classic-restart"];
 /* クリック音を鳴らす選択系の操作（専用の効果音がある操作は除く） */
-var CLICK_SE_ACTS=["home-continue","home-start","home-start-confirm",
-  "home-confirm-back","home-classic","home-omikuji","home-tutorial",
+var CLICK_SE_ACTS=["home-continue","home-omikuji","home-tutorial",
   "open-home","omikuji-close","classic-auto","classic-history",
-  "classic-restart","classic-home","open-menu","menu-back",
-  "menu-newgame","newgame-confirm","restart","open-log",
+  "classic-home","open-menu",
+  "menu-newgame","open-log",
   "open-public-rules","open-spec","spec-password-submit",
-  "spec-password-back","open-tutorial","toggle-recommend",
+  "open-tutorial","toggle-recommend",
   "close-overlay","open-items","card-info","focus-info",
-  "draft-hands-open","draft-hands-close","draft-hands-foe-toggle",
+  "draft-hands-open","draft-hands-foe-toggle",
   "draft-reroll-mode",
-  "dice-next","draft-next","draw-next","tut-next","tut-back",
+  "dice-next","draft-next","draw-next","tut-next",
   "tut-skip","turn-banner-skip","copy-spec","buy-recommend"];
 /* 勝敗: 短いフレーズ（勝ちは昇り、負けは下がり、引き分けは同じ音2つ） */
 function seGameEnd(kind){
@@ -8342,6 +8415,13 @@ async function resolveQueueAnimated(){
       var dFoe=G.displayStats[foeKey].score-dispBefore[foeKey].score;
       if(dSide>0||(dSide===0&&dFoe>0))seMoneyGain();
       else if(dSide<0||(dSide===0&&dFoe<0))seMoneyLoss();
+      /* マイナス効果の音: 課税がかかった／妨害（コペイカ奪取・
+         コペイカ減少・サイコロ出目1↓）が発動した／儲けが課税で
+         引かれたステップでは、金額の音とは別に低い専用の音を鳴らす */
+      var minusFired=step.chain.some(function(e){
+        return e.kind==="bad"||e.delta==="引かれた"||
+          (typeof e.delta==="string"&&e.delta.indexOf("課税 −")===0);});
+      if(minusFired)seMinusEffect();
       if(step.chain.length&&!reducedMotion())
         await animateChain(step.chain,fallback);
       else if(step.chain.length)await sleepFx(550);
@@ -8586,7 +8666,7 @@ function nextRound(){
 function chooseRefill(idx){
   if(G.phase!=="refill"||G.busy)return;
   var chosen=G.refillCards[idx]; if(!chosen)return;
-  seFlip();
+  sePaperFlip(); /* 補充カード（紙）を選ぶ: ペラッという紙めくりの音 */
   G.refillCards.forEach(function(c,i){ if(i!==idx)G.discard.push(c); });
   G.refillCards=[];
   G.player.cards.push(chosen);
@@ -8648,7 +8728,7 @@ function chooseDealCard(idx){
   /* 裏面の静止中・めくり中は選べない（表が見えてから選ぶ） */
   if(!IS_SIM&&!G.dealFlipReady)return;
   var chosen=(G.dealCards||[])[idx]; if(!chosen)return;
-  seFlip();
+  sePaperFlip(); /* カード（紙）を選ぶ: ペラッという紙めくりの音 */
   G.dealCards.forEach(function(c,i){ if(i!==idx)G.discard.push(c); });
   G.dealCards=[];
   G.player.cards=[chosen];
@@ -12701,7 +12781,7 @@ function specTextFromDOM(){
   if(!el)return specPlainText;
   var text=(el.innerText||el.textContent||"")
     .replace(/[ \t]+\n/g,"\n").replace(/\n{3,}/g,"\n\n").trim();
-  return "仕様書（v0.24.1）\n\n"+text;
+  return "仕様書（v0.24.2）\n\n"+text;
 }
 function copySpecText(){
   specPlainText=specTextFromDOM();
@@ -12816,7 +12896,7 @@ function submitSpecPassword(){
   render();
 }
 function specOverlayHTML(fromHome){
-  return '<div class="overlay" data-act="close-overlay" role="dialog" aria-modal="true" aria-label="仕様書"><div class="sheet"><div class="sheet-head"><h2>仕様書（v0.24.1）</h2>'+
+  return '<div class="overlay" data-act="close-overlay" role="dialog" aria-modal="true" aria-label="仕様書"><div class="sheet"><div class="sheet-head"><h2>仕様書（v0.24.2）</h2>'+
       '<span class="sheet-head-btns">'+
       '<button class="btn sheet-close" data-act="copy-spec" aria-label="仕様書の全文をコピーする">'+
       (specCopyState==="copied"?"コピー済み":"コピー")+'</button>'+
@@ -13693,7 +13773,7 @@ function homeHTML(){
     "</nav>"+
     (standalone?"":'<p class="home-add-note">ホーム画面に追加できます'+
       '（Safariの共有ボタン →「ホーム画面に追加」）</p>')+
-    '<div class="home-version">v0.24.1</div>'+
+    '<div class="home-version">v0.24.2</div>'+
     "</main></div>";
   homeHTMLKey=key;
   return homeHTMLCache;
@@ -13928,7 +14008,16 @@ if(!IS_SIM){
     var el=e.target.closest("[data-act]");
     if(!el||el.disabled)return;
     var act=el.getAttribute("data-act");
-    if(CLICK_SE_ACTS.indexOf(act)>=0)seClick();
+    /* 専用の音がある操作はクリック音より優先する:
+       戻るボタンは戻る音、始める系はスタート音 */
+    if(BACK_SE_ACTS.indexOf(act)>=0)seBack();
+    else if(START_SE_ACTS.indexOf(act)>=0)seStart();
+    else if(act==="home-start"){
+      /* 保存があるときは確認を開くだけなのでクリック音、
+         ないときはそのまま対戦開始なのでスタート音 */
+      if(peekSave())seClick(); else seStart();
+    }
+    else if(CLICK_SE_ACTS.indexOf(act)>=0)seClick();
     if(act==="home-continue"){
       homeOpen=false; homeConfirm=false; homeSpec=false;
       if(G&&!G.over)render();
