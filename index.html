@@ -3644,7 +3644,7 @@ button.cl-cell:disabled{cursor:default}
 .classic-counts{margin-top:2px;color:rgba(247,234,208,.78);font-size:11px;
   font-weight:700;font-variant-numeric:tabular-nums}
 .classic-history{display:flex;align-items:center;gap:5px;flex-wrap:wrap;
-  min-height:26px}
+  min-height:26px;flex:none}
 .classic-history-label{flex:none;font-size:11px;font-weight:900;color:var(--sub)}
 .cl-chip{display:inline-flex;align-items:center;justify-content:center;gap:4px;
   min-width:26px;min-height:24px;padding:2px 7px;border-radius:999px;
@@ -3652,7 +3652,16 @@ button.cl-cell:disabled{cursor:default}
   font-size:11.5px;font-weight:800;font-variant-numeric:tabular-nums}
 .cl-chip small{font-size:9.5px;font-weight:700;opacity:.72;white-space:nowrap}
 .cl-chip.latest{background:var(--accent);border-color:var(--accent);color:#fff}
-.classic-controls{display:flex;gap:8px}
+.classic-history-toggle{flex:none;border:1px solid var(--line);background:var(--panel2);
+  border-radius:999px;font-size:11px;font-weight:800;padding:3px 10px;min-height:26px;
+  color:var(--sub-strong)}
+/* 展開した過去の駒は高さ上限付きの独立領域にし、下の操作ボタンへ
+   被ったり押し出したりしない（領域内はスクロール） */
+.classic-history-old{display:flex;align-items:center;gap:5px;flex-wrap:wrap;
+  flex:none;max-height:32dvh;overflow-y:auto;align-content:flex-start;
+  -webkit-overflow-scrolling:touch}
+.cl-chip.old{opacity:.75}
+.classic-controls{display:flex;gap:8px;flex:none}
 .classic-controls .btn{min-height:54px;font-size:16px;
   font-family:"Zen Maru Gothic",sans-serif;font-weight:900}
 .classic-controls .classic-draw{flex:2}
@@ -11193,7 +11202,7 @@ function newClassicGame(){
   classic={
     foeName:pickFoeName().ru,
     bag:shuffle(Array.from({length:90},function(_,i){return i+1;})),
-    drawn:[],current:null,pending:false,pendingPos:null,
+    drawn:[],current:null,pending:false,pendingPos:null,showAllHistory:false,
     player:player,enemy:enemy,
     rowDone:{player:[false,false,false],enemy:[false,false,false]},
     lastPlayer:null,lastEnemy:null,
@@ -11356,6 +11365,22 @@ function classicHTML(){
         (call?"<small>"+esc(call)+"</small>":"")+"</span>";
     }).join("")
     :'<span class="classic-history-label">まだありません</span>';
+  /* 直近5個より前の駒は、ボタンタップで開いたときだけ並べる */
+  var older=classic.drawn.slice(0,Math.max(0,classic.drawn.length-5));
+  var olderChips=older.map(function(n){
+      var call=classicCallName(n);
+      return '<span class="cl-chip old"'+
+        (call?' title="'+n+" "+esc(call)+'"':"")+">"+n+
+        (call?"<small>"+esc(call)+"</small>":"")+"</span>";
+    }).join("");
+  var historyToggle=older.length?
+    '<button type="button" class="classic-history-toggle" data-act="classic-history"'+
+    ' aria-expanded="'+!!classic.showAllHistory+'">'+
+    (classic.showAllHistory?"過去の駒を閉じる"
+      :"過去の駒を見る（あと"+older.length+"個）")+"</button>":"";
+  var olderBlock=(older.length&&classic.showAllHistory)?
+    '<div class="classic-history-old" aria-label="過去に引いた駒（古い順）">'+
+    olderChips+"</div>":"";
   var controls;
   if(classic.over){
     controls='<button class="btn primary classic-draw" data-act="classic-restart">もう一度</button>'+
@@ -11395,7 +11420,8 @@ function classicHTML(){
     (classic.drawn.length?"（直近5個）"+classic.drawn.slice(-5).map(
       function(n){var c=classicCallName(n);
         return n+(c?"（"+c+"）":"");}).join("・"):"")+'">'+
-    '<span class="classic-history-label">引いた駒</span>'+chips+"</div>"+
+    '<span class="classic-history-label">引いた駒</span>'+chips+historyToggle+"</div>"+
+    olderBlock+
     '<div class="classic-controls">'+controls+"</div>"+
     "</div>";
 }
@@ -11882,6 +11908,7 @@ if(!IS_SIM){
       return;
     }
     if(act==="classic-auto"){setClassicAuto(!classic.auto);return;}
+    if(act==="classic-history"){classic.showAllHistory=!classic.showAllHistory;render();return;}
     if(act==="classic-restart"){newClassicGame();render();return;}
     if(act==="classic-home"){classicGoHome();return;}
     if(act==="home-tutorial"){
