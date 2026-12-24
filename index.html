@@ -5053,7 +5053,7 @@ var omikujiTimer=null, omikujiFocusPending=false;
    対戦とは別で、状態は魔改造版と同じ方式で別のキーに自動保存し、
    ホームに戻っても、再読み込みしても続きから再開できる */
 var classicOpen=false, classic=null, classicTimer=null;
-/* ドラフト中に手札確認を開いているか。対戦状態ではないので保存しない */
+/* ドラフト中・抽選の開示中に手札確認を開いているか。対戦状態ではないので保存しない */
 var draftHandsOpen=false;
 var draftHandsFoeOpen=false;
 function makeActor(key,name){
@@ -10223,6 +10223,12 @@ function drawOverlayHTML(){
        「サイコロへ」を押すまでこの画面に残る */
     var waiting=revealedAll&&(canReroll||G.enemyRerollNotice||
       G.playerRerollNotice);
+    /* リロールの判断材料として、開示中・開示後とも「手札を見る」で
+       自分のカードを確認できる（ドラフト中と同じ形。開いている間は
+       開示・自動進行のタイマーを止め、閉じたら続きから再開する）。
+       駒は自動で開くので、タップで進める旨の案内文は出さない */
+    var handsBtn='<button class="btn hands-btn" data-act="draft-hands-open" '+
+      'aria-label="自分の手札を見る（抽選はそのまま）">手札を見る</button>';
     var foot;
     if(waiting){
       foot=(G.enemyRerollNotice
@@ -10234,11 +10240,11 @@ function drawOverlayHTML(){
         (canReroll
           ?'<div class="draw-item-note">↻ リロール：引き直したい駒をタップ</div>'
           :"")+
+        handsBtn+
         '<button class="btn primary draw-btn draw-next-btn" '+
         'data-act="draw-next" aria-label="サイコロへ進む">サイコロへ</button>';
     }else{
-      foot=tapCueHTML(revealing&&shown<G.roundDraws.length
-        ?"タップで次の駒を開く":"タップでサイコロへ");
+      foot=handsBtn;
     }
     return '<div class="overlay draw-overlay" role="dialog" aria-modal="true" '+
       'aria-label="'+esc(label)+'"'+(waiting?"":' data-act="draw-skip"')+'>'+
@@ -10255,7 +10261,7 @@ function drawOverlayHTML(){
       CFG.drawsPerRound+'個抽選する（袋の残り'+G.pool.length+'個）">'+
       CFG.drawsPerRound+'個抽選する'+
       '<small>残り'+G.pool.length+'</small></button>'
-    :tapCueHTML("タップでスキップ");
+    :"";
   return '<div class="overlay draw-overlay" role="dialog" aria-modal="true" aria-label="5個抽選"'+
     (G.roundDraws.length?' data-act="draw-skip"':"")+'>'+
     '<div class="draw-sheet">'+head+
@@ -10471,7 +10477,7 @@ function draftOverlayHTML(){
   var action=d.complete
     ?'<button class="btn primary draw-btn" data-act="draft-next" '+
       'aria-label="ターンへ（相手の予定を見て、自分の2個を置くか破棄する）">ターンへ</button>'
-    :(picker==="player"?tapCueHTML("タップで選ぶ")
+    :(picker==="player"?""
       :waitDotsHTML("相手の選択を待っています"));
   return '<div class="overlay draw-overlay" role="dialog" aria-modal="true" '+
     'aria-label="駒を選ぶ">'+
@@ -10484,21 +10490,46 @@ function draftOverlayHTML(){
     'aria-label="自分の手札を見る（ドラフトはそのまま）">手札を見る</button>'+
     action+"</div></div>";
 }
-/* ===== ドラフト中の手札確認 =====
-   開いている間は相手の選択タイマーを止め、ドラフトの状態を
-   変えない。閉じたらタイマーを再開して、そのまま選べる */
+/* ===== 手札確認（ドラフト中・抽選の開示中） =====
+   開いている間は相手の選択タイマー／抽選の開示・自動進行タイマーを
+   止め、対戦の状態を変えない。閉じたらタイマーを再開して、
+   ドラフトはそのまま選べ、抽選は止めた続きから再開する。
+   抽選で開くのはリロールの判断材料にするためで、ハイライトの
+   対象は開示済みの駒だけ（未開示の数字は出さない） */
 function openDraftHands(){
-  if(G.phase!=="draft")return;
+  if(G.phase!=="draft"&&G.phase!=="draw")return;
   draftHandsOpen=true;
   draftHandsFoeOpen=false;
   clearDraftTimer();
+  if(G.phase==="draw")clearDrawTimer();
   render();
 }
 function closeDraftHands(){
+  var wasDraw=G&&G.phase==="draw";
   draftHandsOpen=false;
   draftHandsFoeOpen=false;
   render();
+  if(wasDraw){resumeDrawAfterHands();return;}
   scheduleCpuDraftPick();
+}
+/* 抽選中に手札確認を閉じたときの再開。リロールできる／知らせが
+   ある間は自動で進めず、抽選画面に残したままにする */
+function resumeDrawAfterHands(){
+  if(!G||G.phase!=="draw"||!G.roundDraws.length)return;
+  if(G.drawAnim==="spin"){
+    scheduleDraw(beginDrawReveal,reducedMotion()?300:500); return;
+  }
+  if(G.drawAnim==="revealing"){
+    if((G.drawRevealCount||0)>=G.roundDraws.length)
+      scheduleDraw(markDrawRevealed,reducedMotion()?350:500);
+    else
+      scheduleDraw(flipNextDraw,reducedMotion()?300:500);
+    return;
+  }
+  if(G.drawAnim==="revealed"){
+    if(playerCanReroll()||G.enemyRerollNotice||G.playerRerollNotice)return;
+    scheduleDraw(finishDraw,reducedMotion()?400:600);
+  }
 }
 function draftHandsCardHTML(card,openNumbers){
   var d=card.def;
@@ -10553,11 +10584,24 @@ function draftHandsColHTML(actor,label,cls,openNumbers){
     label+"</div>"+cards+"</div>";
 }
 function draftHandsOverlayHTML(){
+  var inDraw=G.phase==="draw";
   var d=G.draft;
-  var taken=draftTakenIndices();
-  var openNumbers=d.complete?[]:G.roundDraws.filter(function(_,i){
-    return taken.indexOf(i)<0;});
+  var taken=inDraw?[]:draftTakenIndices();
+  /* 抽選中はドラフトがまだ無いので、開示済みの駒がそのまま対象。
+     未開示の駒は数字を出さず、ハイライトにも使わない */
+  var shownCount=!inDraw?G.roundDraws.length
+    :G.drawAnim==="revealed"?G.roundDraws.length
+    :G.drawAnim==="revealing"?(G.drawRevealCount||0):0;
+  var openNumbers=inDraw
+    ?G.roundDraws.slice(0,shownCount)
+    :(d.complete?[]:G.roundDraws.filter(function(_,i){
+      return taken.indexOf(i)<0;}));
   var pieces=G.roundDraws.map(function(number,i){
+    if(inDraw){
+      if(i>=shownCount)
+        return '<span class="hands-piece left"><b>?</b>未開示</span>';
+      return '<span class="hands-piece"><b>'+number+"</b></span>";
+    }
     var mine=d.picks.player.indexOf(i)>=0;
     var foes=d.picks.enemy.indexOf(i)>=0;
     var leftover=d.complete&&!mine&&!foes;
@@ -10566,7 +10610,9 @@ function draftHandsOverlayHTML(){
     return '<span class="hands-piece'+cls+'"><b>'+number+"</b>"+who+"</span>";
   }).join("");
   var legend=openNumbers.length
-    ?"金枠＝残りの駒と完全一致／赤枠＝残りの駒で列完成できるマス／金の線＝役のマス"
+    ?(inDraw
+      ?"金枠＝引いた駒と完全一致／赤枠＝引いた駒で列完成できるマス／金の線＝役のマス"
+      :"金枠＝残りの駒と完全一致／赤枠＝残りの駒で列完成できるマス／金の線＝役のマス")
     :"金の線＝役のマス";
   /* 相手の手札は通常は出さず、「相手の手札を見る」をタップした
      ときだけ下に開く（見ようと思えば見られる一手間） */
@@ -10583,7 +10629,7 @@ function draftHandsOverlayHTML(){
     '<div class="sheet-head"><h2>手札</h2>'+
     '<button class="btn sheet-close" data-act="draft-hands-close">閉じる</button></div>'+
     '<div class="sheet-body">'+
-    '<div class="hands-pieces" aria-label="ドラフトの駒">'+pieces+"</div>"+
+    '<div class="hands-pieces" aria-label="'+(inDraw?"抽選の駒":"ドラフトの駒")+'">'+pieces+"</div>"+
     '<div class="hands-cols">'+
     draftHandsColHTML(G.player,"自分","me",openNumbers)+
     "</div>"+
@@ -10592,7 +10638,7 @@ function draftHandsOverlayHTML(){
     "</div>"+
     '<div class="sheet-foot center">'+
     '<button class="btn primary" data-act="draft-hands-close" '+
-    'style="flex:none;padding:8px 30px">ドラフトに戻る</button>'+
+    'style="flex:none;padding:8px 30px">'+(inDraw?"抽選に戻る":"ドラフトに戻る")+'</button>'+
     "</div></div></div>";
 }
 
@@ -11834,7 +11880,8 @@ function overlayHTML(){
   if(G.phase==="draw")h+=drawOverlayHTML();
   if(G.phase==="dice")h+=diceOverlayHTML();
   if(G.phase==="draft")h+=draftOverlayHTML();
-  if(G.phase==="draft"&&draftHandsOpen)h+=draftHandsOverlayHTML();
+  if((G.phase==="draft"||G.phase==="draw")&&draftHandsOpen)
+    h+=draftHandsOverlayHTML();
   if(G.phase==="turnbanner"){
     /* ターン表示だけのポップアップ。自動で消え、タップでも進める */
     h+='<div class="overlay turn-banner-overlay" role="dialog" aria-modal="true" '+
@@ -11844,7 +11891,7 @@ function overlayHTML(){
       '<div class="turn-banner"><div class="turn-banner-round">'+
       roundLabel()+"</div>"+
       (roundsLeftLabel()?'<div class="turn-banner-sub">'+roundsLeftLabel()+"</div>":"")+
-      tapCueHTML("タップで進む")+"</div></div>";
+      "</div></div>";
   }
   if(G.phase==="refill"&&G.refillCards.length){
     /* 候補3枚は同時に自動でめくれて表示され、そのまま1枚選ぶ */
