@@ -11526,7 +11526,7 @@ function classicHTML(){
     '<button type="button" class="classic-history-toggle" data-act="classic-history"'+
     ' aria-expanded="'+!!classic.showAllHistory+'">'+
     (classic.showAllHistory?"過去の駒を閉じる"
-      :"過去の駒を見る（あと"+older.length+"個）")+"</button>":"";
+      :"過去の駒を見る（"+older.length+"個）")+"</button>":"";
   var olderBlock=(older.length&&classic.showAllHistory)?
     '<div class="classic-history-old" aria-label="過去に引いた駒（古い順）">'+
     olderChips+"</div>":"";
