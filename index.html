@@ -3719,6 +3719,123 @@ button.cl-cell:disabled{cursor:default}
   .focus-act{min-height:32px}
 }
 
+/* ===== 手札3枚時の縦の詰め直し（v0.21.8） =====
+   3枚時は下の操作行（見込み帯＋駒＋破棄／決定）と中央帯
+   （お金バー＋集中バー）を一段ずつ細くし、空いた縦をすべて
+   自分のカードへ回す。1・2枚時の見た目は変えない。
+   カード側の高さ上限（480px）も外し、詰めた分がそのまま
+   マスの高さになるようにする */
+@media (max-width:640px){
+  .screen.p3{gap:3px;padding:3px 6px calc(3px + var(--bottombar))}
+  .screen.p3 .enemy-head-row{min-height:26px;margin-bottom:1px}
+  .screen.p3 .foe-avatar svg{width:24px;height:24px}
+  .screen.p3 .mini-btn,.screen.p3 .log-btn{min-height:26px}
+  .screen.p3 .intent-strip{margin-top:3px;padding:2px 6px;font-size:10px}
+  /* 中央帯: お金バーと集中バーを細く */
+  .screen.p3 .center{padding:4px 6px;gap:2px}
+  .screen.p3 .turn-pill{font-size:11.5px;padding:0 9px}
+  .screen.p3 .round-left,.screen.p3 .race-diff.turn-diff{
+    font-size:10px;padding:0 7px}
+  .screen.p3 .race-track{height:22px;border-radius:11px}
+  .screen.p3 .race-id{gap:3px;padding:0 5px}
+  .screen.p3 .race-actor .actor-name{font-size:11px}
+  .screen.p3 .race-actor .scorenum{font-size:12.5px}
+  .screen.p3 .race .badge-shield{font-size:9.5px;padding:0 5px}
+  .screen.p3 .badge-shield.tax-on-me{padding-left:5px;padding-right:10px}
+  .screen.p3 .badge-shield.tax-on-foe{padding-left:10px;padding-right:5px}
+  .screen.p3 .race-actor .focus-pizza svg{width:14px;height:14px}
+  .screen.p3 .focusbar{gap:4px}
+  .screen.p3 .focusbar>.focus-pips{padding:1px 5px}
+  .screen.p3 .focusbar>.focus-pips .focus-pizza svg{
+    width:15px;height:15px}
+  .screen.p3 .focus-act{min-height:30px;font-size:11.5px;padding:1px 3px}
+  .screen.p3 .focus-act .focus-pizza svg{width:14px;height:14px}
+  .screen.p3 .left-keg{width:18px;height:18px;font-size:10.5px}
+  /* 自分のカード: 上限を外して詰めた分を受け取る */
+  .screen.p3 .cards.player{gap:4px}
+  .screen.p3 .cards.player.focus-layout.count-3{height:100%}
+  .screen.p3 .cards.player .card{padding:3px 6px}
+  /* 下の操作行: 見込み帯と決定ボタンを細く */
+  .screen.p3 .controls{gap:4px;min-height:42px}
+  .screen.p3 .controls .btn{min-height:42px;font-size:13.5px;
+    padding:3px 3px}
+  .screen.p3 .controls .finish-btn{font-size:14px}
+  .screen.p3 .piece-tray.own-only .piece-btn{flex-basis:50px;
+    min-width:50px;padding:1px}
+  .screen.p3 .piece-tray.own-only .piece-btn .piece-keg{
+    width:25px;height:25px}
+  .screen.p3 .piece-dest{height:11px}
+  .screen.p3 .piece-dest svg{width:11px;height:11px}
+  .screen.p3 .forecast-strip{padding:2px 6px;gap:1px 5px;font-size:10px}
+  .screen.p3 .forecast-net{font-size:13.5px}
+  .screen.p3 .forecast-chips{min-height:13px}
+  .screen.p3 .forecast-chip{padding:0 4px}
+}
+@media (max-width:400px){
+  .screen.p3 .race-actor .actor-name{font-size:10.5px}
+  .screen.p3 .race-actor .scorenum{font-size:11.5px}
+  .screen.p3 .race .badge-shield{font-size:8.5px}
+  .screen.p3 .focus-act{font-size:11px}
+  .screen.p3 .controls .btn{font-size:13px}
+  .screen.p3 .controls .finish-btn{font-size:13.5px}
+}
+@container (max-height:620px){
+  @media (max-width:640px){
+    .screen.p3 .race-track{height:20px}
+    .screen.p3 .focus-act{min-height:28px}
+    .screen.p3 .controls{min-height:40px}
+    .screen.p3 .controls .btn{min-height:40px}
+    .screen.p3 .piece-tray.own-only .piece-btn .piece-keg{
+      width:22px;height:22px}
+  }
+}
+@media (min-width:641px){
+  .screen.p3 .center{padding:5px 8px;gap:3px}
+  .screen.p3 .race-track{height:24px;border-radius:12px}
+  .screen.p3 .race-actor .scorenum{font-size:14px}
+  .screen.p3 .focus-act{min-height:32px}
+  .screen.p3 .cards.player.focus-layout.count-3{
+    height:min(100%,460px)}
+  .screen.p3 .controls{gap:5px}
+  .screen.p3 .controls .btn{min-height:44px}
+  .screen.p3 .piece-tray.own-only .piece-btn .piece-keg{
+    width:30px;height:30px}
+  .screen.p3 .forecast-strip{padding:2px 7px}
+  .screen.p3 .forecast-net{font-size:14.5px}
+}
+/* アイテムボタンの置き場所: 破棄と決定の間。仕様が決まるまでは
+   押せない「準備中」表示で、破線枠＋薄い地色で未実装と分かる形。
+   その分、破棄と決定の横幅の比率を少し落として1行に収める */
+.controls .item-btn{flex:.85;border-style:dashed;color:var(--sub-strong);
+  background:color-mix(in srgb,var(--cell-blank) 55%,var(--panel2))}
+.controls .item-btn:disabled{opacity:1;cursor:default}
+.controls .item-btn small{color:var(--sub)}
+.controls .choice-btn{flex:.9}
+.controls .finish-btn{flex:1.2}
+.controls:has(>.piece-tray.own-only) .choice-btn{
+  flex:.85 1 64px;max-width:200px}
+.controls:has(>.piece-tray.own-only) .item-btn{
+  flex:.85 1 64px;max-width:200px}
+.controls:has(>.piece-tray.own-only) .finish-btn{
+  flex:1.15 1 88px;max-width:280px}
+@media (max-width:640px){
+  .controls .item-btn{font-size:13px;padding:3px 2px}
+  .controls .item-btn small{font-size:9px;line-height:1.2}
+  .controls:has(>.piece-tray.own-only) .choice-btn{
+    flex:.85 1 58px;font-size:13px}
+  .controls:has(>.piece-tray.own-only) .item-btn{flex:.85 1 58px}
+  .controls:has(>.piece-tray.own-only) .finish-btn{
+    flex:1.15 1 80px;font-size:14px}
+  .screen.p3 .controls .item-btn{font-size:12.5px}
+  /* 駒が3個のときはボタン3つをさらに少しずつ細くする */
+  .controls:has(>.piece-tray.own-only>.piece-btn:nth-child(3))
+    .choice-btn{font-size:12.5px}
+  .controls:has(>.piece-tray.own-only>.piece-btn:nth-child(3))
+    .item-btn{font-size:12px}
+  .controls:has(>.piece-tray.own-only>.piece-btn:nth-child(3))
+    .finish-btn{font-size:13px}
+}
+
 </style>
 </head>
 <body>
@@ -3727,7 +3844,13 @@ button.cl-cell:disabled{cursor:default}
 <script>
 "use strict";
 var IS_SIM = (typeof __LOTO_SIM__ !== "undefined" && __LOTO_SIM__ === true);
-/* ===== 設定（v0.21.6: 主人公をペロフから不運のヤーコフ
+/* ===== 設定（v0.21.8: 手札3枚時だけ、下の操作行（見込み帯＋
+   駒＋破棄／決定）と中央帯（お金バー＋集中バー）を細く詰めて、
+   空いた縦を自分のカードへ回した。あわせて破棄と決定を細くし、
+   その間に「アイテム」ボタンの置き場所を作った（仕様未定のため
+   押せない「準備中」表示だけ。効果は未実装）。
+   ルール・数値は変えていない。
+   v0.21.6: 主人公をペロフから不運のヤーコフ
    （『かもめ』最終場で瓶を持って入る使用人）に変えた。ホームと
    仕様書の設定文を差し替え、相手の名前の候補からはヤーコフを
    外して6人にした（自分同士の対戦にならないように。保存済みの
@@ -8933,6 +9056,9 @@ function controlsHTML(){
      (discardSel?"✓ ":"")+'破棄'+focusGainHTML()+
      (discardRec?'<span class="rec-chip" aria-hidden="true">ヒント</span>':"")+
      '</button>'+
+     /* アイテムは仕様未定のため置き場所だけ（押せない・準備中表示） */
+     '<button class="btn item-btn" disabled '+
+     'aria-label="アイテム（準備中）">アイテム<small>準備中</small></button>'+
      '<button class="btn primary finish-btn" data-act="finish" '+
      (finishReady?"":"disabled")+' aria-label="決定（'+esc(finishSub)+'）">決定</button>';
   return h+"</div>";
@@ -10624,7 +10750,7 @@ function homeHTML(){
     "</nav>"+
     (standalone?"":'<p class="home-add-note">ホーム画面に追加できます'+
       '（Safariの共有ボタン →「ホーム画面に追加」）</p>')+
-    '<div class="home-version">v0.21.7</div>'+
+    '<div class="home-version">v0.21.8</div>'+
     "</main></div>";
   homeHTMLKey=key;
   return homeHTMLCache;
