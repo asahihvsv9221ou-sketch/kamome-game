@@ -3145,8 +3145,9 @@ button.cell.fillable.exact{border:2.5px solid var(--gold)}
 /* ===== 自分の見込み（今の選択でいくら入るか） =====
    相手の予定（赤い破線）と対になる緑の破線の帯を、操作行の
    先頭に1行で出す。大きな数字は相手の課税で引かれたあとに
-   実際に入る金額で、内訳チップと、相手の予定どおりに進んだ
-   ときのラウンド終了時の差額を添える。選択を変えるたびに
+   実際に入る金額で、内訳チップも自分の数字だけにする
+   （相手の合計収入や終了時の差額は相手の予定側にまとめ、
+   ここには出さない）。選択を変えるたびに
    その場で変わる（アニメーションは付けない） */
 /* 駒トレイ1行化の指定より強くして、見込み帯は必ず自分の行に置く */
 .controls:has(>.piece-tray.own-only):has(>.forecast-strip){flex-wrap:wrap}
@@ -3167,18 +3168,12 @@ button.cell.fillable.exact{border:2.5px solid var(--gold)}
   text-overflow:ellipsis}
 .forecast-chip.tax{color:var(--shield)}
 .forecast-chip.left{color:var(--sub)}
-.forecast-diff{margin-left:auto;flex:none;font-weight:900;white-space:nowrap;
-  font-variant-numeric:tabular-nums}
-.forecast-diff.me{color:var(--good)}
-.forecast-diff.foe{color:var(--accent)}
-.forecast-diff.tie{color:var(--sub-strong)}
 @media (max-width:640px){
-  /* スマホは2行: 1行目が見込み金額と終了時の差額、2行目が内訳。
+  /* スマホは2行: 1行目が見込み金額、2行目が内訳。
      1行に詰めると内訳チップが潰れて読めなくなるため */
   .forecast-strip{font-size:10.5px;padding:3px 6px;gap:2px 5px;
     flex-wrap:wrap}
   .forecast-net{font-size:15px}
-  .forecast-diff{order:3}
   .forecast-chips{flex:1 1 100%;order:4;flex-wrap:wrap;min-height:15px}
   .forecast-chip{padding:0 5px}
 }
@@ -5320,6 +5315,96 @@ button.cell.fillable.chosen .cell-badge.chosen{
 .classic-grid button.cl-cell.pending{
   position:relative;z-index:3;
   outline:3px solid var(--gold);outline-offset:-1px}
+
+/* ===== 手元のグループ分け＋集中一式の手元への移動（最終指定） =====
+   集中関係（集中の表示＋ヒント・課税・残り駒・強制割当のボタン
+   一式）は中央のメーター（.center）から手元（.controls）へ移し、
+   手元のボタン類は種類別にラベル付きのグループへ分ける:
+   集中（金の枠）／アイテム（独立した枠）／操作=破棄・決定
+   （独立した枠）。駒トレイと見込み帯は従来どおり controls の
+   直下に置く（既存のサイズ指定を壊さないため）。
+   グループのラベルは枠の左上に小さく乗せ、高さはほぼ取らない。
+   メーター内には集中の表示・ボタンを置かない（centerHTML から
+   focusBarHTML を外し、controlsHTML の集中グループだけに出す） */
+.controls:has(>.hand-group-focus):has(>.piece-tray.own-only){
+  flex-wrap:wrap}
+.hand-group{position:relative;display:flex;align-items:stretch;
+  gap:5px;border:1.5px solid var(--line);border-radius:10px;
+  padding:6px 5px 5px;background:var(--panel)}
+.hand-group-label{position:absolute;top:-7px;left:8px;z-index:2;
+  font-size:9px;font-weight:900;line-height:1.5;padding:0 6px;
+  border-radius:999px;background:var(--panel2);
+  border:1px solid var(--line);color:var(--sub-strong);
+  letter-spacing:.08em;pointer-events:none;white-space:nowrap}
+/* 集中グループ: 手元の先頭に全幅で。中の集中バーが幅いっぱいに広がる */
+.hand-group-focus{flex:1 1 100%;border-color:var(--gold);
+  background:color-mix(in srgb,var(--gold) 7%,var(--panel))}
+.hand-group-focus .hand-group-label{background:var(--gold-bg);
+  border-color:var(--gold);color:var(--gold-ink)}
+.hand-group-focus .focusbar{flex:1;min-width:0}
+/* アイテムグループ: ボタンは枠いっぱいに広げる（従来の flex 比率は
+   グループ側で受ける） */
+.hand-group-item{flex:.85 1 58px;min-width:0}
+.hand-group-item>.item-btn{flex:1 1 auto;width:100%;min-width:0;
+  max-width:none}
+/* 操作グループ（破棄・決定）: 2ボタンの比率は従来どおり内部で分ける */
+.hand-group-play{flex:2.1 1 150px;min-width:0}
+.hand-group-play>.choice-btn{flex:.9 1 0;min-width:0;max-width:none}
+.hand-group-play>.finish-btn{flex:1.2 1 0;min-width:0;max-width:none}
+@media (max-width:640px){
+  .hand-group{padding:5px 4px 4px;gap:4px}
+  .hand-group-play{gap:4px}
+  .hand-group-item{flex:.85 1 52px}
+  .hand-group-play{flex:2.1 1 138px}
+}
+@media (max-width:400px){
+  .hand-group-item{flex:.8 1 48px}
+  .hand-group-play{flex:2 1 124px}
+}
+
+/* ===== 閉じたマス（埋まったマス）を背景から浮かせる（最終指定） =====
+   魔改造版の埋まったマス（.cell.filled）は、後段の汎用マス指定
+   （.cards .cell 等の background-color:var(--cell)）に地色を
+   上書きされ、白系の文字色のまま白系の地に溶けて見えなくなって
+   いた。普通のロトの閉じたマス（.cl-cell.closed）・配布カードの
+   埋まった数字（.big-num-chip.filled）も含め、閉じたマスは一律に
+   濃茶の地＋クリーム色の数字＋金の横線にし、開いているマス
+   （紙色の地＋墨色数字）や空白マス（薄い地）と濃さ・色の両方で
+   区別がつくようにする。透明度で薄めたりはしない。
+   仮置き（.pending=金の地）と直近（.last=赤い地）は操作表示
+   として優先するので対象から外す。点滅・震えは使わない */
+.cards .cell.filled:not(.pending):not(.last),
+.grid .cell.filled:not(.pending):not(.last),
+.hand-grid .cell.filled:not(.pending):not(.last),
+.mini-player .cell.filled:not(.pending):not(.last),
+.big-num-chip.filled,
+.classic-grid .cl-cell.closed{
+  background-color:#4a2c12;
+  background-image:linear-gradient(180deg,
+    rgba(255,236,200,.22) 0,rgba(255,236,200,0) 52%,
+    rgba(0,0,0,.30) 100%);
+  border-color:#2e1a08;
+  color:#fff6e3;
+  text-shadow:none;
+  font-weight:900;opacity:1;
+  text-decoration:line-through;text-decoration-thickness:3px;
+  text-decoration-color:#f0c35c;
+  box-shadow:inset 0 0 0 1.5px rgba(240,220,176,.55)}
+/* 小さいマス（相手カード・簡略表示・相手のクラシック）では
+   横線を少し細くして数字の形を残す */
+.cards.enemy .cell.filled:not(.pending):not(.last),
+.mini-player .cell.filled:not(.pending):not(.last),
+.classic-card.foe .cl-cell.closed,
+.big-num-chip.filled{
+  text-decoration-thickness:2px}
+/* 役に関わる閉じたマスは下辺の金の線を濃茶の地の上に残す */
+.cards .cell.filled.role-cell:not(.pending):not(.last),
+.mini-player .cell.filled.role-cell:not(.pending):not(.last){
+  box-shadow:inset 0 0 0 1.5px rgba(240,220,176,.55),
+    inset 0 -3px 0 var(--gold)}
+/* 列完成した閉じマスは金の内枠を残す（上の指定より後に置く） */
+.classic-grid .cl-cell.closed.rowdone{
+  box-shadow:inset 0 0 0 2px var(--gold)}
 
 </style>
 </head>
@@ -10112,7 +10197,9 @@ function raceHTML(){
 }
 /* 自分の集中の円＋集中の使い道（円は消費ボタンのすぐ左に常時表示。
    ボタンは使えない間もグレーでコストが見える。並びは消費量順で、
-   置き場のヒント（集中1枚・即時消費）だけが別枠） */
+   置き場のヒント（集中1枚・即時消費）だけが別枠）。
+   集中関係は一式まとめてプレイヤーの手元（controlsHTML の
+   「集中」グループ）に出し、中央のメーター内には置かない */
 function focusBarHTML(){
   var p=G.player;
   var myTurn=G.phase==="player"&&!G.busy&&!G.confirming;
@@ -10320,9 +10407,11 @@ function penaltyChipHTML(actor){
       'はこのラウンド、サイコロの目が1減る" title="取引停止：このラウンド、サイコロの目が1減る">サイコロ-1</span>';
   return "";
 }
-/* 相手の予定の短い表示。駒ごとの行き先と金額の見込みをチップで並べ、
-   合計の儲け見込みを右端に出す（課税で引かれる前の金額。
-   あなたの課税がかかっていれば、その分だけ実際に引かれる）。
+/* 相手の予定の短い表示。駒ごとの行き先（行動）だけをチップで並べ、
+   駒ごとの金額はチップには書かない。相手の収入見込みは右端の
+   合計（儲け＋臨時収入、課税で引かれる前の金額）にだけまとめ、
+   あなたの見込み側には書かない。あなたの課税がかかっていれば、
+   その分だけ実際に引かれる。
    実行が終わった手は薄く✓付きになる */
 function intentChipText(e){
   var parts=[];
@@ -10341,13 +10430,13 @@ function intentChipText(e){
   if(e.rowDone)parts.push("列完成"+(e.roleTotal>0?"・役":""));
   else if(e.exact)parts.push("完全一致");
   if(e.mini>0)parts.push("ミニ役"+(e.mini>1?"×"+e.mini:""));
-  if(e.score>0)parts.push("+"+rub(e.score));
-  if(e.bonus>0)parts.push("臨時+"+rub(e.bonus));
+  /* 駒ごとの儲け・臨時収入（+金額）はここには書かない。
+     相手の収入は予定エリア右端の合計にだけまとめる */
   if(e.shield>0)parts.push("課税 −"+rub(e.shield));
   if(e.steal>0)parts.push("集中を奪う");
   if(e.dice)parts.push("サイコロ-1");
   if(e.focus>0)parts.push("集中+"+e.focus);
-  if(e.effect&&!e.score&&!e.bonus&&!e.shield&&!e.steal&&!e.dice&&!e.focus)
+  if(e.effect&&!e.shield&&!e.steal&&!e.dice&&!e.focus&&parts.length===0)
     parts.push("効果");
   return head+(parts.length?" "+parts.join("・"):"");
 }
@@ -10361,12 +10450,14 @@ function intentHTML(){
       ((e.type==="itemTrick"||e.type==="itemDouble")?" item":"")+
       (done?" done":"")+'">'+(done?"✓ ":"")+esc(intentChipText(e))+"</span>";
   }).join("");
-  var total=plan.totalScore>0
-    ?"儲け +"+rub(plan.totalScore)
-    :"儲けなし";
+  var total="合計 "+
+    (plan.totalScore>0
+      ?"儲け +"+rub(plan.totalScore)
+      :"儲けなし");
   if(plan.totalBonus>0)total+="・臨時+"+rub(plan.totalBonus);
   var label="相手の予定："+plan.actions.map(intentChipText).join("、")+
-    "。儲けの見込みは"+(plan.totalScore>0?rub(plan.totalScore):"なし")+
+    "。合計の見込みは儲け"+(plan.totalScore>0?rub(plan.totalScore):"なし")+
+    (plan.totalBonus>0?"、臨時収入"+rub(plan.totalBonus):"")+
     "（課税で引かれる前）"+
     (plan.rowCount?"。列完成"+plan.rowCount+"回"+
       (plan.roleTotal>0?"、役+"+rub(plan.roleTotal):""):"");
@@ -10379,8 +10470,11 @@ function intentHTML(){
    上で選んだ順に試して、このラウンド実際に入る金額を出す。
    儲けは相手がかけている課税（毎ラウンド効果の分＋相手の予定で
    かける分、上限まで）で引かれたあとの金額に、課税で引かれない
-   臨時収入を足したもの。あわせて、自分の課税が相手の予定の儲け
-   から引く分まで入れた、ラウンド終了時の差額の見込みも出す。
+   臨時収入を足したもの。表示は自分の数字（自分の儲け・臨時収入・
+   自分が引かれる課税・自分がかける課税・自分の集中）だけにし、
+   相手の合計収入見込みやラウンド終了時の差額はここには書かない
+   （相手の収入は相手の予定エリアの合計にだけ出す。差額などの
+   内部計算はヒント評価用に forecastPlayerChoice の戻り値に残す）。
    未定の駒は0として数える。
    集中は消費・獲得・奪い合いまで入れた増減。相手の予定は
    予定どおりに動く前提で、計算は効果発生の順序
@@ -10515,11 +10609,8 @@ function forecastHTML(){
     chips.push({text:"集中"+(f.focusDelta>0?"+"+f.focusDelta:f.focusDelta),
       cls:""});
   if(f.dice)chips.push({text:"相手サイコロ-1",cls:""});
-  var diff=f.diffAfter===0
-    ?'<span class="forecast-diff tie">終了時 同額</span>'
-    :'<span class="forecast-diff '+(f.diffAfter>0?"me":"foe")+'">終了時 '+
-      (f.diffAfter>0?"あなた +":"相手 +")+rub(Math.abs(f.diffAfter))+
-      "</span>";
+  /* 終了時の差額（相手の合計を含む数字）は出さない。
+     この帯に出すのは自分の見込みとその内訳だけ */
   var label="あなたの見込み：今の選択でこのラウンド入るのは+"+rub(f.net)+
     (f.rowCount>0?"（列完成"+f.rowCount+"回を含む）":"")+
     "（儲け"+rub(f.score)+
@@ -10527,17 +10618,13 @@ function forecastHTML(){
     (f.taxDeducted>0?"、相手の課税で"+rub(f.taxDeducted)+"引かれる":"")+
     "）"+
     (f.shieldEffective>0?"。相手に課税 −"+rub(f.shieldEffective)+"をかける":"")+
-    (f.focusDelta!==0?"。集中は"+(f.focusDelta>0?"+"+f.focusDelta:f.focusDelta):"")+
-    "。相手が予定どおり動くと、ラウンド終了時はあなた"+rub(f.myTotal)+
-    "／相手"+rub(f.foeTotal)+
-    (f.diffAfter===0?"で同額"
-      :"で"+(f.diffAfter>0?"あなたが":"相手が")+rub(Math.abs(f.diffAfter))+"先行");
+    (f.focusDelta!==0?"。集中は"+(f.focusDelta>0?"+"+f.focusDelta:f.focusDelta):"");
   return '<div class="forecast-strip" role="img" aria-label="'+esc(label)+
     '" title="'+esc(label)+'"><span class="forecast-label">あなたの見込み</span>'+
     '<span class="forecast-net">+'+rub(f.net)+"</span>"+
     '<span class="forecast-chips">'+chips.map(function(ch){
       return '<span class="forecast-chip'+ch.cls+'">'+esc(ch.text)+"</span>";
-    }).join("")+"</span>"+diff+"</div>";
+    }).join("")+"</span></div>";
 }
 /* ===== おすすめ・ヒント表示（マーク） =====
    ドラフトで取る駒・補充カードは通常どおり無料で「おすすめ」
@@ -11237,8 +11324,9 @@ function centerHTML(){
     pillInner+'</span>'+
     (G.over?"":G.resolveSide?sideChip:roundLeftHTML()+diffChipHTML())+
     penaltyChipHTML(G.player)+'</div>'+
-    raceHTML()+
-    focusBarHTML()+'</div>';
+    raceHTML()+'</div>';
+  /* 集中関係（表示＋ヒント等のボタン一式）は中央のメーターには
+     置かない。手元（controlsHTML の集中グループ）にまとめる */
 }
 /* 駒トレイ。ドラフトが終わったら手元には自分が選んだ2個だけを残す
    （相手が選んだ駒は相手の顔の横に持ち駒として常時出し、
@@ -11289,9 +11377,9 @@ function pieceTrayHTML(){
   });
   return h+"</div>";
 }
-/* アイテムボタン（破棄と決定の間）。持っているアイテムの印を
-   下段に出し、押すと一覧が開く。二重取りを選んでいる間は
-   選択済みの見た目にする */
+/* アイテムボタン（手元の「アイテム」グループ内）。持っている
+   アイテムの印を下段に出し、押すと一覧が開く。二重取りを
+   選んでいる間は選択済みの見た目にする */
 function itemButtonHTML(){
   var items=actorItems(G.player);
   var doubleSel=!!(G.choice&&G.choice.doubleItem);
@@ -11405,10 +11493,26 @@ function controlsHTML(){
       ?(allAssigned()?"選択を確定する":"あと"+remaining+"個使う")
       :"待機中";
   var selNumber=G.selectedPiece!==null?G.roundDraws[G.selectedPiece]:null;
+  /* 手元は種類別にグループ分けする:
+     (1)集中グループ=集中の表示＋ヒント等の集中を使うボタン一式
+       （中央のメーターからはここへ移した）
+     (2)あなたの見込み（従来どおり帯1行）
+     (3)駒トレイ（従来どおり controls の直下に置き、既存の
+       サイズ指定 :has(>.piece-tray) を壊さない）
+     (4)アイテムグループと操作グループ（破棄・決定）は、それぞれ
+       ラベル付きの枠で分け、同じ行でも混ざって見えないようにする */
   var h='<div class="controls" data-actorarea="player" data-tut="controls">'+
+    '<div class="hand-group hand-group-focus" role="group" aria-label="集中">'+
+    '<span class="hand-group-label" aria-hidden="true">集中</span>'+
+    focusBarHTML()+"</div>"+
     forecastHTML()+pieceTrayHTML();
   var discardRec=!!currentPlacementRecs.discard&&!discardDisabled;
-  h+='<button class="btn choice-btn'+(discardSel?" selected":"")+
+  h+='<div class="hand-group hand-group-item" role="group" aria-label="アイテム">'+
+     '<span class="hand-group-label" aria-hidden="true">アイテム</span>'+
+     itemButtonHTML()+"</div>"+
+     '<div class="hand-group hand-group-play" role="group" aria-label="操作">'+
+     '<span class="hand-group-label" aria-hidden="true">操作</span>'+
+     '<button class="btn choice-btn'+(discardSel?" selected":"")+
      (discardRec?" recommend":"")+'" data-act="discard" '+
      (discardDisabled?"disabled":"")+' aria-pressed="'+discardSel+'" aria-label="'+
      (discardRec?"ヒント：":"")+'選択中の駒'+
@@ -11417,9 +11521,9 @@ function controlsHTML(){
      (discardSel?"✓ ":"")+'破棄'+focusGainHTML()+
      (discardRec?'<span class="rec-chip" aria-hidden="true">ヒント</span>':"")+
      '</button>'+
-     itemButtonHTML()+
      '<button class="btn primary finish-btn" data-act="finish" '+
-     (finishReady?"":"disabled")+' aria-label="決定（'+esc(finishSub)+'）">決定</button>';
+     (finishReady?"":"disabled")+' aria-label="決定（'+esc(finishSub)+'）">決定</button>'+
+     "</div>";
   return h+"</div>";
 }
 /* ポップアップの項目表示: 文章ではなく項目名と値の表 */
@@ -12222,15 +12326,14 @@ function tutorialSteps(){
        "<b>「相手の予定」</b>に、相手がどこに置いてどれだけ稼ぐかが"+
        "先に出ます。相手は予定どおりに動くので、大きく稼がれる"+
        "ラウンドでは、課税で削るか、自分も大きく稼ぐかを考えます。",
-     visual:'<div class="tut-facts"><span>42→42 ★+'+rub(CFG.exactScore)+
-       '</span><span>列完成 +'+rub(CFG.rowScore)+
-       '</span><span>儲け見込み +'+rub(CFG.rowScore+CFG.exactScore)+
+     visual:'<div class="tut-facts"><span>42→42 完全一致</span>'+
+       '<span>列完成</span><span>合計見込み +'+rub(CFG.rowScore+CFG.exactScore)+
        '</span></div>'},
     {target:"controls",pos:"top",title:"置くか、破棄するか",
      body:"下の駒を選んで、置きたいマスをタップします。置かない駒は"+
        "<b>破棄</b>ボタンで集中に換えられます。"+
        "操作行の上の<b>「あなたの見込み」</b>が、今の選択で入る金額と"+
-       "ラウンド終了時の差額です。置き場の<b>「ヒント」マーク</b>は、"+
+       "その内訳です（自分の数字だけが出ます）。置き場の<b>「ヒント」マーク</b>は、"+
        "集中バーの「集中"+CFG.focusRecommendCost+"枚・ヒント」で集中を払うと"+
        "そのラウンドだけ出ます。割り当てた駒やマスをもう一度押すと"+
        "割り当てが外れます。全部決めたら「決定」。",
@@ -12238,7 +12341,7 @@ function tutorialSteps(){
        'マスを埋める</div><div class="tut-opt"><b>破棄 ×</b>集中+1</div></div>'},
     {target:"controls",pos:"top",title:"アイテム",
      body:"開始時にランダムで1個、<b>列完成</b>したときにもう1個もらえます"+
-       "（上限"+CFG.itemMax+"個）。破棄と決定の間の<b>「アイテム」</b>ボタンから使います。"+
+       "（上限"+CFG.itemMax+"個）。手元の<b>「アイテム」</b>グループのボタンから使います。"+
        "<b>リロール</b>は抽選で開示した駒の↻マークを押すと、その駒だけ引き直せます。"+
        "<b>トリック</b>は選択していない自分の駒を相手の駒とランダムに交換し、"+
        "<b>二重取り</b>はこのターンの儲けと臨時収入が"+CFG.doubleRate+"倍になります。"+
@@ -12466,7 +12569,7 @@ function publicRulesOverlayHTML(){
       '<p>開始時は候補3枚から1枚選んで対戦開始（相手も同じ）。手札は1枚から始まり、上限はラウンド2で2枚、ラウンド3以降'+CFG.maxCards+'枚に増えます。進行は自動で保存されます。</p>'+
       '<h3>ラウンドの流れ</h3>'+
       '<p>毎ラウンド効果 → 駒'+CFG.drawsPerRound+'個を抽選 → サイコロ（大きい目が先に選ぶ）→ 交互に駒を'+CFG.draftPicksEach+'個ずつ選ぶ（残り1個は通常使わない）→ <b>相手の予定が表示される</b> → あなたが選んだ2個の行き先を決めて「決定」を押す → 相手が予定どおりに動く → 効果発生。</p>'+
-      '<p>袋には1〜'+CFG.poolMax+'の駒が各'+CFG.poolCopies+'個入っていて、引いた駒は袋に戻しません。サイコロが決めるのは駒を選ぶ順番だけで、置く順番は毎ラウンドこの形です。相手の予定には、どの駒をどこに置くかと入る金額の見込みが出るので、それを見て置き場所・課税・集中の使い方を決めてください。あなたの番では「あなたの見込み」に、今の選択で実際に入る金額とラウンド終了時の差額が出ます。</p>'+
+      '<p>袋には1〜'+CFG.poolMax+'の駒が各'+CFG.poolCopies+'個入っていて、引いた駒は袋に戻しません。サイコロが決めるのは駒を選ぶ順番だけで、置く順番は毎ラウンドこの形です。相手の予定には、どの駒をどこに置くかと、合計の金額の見込みが出るので、それを見て置き場所・課税・集中の使い方を決めてください。あなたの番では「あなたの見込み」に、今の選択で実際に入る金額とその内訳（自分の数字だけ）が出ます。</p>'+
       '<h3>置き方</h3>'+
       '<p>カードは横の列3つ（各列は数字5個と空白4マス）で、数字は1枚に15個あります。駒の行き先は、カードに<b>置く（埋める）</b>か<b>破棄</b>の2つだけ。置けるのは次の3つだけで、それ以外は破棄します。</p>'+
       '<div class="match-legend"><span class="lg">駒が42の例：</span>'+
@@ -12491,7 +12594,7 @@ function publicRulesOverlayHTML(){
       '<p>破棄1個ごとに集中+1、十の位一致で集中+1（1ラウンド1回まで）、カード効果でも増えます（上限'+CFG.focusMax+'枚）。円と数字が今の枚数です。使い道は1ラウンドに1つまでで、'+CFG.focusShieldCost+'枚で課税 −'+rub(CFG.focusShieldValue)+'、'+CFG.focusCost+'枚でドラフトの残り駒を取って3個目として使え、'+CFG.focusWildCost+'枚で選択中の駒を好きなマスへ強制割当して、完全一致で置けます。</p>'+
       '<p>これとは別枠で、集中'+CFG.focusRecommendCost+'枚をその場で払うと、そのラウンドの置き場のヒントが見られます。ドラフトで取る駒と補充カードのおすすめは無料で、強い候補に青緑の「おすすめ」マークが付き、置き場のヒントは同じ青緑の「ヒント」マークで出ます。表示はメニューの「おすすめ・ヒント表示」で消せます。</p>'+
       '<h3>アイテム</h3>'+
-      '<p>アイテムは3種で、開始時にあなたと相手がランダムで1個ずつ持ち、<b>列完成したときにもう1個</b>もらえます（上限'+CFG.itemMax+'個。同じものを重ねて持てます）。破棄と決定の間の「アイテム」ボタンに持っている印（↻／⇄／×'+CFG.doubleRate+'）が出て、押すと一覧が開きます。相手の持ち物は相手の顔の横の札で分かり、相手が使うときは「相手の予定」に出ます。</p>'+
+      '<p>アイテムは3種で、開始時にあなたと相手がランダムで1個ずつ持ち、<b>列完成したときにもう1個</b>もらえます（上限'+CFG.itemMax+'個。同じものを重ねて持てます）。手元の「アイテム」グループのボタンに持っている印（↻／⇄／×'+CFG.doubleRate+'）が出て、押すと一覧が開きます。相手の持ち物は相手の顔の横の札で分かり、相手が使うときは「相手の予定」に出ます。</p>'+
       '<ul>'+
       '<li><b>リロール</b>：抽選で5個が開示されたあと、駒の↻マークを押すと、その駒だけ袋から引き直します（元の駒は袋に戻ります）。相手が使うときは抽選画面で知らせが出ます。</li>'+
       '<li><b>トリック</b>：選択していない自分の駒1個を、相手の駒1個とランダムに交換します。交換したら相手の予定は新しい駒で決め直され、その場で表示が変わります。</li>'+
@@ -12580,8 +12683,8 @@ function specOverlayHTML(fromHome){
        '<p><b>ラウンドの流れ</b>：毎ラウンド効果 → 5個抽選 → サイコロ（大きい目が先に選ぶ）→ 交互に駒を2個ずつ選ぶ（残り1個は通常使わない）→ <b>相手の予定が表示される</b> → あなたが選んだ2個の行き先を決めて「決定」を押す → 相手が予定どおりに動く → 効果発生。サイコロが決めるのは駒を選ぶ順番だけで、置く順番は毎ラウンドこの形です。</p>'+
       '<p><b>駒とドラフト</b>：袋には1〜'+CFG.poolMax+'の駒が各'+CFG.poolCopies+'個（計'+(CFG.poolMax*CFG.poolCopies)+'個）入っていて、毎ラウンド'+CFG.drawsPerRound+'個を引いて袋には戻しません。サイコロは各自1〜6で、補正込みの大きい方が先に選び、同点は振り直しです。先攻から交互に1個ずつ、各'+CFG.draftPicksEach+'個取ります。残り1個は通常使わず、集中'+CFG.focusCost+'枚で取った側だけが3個目として使えます。</p>'+
       '<p><b>カードの作り</b>：1枚に1〜'+CFG.poolMax+'から重複なしで15個の数字があり、横の列3つ（各列は9マスで、数字5個と空白4マス）に小さい順に並びます。列は横の並びで、縦・斜めは列完成にはなりません（ミニ役だけ縦・斜めも対象です）。</p>'+
-      '<p><b>相手の予定</b>：駒を取り終わると、相手がどの駒をどこに置くか（破棄・集中の使い方も含む）と、入る金額の見込みが先に表示されます。置くマスは相手のカードに赤い破線の印（列完成は実線＋金地）、駒ごとの行き先と金額は相手カードの下のチップ列で、右端が儲けの見込み合計です（課税で引かれる前の金額）。列完成・役・ミニ役や、集中で駒を強制割当するかどうかも表示されます。あなたはそれを見て、置き場所・課税・集中の使い方を決めてください。相手は予定どおりに動きます。残り駒が相手の予定に入っていたら、あなたは集中で取ることはできません。課税は従来どおり、そのラウンドの儲け全体にかかります。</p>'+
-      '<p><b>あなたの見込み</b>：あなたの番では、操作行の上に「あなたの見込み」が1行出ます。今の選択（駒の行き先と集中の使い方）でこのラウンド実際に入る金額を、相手の課税で引かれたあとの金額で出し、内訳（儲け・臨時収入・課税で引かれる分・相手にかける課税・集中の増減）と、相手が予定どおり動いたときのラウンド終了時の差額を添えます。未定の駒は0として計算するので、選ぶたびにその場で変わります。</p>'+
+      '<p><b>相手の予定</b>：駒を取り終わると、相手がどの駒をどこに置くか（破棄・集中の使い方も含む）と、入る金額の見込みが先に表示されます。置くマスは相手のカードに赤い破線の印（列完成は実線＋金地）、駒ごとの行き先は相手カードの下のチップ列で（駒ごとの金額はチップには出さず）、右端が儲けと臨時収入の見込み合計です（課税で引かれる前の金額）。列完成・役・ミニ役や、集中で駒を強制割当するかどうかも表示されます。あなたはそれを見て、置き場所・課税・集中の使い方を決めてください。相手は予定どおりに動きます。残り駒が相手の予定に入っていたら、あなたは集中で取ることはできません。課税は従来どおり、そのラウンドの儲け全体にかかります。</p>'+
+      '<p><b>あなたの見込み</b>：あなたの番では、操作行の上に「あなたの見込み」が1行出ます。今の選択（駒の行き先と集中の使い方）でこのラウンド実際に入る金額を、相手の課税で引かれたあとの金額で出し、内訳（儲け・臨時収入・課税で引かれる分・相手にかける課税・集中の増減）も自分の数字だけを添えます。相手の合計収入見込みはここには出さず、相手の予定の合計で見ます。未定の駒は0として計算するので、選ぶたびにその場で変わります。</p>'+
       '<p><b>アイテム</b>：リロール／トリック／二重取りの3種です。開始時にあなたと相手がランダムで1個ずつ持ち、列完成したときにもう1個もらえます（上限'+CFG.itemMax+'個。同じものを重ねて持てます）。リロールは抽選で5個が開示されたあと、駒の↻マークを押すとその駒だけ袋から引き直します（元の駒は袋に戻ります。相手が使うときは抽選画面で知らせが出て、自動では進みません）。トリックは選択していない自分の駒1個（残り駒を除く）を相手の駒1個とランダムに交換します。あなたが使うと相手の予定は新しい駒で決め直され、相手が使う場合はあなたの番が始まる前に交換して予定表示の先頭チップで知らせます。二重取りはこのターンの儲けと臨時収入が'+CFG.doubleRate+'倍になります（課税で引かれるのは儲け側だけ。50₽単位の端数が出ます）。あなたは「決定」まで選び直せて、相手が使う場合は予定表示のチップと合計金額に最初から入ります。相手の判断は、リロールはあなたの完全一致・列完成の駒を止めるとき（自分の駒が全部弱いときは中盤以降）、トリックは相手の駒の平均の価値が自分の交換候補より十分高いとき、二重取りは儲けと臨時収入の見込み合計が大きいとき（最終ラウンドは小さくても）です。</p>'+
       '<p><b>おすすめ・ヒント表示</b>：ドラフトで取る駒と補充カードには、通常どおり無料で、予測値と同じ計算で強い候補に青緑の「おすすめ」マークが付きます。置くマス（破棄が良いときは破棄ボタン）のヒントだけは通常見えず、自分の番に集中バーの「集中'+CFG.focusRecommendCost+'枚・ヒント」を押して集中'+CFG.focusRecommendCost+'枚を払うと、そのラウンドの置き場判断の間（駒2個とも、選択を変えても）マークが出ます。集中は押したその場で減り、「1ラウンドに1つまで」の集中の使い道（課税・残り駒・強制割当）とは別枠です。選択中の使い道と合わせて集中が足りないときはボタンが押せなくなり、見られません。計算は完全一致・列完成・役・ミニ役・カード効果・課税・集中を金額に換算して合わせ、置く場所は仮に置いたときの見込みの変化に列の進み具合などの将来分を少し足して比べます。評価は選択中の駒1個について行い、もう1個の駒の選択は今のまま固定します（2個の組み合わせを全部は比べません）。もう1個の行き先を変えると、その前提で計算し直すので、ヒントの印も変わります。一番強い候補から100₽分以内の候補は複数に付き（最大3つ）、弱い候補しかないときは付きません。ドラフトのおすすめは自分の盤面だけで判断し、相手の手札の情報は使いません。配布の候補には付きません。表示はメニューの「おすすめ・ヒント表示」で消せます。OFFの間は置き場を見るボタンも出ず、コストもかかりません（払ったあとOFF→ONに戻しても、そのラウンドは払い直しになりません）。</p>'+
       '<p><b>結果の見方</b>：ターン結果のポップアップはありません。効果は側ごとにまとめて見せます。まず「あなたの効果」を全部、次に「相手の効果」を全部表示し、反対側のカードは少し落として表示します。効果が1つ発生するたび、お金メーターの境目がゆっくりスライドして動き、金額も同じ速さで数え上がり、増えた部分が金色に光って、バーの上に「+300₽」のような増減チップが出ます。課税も「課税 −200₽／課税 −200₽解除」で出て、引かれた分・消滅した分も同じように分かります。詳しい内訳はログボタンからだけ見られます。ラウンドの始まりには、ラウンド番号だけが短くポップアップして自動で消えます（タップでも進めます）。</p>'+
