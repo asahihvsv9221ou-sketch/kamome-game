@@ -5416,7 +5416,13 @@ button.cell.fillable.chosen .cell-badge.chosen{
 <script>
 "use strict";
 var IS_SIM = (typeof __LOTO_SIM__ !== "undefined" && __LOTO_SIM__ === true);
-/* ===== 設定（v0.24.2: SEを4種追加した。カード（紙）を選ぶ
+/* ===== 設定（v0.24.3: 閉じたマスの二重扱いを直した。すでに
+   埋まっているマスへの埋め（強制割当の重ね掛けや予定の再実行で
+   起きうる）は無効にし、ミニ役の数え方も埋まったマスを対象から
+   外した。閉じたマスがもう一度埋めた扱いになって、完全一致・
+   ミニ役・ボーナス・効果が二重に発生したり、逆にそろったはずの
+   3並びが数え直しで扱いがぶれたりしないようにするため。
+   v0.24.2: SEを4種追加した。カード（紙）を選ぶ
    ときの「ペラッ」という紙めくりの音（配布・補充の選択。木駒の
    コツンとは別に、ノイズの帯域を一気に上げ下げして合成）、
    戻るボタン専用の音（柔らかく2音下がる）、スタートを押した
@@ -6625,8 +6631,12 @@ function miniTriples(card){
   return out;
 }
 /* このマスを埋めるとそろうミニ役の数。extraFilled は一緒に選んでいる
-   他の埋め方（"r-c" の集合）で、合わせてそろう場合も数える */
+   他の埋め方（"r-c" の集合）で、合わせてそろう場合も数える。
+   すでに埋まっているマスは「埋めるとそろう」対象ではないので0。
+   閉じたマスを数え直して、そろった並びを二重に扱わないため */
 function miniCompleteCount(card,r,c,extraFilled){
+  var target=card.rows[r]&&card.rows[r][c];
+  if(!target||target.filled)return 0;
   var n=0;
   miniTriples(card).forEach(function(cells){
     var has=false,others=0;
@@ -8945,6 +8955,16 @@ function applyEffect(actor,card){
 }
 function applyFill(actor,card,rowIdx,colIdx,number,action){
   var cell=card.rows[rowIdx][colIdx];
+  /* すでに埋まっているマスへの埋めは無効にする。閉じたはずのマスが
+     もう一度埋めた扱いになると、完全一致・ミニ役・一の位／十の位
+     ボーナス・カード効果まで二重に発生して、盤面の見た目（閉じて
+     いる）と実際の扱いが食い違う。強制割当の重ね掛けや予定の
+     再実行があっても、1つのマスの支払いは1回だけにする */
+  if(cell.filled){
+    return {type:"fill",actorKey:actor.key,number:number,
+      exact:false,tensOnly:false,wild:!!(action&&action.wild),
+      cardUid:card.uid,r:rowIdx,c:colIdx,alreadyFilled:true};
+  }
   var exact = cell.num===number;
   var tensOnly = !exact && tensMatch(cell.num,number);
   var wild=!!(action&&action.wild);
@@ -12783,7 +12803,7 @@ function specTextFromDOM(){
   if(!el)return specPlainText;
   var text=(el.innerText||el.textContent||"")
     .replace(/[ \t]+\n/g,"\n").replace(/\n{3,}/g,"\n\n").trim();
-  return "仕様書（v0.24.2）\n\n"+text;
+  return "仕様書（v0.24.3）\n\n"+text;
 }
 function copySpecText(){
   specPlainText=specTextFromDOM();
@@ -12898,7 +12918,7 @@ function submitSpecPassword(){
   render();
 }
 function specOverlayHTML(fromHome){
-  return '<div class="overlay" data-act="close-overlay" role="dialog" aria-modal="true" aria-label="仕様書"><div class="sheet"><div class="sheet-head"><h2>仕様書（v0.24.2）</h2>'+
+  return '<div class="overlay" data-act="close-overlay" role="dialog" aria-modal="true" aria-label="仕様書"><div class="sheet"><div class="sheet-head"><h2>仕様書（v0.24.3）</h2>'+
       '<span class="sheet-head-btns">'+
       '<button class="btn sheet-close" data-act="copy-spec" aria-label="仕様書の全文をコピーする">'+
       (specCopyState==="copied"?"コピー済み":"コピー")+'</button>'+
@@ -13775,7 +13795,7 @@ function homeHTML(){
     "</nav>"+
     (standalone?"":'<p class="home-add-note">ホーム画面に追加できます'+
       '（Safariの共有ボタン →「ホーム画面に追加」）</p>')+
-    '<div class="home-version">v0.24.2</div>'+
+    '<div class="home-version">v0.24.3</div>'+
     "</main></div>";
   homeHTMLKey=key;
   return homeHTMLCache;
