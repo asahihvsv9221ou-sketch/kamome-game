@@ -7855,7 +7855,10 @@ function decideDoubleUse(score,bonus){
 /* すでに行き先を割り当て済みの駒。トリックの交換対象にはしない
    （割り当てた駒まで入れ替わると、決めた配置が壊れてしまうため）。
    あなたは選択中の割り当て（置く・破棄）と強制割当の選択、
-   相手は予定（G.enemyPlan）で置く・破棄が決まっている駒 */
+   相手は予定（G.enemyPlan）のうち実行済みの手の駒だけ。
+   予定は予告にすぎず、未実行の手はトリックで交換したあと
+   新しい駒で決め直されるので、対象から外すと相手の駒が
+   常に全て「割り当て済み」になりトリックが使えなくなる */
 function trickAssignedIndices(actorKey){
   var out={};
   if(actorKey==="player"){
@@ -7866,8 +7869,9 @@ function trickAssignedIndices(actorKey){
        G.choice.focusWild!==undefined)
       out[G.choice.focusWild]=true;
   }else if(G.enemyPlan&&G.enemyPlan.actions){
-    G.enemyPlan.actions.forEach(function(e){
-      if(e&&(e.type==="fill"||e.type==="discard")&&
+    var planDone=G.enemyPlan.done||0;
+    G.enemyPlan.actions.forEach(function(e,idx){
+      if(idx<planDone&&e&&(e.type==="fill"||e.type==="discard")&&
          e.piece!==null&&e.piece!==undefined)out[e.piece]=true;});
   }
   return out;
