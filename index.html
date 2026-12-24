@@ -10033,6 +10033,8 @@ function ensureFocusCard(){
 function selectFocusCard(ci){
   var card=G.player.cards[ci]; if(!card)return;
   if(G.focusCardUid===card.uid)return;
+  sePaperFlip(); /* 手札の切り替えも紙の「ペラッ」（カードを選ぶときと同じ音。
+    すでに表示中のカードを押したときは上の早期リターンで鳴らさない） */
   G.focusCardUid=card.uid;
   render(); /* render時の自動保存で選択が残る。選択途中のマスはそのまま */
 }
