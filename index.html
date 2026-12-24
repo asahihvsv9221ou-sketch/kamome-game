@@ -3527,9 +3527,8 @@ body{background-image:linear-gradient(var(--veil-bg),var(--veil-bg)),var(--tex-w
   background:transparent;color:var(--sub-strong)}
 .home-btn:active{transform:translateY(1px)}
 .home-btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-.proto-chip{display:inline-block;vertical-align:2px;margin-left:5px;font-size:9px;font-weight:900;line-height:1.5;padding:0 5px;border-radius:6px;color:var(--purple);border:1.5px dashed var(--purple);white-space:nowrap}
 .home-btn .home-state{flex:none;font-weight:900;color:var(--sub)}
-.home-btn.proto-on .home-state,.home-btn.se-on .home-state{color:var(--teal)}
+.home-btn.se-on .home-state{color:var(--teal)}
 .home-version{text-align:center;color:var(--sub);font-size:11px;
   font-weight:700;padding:8px 0 12px;font-variant-numeric:tabular-nums}
 .home-add-note{text-align:center;color:var(--sub);font-size:11px;
@@ -3903,12 +3902,11 @@ button.cl-cell:disabled{cursor:default}
   margin:10px 2px 0}
 .item-foe-note{font-size:12px;font-weight:700;color:var(--sub-strong);
   margin:0 2px 8px;line-height:1.6}
-/* 抽選画面のリロール: 開示した駒そのものがボタンで、右下に
-   ↻マークが付く。押すとその駒だけ袋から引き直す */
-button.draw-big-keg.rerollable{border:none;background:none;padding:0;
-  cursor:pointer;position:relative}
-button.draw-big-keg.rerollable:focus-visible{
-  outline:3px solid var(--gold);outline-offset:2px;border-radius:50%}
+/* リロールの↻マーク: ドラフトのリロールモード中、対象の駒の
+   右下に付く */
+.draft-piece.rerollable{cursor:pointer}
+.draft-piece.rerollable:focus-visible{
+  outline:3px solid var(--gold);outline-offset:2px}
 .reroll-mark{position:absolute;right:-2px;bottom:-2px;z-index:3;
   width:34px;height:34px;border-radius:50%;background:var(--gold);
   color:#fff;font-size:20px;font-weight:900;line-height:1;
@@ -4657,8 +4655,6 @@ h1,h2,
   font-family:"Zen Old Mincho","Hiragino Mincho ProN","Yu Mincho",serif;
   font-weight:900;letter-spacing:.04em}
 /* 名前の中の小さなチップは従来のまま */
-.card-name .proto-chip,.big-card-name .proto-chip{
-  font-family:"Zen Maru Gothic","Noto Sans JP",sans-serif;letter-spacing:0}
 /* (1) ロトの数字: カードのマス・配布カードの数字・駒の数字・
    引いた駒の呼び表示など、ロトそのものの数字だけ */
 .cell,.cl-cell,.big-num-chip,.tray-chip,.hchip,.cl-chip,
@@ -4823,8 +4819,6 @@ h1,h2,
 .card-name,.big-card-name,.classic-card-name{
   font-family:"Kaisei Decol","Hiragino Mincho ProN","Yu Mincho",serif;
   font-weight:700;letter-spacing:.05em}
-.card-name .proto-chip,.big-card-name .proto-chip{
-  font-family:"Zen Maru Gothic","Noto Sans JP",sans-serif;letter-spacing:0}
 /* ロトの数字: 装飾明朝。数字は等幅でそろえ、細くならない太さにする */
 .cell,.cl-cell,.big-num-chip,.tray-chip,.hchip,.cl-chip,
 .classic-call-num,.draw-big-text,.omikuji-num,.hands-piece b{
@@ -5395,6 +5389,25 @@ button.cell.fillable.chosen .cell-badge.chosen{
 .classic-grid .cl-cell.closed.rowdone{
   box-shadow:inset 0 0 0 2px var(--gold)}
 
+/* ===== v0.24.0: 候補カードは中身に合わせた高さにする =====
+   配布・補充の候補カードは固定高さ（192〜228px）をやめる。
+   表面（.flip-front）を通常フローに置いて外枠の高さを中身で
+   決め、裏面はその上に重ねる。効果文の flex 伸長もやめて、
+   効果文と数字グリッドの間に空白が空かないようにする。
+   めくりの回転・フェードは .flip-inner / .flip-face 側の
+   アニメーションそのまま（高さだけ中身連動に変える） */
+.flip-inner{position:relative}
+.flip-face.flip-front{position:relative}
+.flip-face .deal-big-card,.flip-face .card{height:auto}
+.deal-choice,.deal-big-card,.card-back{height:auto}
+.big-card-effect{flex:none}
+.big-card-nums{flex:none}
+.refill-choice{aspect-ratio:auto;min-height:0}
+.deal-cards,.refill-choices{align-items:start}
+/* 効果文は読点を半幅（halt）にして、金額の前の空白を詰める */
+.big-card-effect,.effect,.hand-effect,.fx-text,.fx-li{
+  font-feature-settings:"halt" 1}
+
 </style>
 </head>
 <body>
@@ -5403,7 +5416,45 @@ button.cell.fillable.chosen .cell-badge.chosen{
 <script>
 "use strict";
 var IS_SIM = (typeof __LOTO_SIM__ !== "undefined" && __LOTO_SIM__ === true);
-/* ===== 設定（v0.23.0: 金額表示とカードバランスの見直し。
+/* ===== 設定（v0.24.1: リロールを使うタイミングを抽選の開示後
+   から、ドラフトで自分の番に変更した。ドラフト画面で「↻ リロール」
+   を押すとモードになり、まだ選ばれていない駒をタップで引き直す
+   （使っても自分の番は続く）。相手も自分の番に使い、知らせは
+   ドラフト画面に出る。抽選画面の↻マークと待機は廃止し、「手札を
+   見る」は所持アイテムに関係なく開示中・開示後とも出るようにした。
+   v0.24.0: 試作カードの正式採用・候補カードの高さ・
+   効果文の隙間・空状態文の削除・SE追加。
+   (1) 試作カード8種を正式採用にした。「試作」の印とホーム／
+   メニューの「試作カード」ON/OFF切替を削除し、常時山札に入る。
+   山札は全20種・計66枚（従来の12種48枚＋旧試作18枚。旧試作の
+   Rは3枚→2枚に減らし、既存カードの出現割合が薄まりすぎない
+   ようにした。段階ごとの合計はN28／R25／SR10／SSR3）。
+   (2) 配布・補充の候補カードは固定高さをやめ、中身に合わせた
+   高さにした（表面を通常フローで置いて外枠の高さを決め、
+   裏面はそれに重ねる）。効果文の flex 伸長もやめ、効果文と
+   数字グリッドの間の空白が出ないようにした。
+   (3) 効果文の金額前の隙間を詰めた。課税側の「相手 −300₽」等に
+   入っていた半角スペース（9か所）を削除し、効果文には読点を
+   半幅にする halt を効かせて「閉じる度、+300₽」の空白も詰めた。
+   (4) 空の状態を示すだけの文字を削除した（普通のロトの
+   「まだ引いていない」「まだありません」、手札確認の
+   「カードなし」、アイテムの「なし」表示）。
+   (5) SEを追加した。選択系ボタンのクリック音、お金が増える
+   ときのプラスの音・減るときのマイナスの音（効果の再生時に
+   金額の増減に合わせて鳴らす）、アイテム使用時の音。
+   (6) 効果ボタンの aria-label と手札確認の要約文に残っていた
+   「役は最大で+…」の役の注記も外した（役の最大は配布・補充・
+   手札の「役 最大」チップで出す形はそのまま）。
+   v0.23.1: 表記統一の拡大と効果文の整理。
+   v0.23.0で決めた表記（金額は数字だけ／「臨時収入」は「非課税」／
+   コペイカ🍕／サイコロの出目1↓・1↑）を、チュートリアル・
+   ルール・仕様書・ログ文にもそろえた。カード効果の全文からは
+   全カード共通の当たり前の補足（課税で引かれる旨や%の言い換え）
+   を外して短くし、効果ポップアップからは冒頭の決まり文句と
+   役・ミニ役の説明・進捗文を外し、段階の上乗せを説明する注釈文も
+   ポップアップとカード表示からは全て外した（役の一般説明はルール側）。
+   ルール・数値は変えていない。
+   v0.23.0: 金額表示とカードバランスの見直し。
    (1) カード効果文の金額は「儲け+」「課税 −」の文字を外して
    数字だけにした（+300₽／相手 −300₽）。区別は系統の色と、
    非課税分だけ「非課税+」の形で付ける。
@@ -5692,12 +5743,13 @@ var CFG = {
 /* ===== アイテム（3種） =====
    開始時に自分と相手がランダムで1個ずつ持ち、列完成したときに
    もう1個もらえる（上限CFG.itemMax個。同じものを重ねて持てる）。
-   リロールは抽選中に駒の↻マークを押して使い、トリックと
-   二重取りは破棄と決定の間のアイテムボタンから使う。
+   リロールはドラフトで自分の番に、まだ選ばれていない駒の
+   ↻マークを押して使い、トリックと二重取りは破棄と決定の間の
+   アイテムボタンから使う。
    相手も同じ条件で持ち、使うときは予定表示に出る */
 var ITEM_DEFS=[
   {id:"reroll",name:"リロール",mark:"↻",
-   desc:"抽選で開示した駒の↻マークを押すと、その駒だけ袋から引き直す"},
+   desc:"駒を選ぶ自分の番に、まだ選ばれていない駒1個を袋から引き直す"},
   {id:"trick",name:"トリック",mark:"⇄",
    desc:"選択していない自分の駒1個を、相手の駒1個とランダムに交換する"},
   {id:"double",name:"二重取り",mark:"×1.5",
@@ -5784,10 +5836,12 @@ function roundLeftHTML(){
   var cls=isExtensionRound()?" ext":" final";
   return '<span class="round-left'+cls+'">'+label+"</span>";
 }
-/* ===== カード定義（12種。round = 毎ラウンド開始時効果、4種のみ）
-   段階はN／R／SR／SSRの4段階・各3種で、tierが段階、
-   copies = 山札に入る枚数（N8／R5／SR2／SSR1、計48枚。
-   割合はN50%／R約31%／SR約13%／SSR約6%）。
+/* ===== カード定義（20種。round = 毎ラウンド開始時効果）
+   段階はN／R／SR／SSRの4段階で、tierが段階、
+   copies = 山札に入る枚数（もとの12種はN8／R5／SR2／SSR1、
+   あとから加わった8種はN4／R2／SR2。計66枚で、段階ごとの
+   合計はN28／R25／SR10／SSR3、割合はN約42%／R約38%／
+   SR約15%／SSR約5%）。
    割り当てはAI同士のシミュレーションで測った1ラウンドあたりの
    実効量（儲け・非課税・課税・コペイカなどの換算値）の順で、
    SSRほど1枚あたり強い代わりに出にくい。自分の配布・補充候補で
@@ -5820,38 +5874,25 @@ var CARD_DEFS = [
   {id:"comp1",name:"商売上手",   cat:"comp", catLabel:"複合",     trigger:"exact",   kind:"scoreShield",   value:1, value2:1, tier:"SSR", copies:1,
    round:{kind:"focusGain", value:1}},
   {id:"comp2",name:"二重収入",   cat:"comp", catLabel:"複合",     trigger:"rowProg", kind:"scoreBonus",    value:1, value2:1, tier:"N",   copies:8},
-  /* 試作カード（仮実装・切替ONのときだけ山札に入る。初期状態OFFで
-     従来の12種だけの対戦は変わらない）。新しい発動条件:
+  /* あとから加わった8種（v0.23.xまで試作扱いだったもの。
+     v0.24.0で正式採用）。発動条件:
      adjacent=埋まったマスの隣を閉じる度 / exactOdd=奇数で完全一致 /
-     discard=駒を破棄する度 / rowDone=列が完成したとき。
-     毎ラウンド効果の新しい種類: focusInterest=コペイカ3枚以上で非課税が
-     増える / diceBonus=サイコロ+1 / recFree=ヒントが無料になることがある */
-  {id:"proto1",name:"隣の商売",  cat:"atk",  catLabel:"儲け",     trigger:"adjacent",kind:"score",         value:3, tier:"R",   copies:3, proto:true},
-  {id:"proto2",name:"奇数商売",  cat:"heal", catLabel:"非課税", trigger:"exactOdd",kind:"bonus",         value:4, tier:"SR",  copies:2, proto:true},
-  {id:"proto3",name:"捨て値",    cat:"heal", catLabel:"非課税", trigger:"discard", kind:"bonus",         value:4, tier:"R",   copies:3, proto:true},
-  {id:"proto4",name:"列の祝い",  cat:"comp", catLabel:"複合",     trigger:"rowDoneAny",kind:"scoreBonus",  value:3, value2:2, tier:"SR",  copies:2, proto:true},
-  {id:"proto5",name:"コペイカの利子",cat:"heal", catLabel:"非課税", trigger:"cardProg",kind:"bonus",         value:3, tier:"R",   copies:3, proto:true,
+     discard=駒を破棄する度 / rowDoneAny=列が完成する度。
+     毎ラウンド効果の種類: focusInterest=コペイカ3枚以上で非課税が
+     増える / diceBonus=サイコロ+1 / recFree=ヒントが無料になることがある。
+     枚数は既存カードが薄まりすぎないよう少なめ（R2枚） */
+  {id:"proto1",name:"隣の商売",  cat:"atk",  catLabel:"儲け",     trigger:"adjacent",kind:"score",         value:3, tier:"R",   copies:2},
+  {id:"proto2",name:"奇数商売",  cat:"heal", catLabel:"非課税", trigger:"exactOdd",kind:"bonus",         value:4, tier:"SR",  copies:2},
+  {id:"proto3",name:"捨て値",    cat:"heal", catLabel:"非課税", trigger:"discard", kind:"bonus",         value:4, tier:"R",   copies:2},
+  {id:"proto4",name:"列の祝い",  cat:"comp", catLabel:"複合",     trigger:"rowDoneAny",kind:"scoreBonus",  value:3, value2:2, tier:"SR",  copies:2},
+  {id:"proto5",name:"コペイカの利子",cat:"heal", catLabel:"非課税", trigger:"cardProg",kind:"bonus",         value:3, tier:"R",   copies:2,
    round:{kind:"focusInterest", value:1}},
-  {id:"proto6",name:"サイコロ細工",cat:"def",catLabel:"課税",     trigger:"rowProg", kind:"shield",        value:2, tier:"R",   copies:3, proto:true,
+  {id:"proto6",name:"サイコロ細工",cat:"def",catLabel:"課税",     trigger:"rowProg", kind:"shield",        value:2, tier:"R",   copies:2,
    round:{kind:"diceBonus", value:1}},
-  {id:"proto7",name:"見切り",    cat:"comp", catLabel:"複合",     trigger:"exact",   kind:"score",         value:1, tier:"R",   copies:3, proto:true,
+  {id:"proto7",name:"見切り",    cat:"comp", catLabel:"複合",     trigger:"exact",   kind:"score",         value:1, tier:"R",   copies:2,
    round:{kind:"recFree", value:1}},
-  {id:"proto8",name:"コペイカ商売",  cat:"comp", catLabel:"複合",     trigger:"exact",   kind:"scoreFocus",    value:2, value2:1, tier:"N",   copies:4, proto:true}
+  {id:"proto8",name:"コペイカ商売",  cat:"comp", catLabel:"複合",     trigger:"exact",   kind:"scoreFocus",    value:2, value2:1, tier:"N",   copies:4}
 ];
-/* 試作カードの切替（初期状態OFF。この端末に残る） */
-var PROTO_KEY="loto-card-proto-cards-v1";
-var protoOn=(function(){
-  try{return localStorage.getItem(PROTO_KEY)==="1";}
-  catch(e){return false;}
-})();
-function setProtoOn(on){
-  protoOn=!!on;
-  try{localStorage.setItem(PROTO_KEY,protoOn?"1":"0");}
-  catch(e){}
-}
-function protoChipHTML(d){
-  return d.proto?'<span class="proto-chip" title="試作カード（仮実装）">試作</span>':"";
-}
 /* ===== 効果音（SE）: 音声ファイルは使わず、Web Audio で合成する。
    木駒のコツン、袋のガサッ、サイコロのカラカラなど、場面に合う音だけの
    最小構成。AudioContext は最初のタップ（pointerdown）で用意し、
@@ -6010,6 +6051,42 @@ function seReveal(){
   seKnock(0,900,0.5,0.09);
   seTone(0.08,1174,0.12,0.4);
 }
+/* 選択系ボタンのクリック: 短く軽いチッ（専用の音がある操作には重ねない） */
+function seClick(){
+  if(!seAudio())return;
+  seKnock(0,1700,0.13,0.035);
+}
+/* お金が増える: 明るく昇る2音。減る: 低く下がる2音。
+   効果の再生で金額が動くたびに、そのステップの増減に合わせて鳴らす */
+function seMoneyGain(){
+  if(!seAudio())return;
+  seTone(0,1175,0.08,0.16);
+  seTone(0.055,1568,0.09,0.24);
+}
+function seMoneyLoss(){
+  if(!seAudio())return;
+  seTone(0,494,0.08,0.16);
+  seTone(0.06,370,0.09,0.26);
+}
+/* アイテム使用: 小さく弾ける合図 */
+function seItemUse(){
+  if(!seAudio())return;
+  seKnock(0,1050,0.3,0.06);
+  seTone(0.04,1760,0.07,0.25);
+}
+/* クリック音を鳴らす選択系の操作（専用の効果音がある操作は除く） */
+var CLICK_SE_ACTS=["home-continue","home-start","home-start-confirm",
+  "home-confirm-back","home-classic","home-omikuji","home-tutorial",
+  "open-home","omikuji-close","classic-auto","classic-history",
+  "classic-restart","classic-home","open-menu","menu-back",
+  "menu-newgame","newgame-confirm","restart","open-log",
+  "open-public-rules","open-spec","spec-password-submit",
+  "spec-password-back","open-tutorial","toggle-recommend",
+  "close-overlay","open-items","card-info","focus-info",
+  "draft-hands-open","draft-hands-close","draft-hands-foe-toggle",
+  "draft-reroll-mode",
+  "dice-next","draft-next","draw-next","tut-next","tut-back",
+  "tut-skip","turn-banner-skip","copy-spec","buy-recommend"];
 /* 勝敗: 短いフレーズ（勝ちは昇り、負けは下がり、引き分けは同じ音2つ） */
 function seGameEnd(kind){
   if(!seAudio())return;
@@ -6071,7 +6148,6 @@ function foeDisplayJa(){
 }
 /* 強いカードの追加: 最初の対戦の山札はN・Rだけ。魔改造版を
    1戦終えるとSR、2戦終えるとSSRが、次の対戦から山札に追加される。
-   試作カードも段階の条件は同じ（ONでもSRの試作はSR追加後）。
    終わった対戦数はこの端末に残る。シミュレーションでは全段階を
    入れた従来の山札で測る */
 var PROGRESS_KEY="loto-card-progress-v1";
@@ -6113,7 +6189,7 @@ function recordFinishedMatch(){
 function unlockNoteHTML(){
   if(!G||!G.unlockedTier)return "";
   var names=CARD_DEFS.filter(function(d){
-    return d.tier===G.unlockedTier&&(!d.proto||protoOn);
+    return d.tier===G.unlockedTier;
   }).map(function(d){return d.name;}).join("・");
   return '<div class="unlock-note" role="status">'+G.unlockedTier+
     'カード追加<small>次の対戦から山札に入る：'+esc(names)+"</small></div>";
@@ -6143,7 +6219,7 @@ function milestoneEffect(card,rowCountAfter,filledAfter){
   return (card.def.trigger==="rowProg"&&isRowMilestone(rowCountAfter))||
          (card.def.trigger==="cardProg"&&isCardMilestone(filledAfter));
 }
-/* 試作カードの発動条件を含む、埋めたときの効果発動判定（実処理・
+/* 全カードの発動条件を含む、埋めたときの効果発動判定（実処理・
    予測・相手の予定・おすすめ・ヒント・バッジで共通）。adj は埋める前に
    上下左右のどれかが埋まっていたか、rowCompleted はこの埋めで
    列が完成したか */
@@ -6165,13 +6241,13 @@ function fillTriggerFires(card,exact,number,rowAfter,filledAfter,adj,rowComplete
     (t==="rowDone"&&rowCompleted)||
     milestoneEffect(card,rowAfter,filledAfter);
 }
-/* 列完成で発動する試作カード（列の祝い）の見込みを entry に足す */
+/* 列完成で発動するカード（列の祝い）の見込みを entry に足す */
 function rowDoneAnyAmounts(actor,entry){
   actor.cards.forEach(function(card){
     if(card.def.trigger==="rowDoneAny")planEffectAmounts(actor,card,entry);
   });
 }
-/* 破棄で発動する試作カード（捨て値）の非課税の合計 */
+/* 破棄で発動するカード（捨て値）の非課税の合計 */
 function discardBonusTotal(actor){
   var total=0;
   actor.cards.forEach(function(card){
@@ -6237,27 +6313,27 @@ function effectShort(card){
   var d=card.def,v=effectValue(card),v2=effectValue2(card),t=triggerLabel(d.trigger);
   switch(d.kind){
     case "score": return t+"、+"+rub(v);
-    case "shield": return t+"、相手 −"+rub(v);
+    case "shield": return t+"、相手−"+rub(v);
     case "bonus": return t+"、+"+rub(v);
-    case "disFocusShield": return t+"、相手のコペイカを"+v2+"枚奪い、相手 −"+rub(v);
+    case "disFocusShield": return t+"、相手のコペイカを"+v2+"枚奪い、相手−"+rub(v);
     case "disDice": return t+"、相手は次のラウンド、サイコロの出目1↓、自分のコペイカ+"+v;
-    case "scoreShield": return t+"、+"+rub(v)+"、相手 −"+rub(v2);
+    case "scoreShield": return t+"、+"+rub(v)+"、相手−"+rub(v2);
     case "scoreBonus": return t+"、+"+rub(v)+"、非課税+"+rub(v2);
     case "scoreFocus": return t+"、+"+rub(v)+"、コペイカ+"+v2;
-    case "shieldPct": return t+"、相手 −"+(d.pct||0)+"%";
+    case "shieldPct": return t+"、相手−"+(d.pct||0)+"%";
     case "scorePct": return t+"、+"+(d.pct||0)+"%";
   }
   return "";
 }
 function roundShort(card){
   var re=card.def.round,v=roundValue(card);
-  if(re.kind==="shield")return "毎ラウンド開始時、相手 −"+rub(v);
+  if(re.kind==="shield")return "毎ラウンド開始時、相手−"+rub(v);
   if(re.kind==="bonus")return "毎ラウンド開始時、+"+rub(v);
   if(re.kind==="focusGain")return "毎ラウンド開始時、自分のコペイカ+"+v;
   if(re.kind==="focusInterest")
     return "毎ラウンド開始時、+"+rub(v)+
       "（コペイカ3枚以上なら+"+rub(v+1)+"）";
-  if(re.kind==="diceBonus")return "サイコロの目+1";
+  if(re.kind==="diceBonus")return "サイコロの出目1↑";
   if(re.kind==="recFree")return "ヒントが無料になることがある";
   return "毎ラウンド開始時、相手のコペイカ-"+v;
 }
@@ -6267,40 +6343,37 @@ function effectDescFull(card){
   var d=card.def,v=effectValue(card),v2=effectValue2(card);
   var t=triggerPhrase(d.trigger);
   switch(d.kind){
-    case "score": return t+"+"+rub(v)+"入ります（相手に課税がかかっていると、その分引かれます）。";
-    case "shield": return t+"相手に −"+rub(v)+"の課税をかけます（このラウンド、"+
-      "相手の儲けから最大"+rub(v)+"引かれます。残りはラウンド終了で消えます）。";
-    case "bonus": return t+"+"+rub(v)+"入ります（非課税：課税で引かれません）。";
+    case "score": return t+"+"+rub(v)+"入ります。";
+    case "shield": return t+"相手に−"+rub(v)+"の課税をかけます。";
+    case "bonus": return t+"+"+rub(v)+"入ります。";
     case "disFocusShield": return t+"相手のコペイカを"+v2+
-      "枚奪い（自分のコペイカになります）、相手に −"+rub(v)+"の課税をかけます。";
+      "枚奪い、相手に−"+rub(v)+"の課税をかけます。";
     case "disDice": return t+"相手は次のラウンド、サイコロの出目1↓（重なっても1まで）。"+
       "自分のコペイカが"+v+"増えます。";
-    case "scoreShield": return t+"+"+rub(v)+"入り、相手に −"+rub(v2)+"の課税をかけます。";
+    case "scoreShield": return t+"+"+rub(v)+"入り、相手に−"+rub(v2)+"の課税をかけます。";
     case "scoreBonus": return t+"+"+rub(v)+"と、非課税+"+rub(v2)+
-      "が入ります（非課税分は課税で引かれません）。";
+      "が入ります。";
     case "scoreFocus": return t+"+"+rub(v)+"入り、コペイカが"+v2+"増えます。";
     case "shieldPct": return t+"相手のそのラウンドの儲けの"+(d.pct||0)+
-      "%を引く課税をかけます（相手の儲けが多いラウンドほど大きくなります）。";
+      "%を引く課税をかけます。";
     case "scorePct": return t+"自分のそのラウンドの儲けの"+(d.pct||0)+
-      "%が追加で入ります（自分の儲けが多いラウンドほど大きくなります）。";
+      "%が追加で入ります。";
   }
   return "";
 }
 function roundDescFull(card){
   var re=card.def.round,v=roundValue(card);
-  if(re.kind==="shield")return "毎ラウンドの開始時に、相手に −"+rub(v)+
-    "の課税をかけます（そのラウンド、相手の儲けから最大"+rub(v)+
-    "引かれます。残りはラウンド終了で消えます）。";
+  if(re.kind==="shield")return "毎ラウンドの開始時に、相手に−"+rub(v)+
+    "の課税をかけます。";
   if(re.kind==="bonus")return "毎ラウンドの開始時に、+"+rub(v)+
-    "入ります（非課税：課税で引かれません）。";
+    "入ります。";
   if(re.kind==="focusGain")return "毎ラウンドの開始時に、自分のコペイカが"+v+"増えます。";
   if(re.kind==="focusInterest")
     return "毎ラウンドの開始時に、+"+rub(v)+
-      "入ります（非課税：課税で引かれません。コペイカが3枚以上なら"+rub(v+1)+"）。";
-  if(re.kind==="diceBonus")return "サイコロの目に+1が付きます。";
+      "入ります（コペイカが3枚以上なら"+rub(v+1)+"）。";
+  if(re.kind==="diceBonus")return "サイコロの出目1↑。";
   if(re.kind==="recFree")
-    return "ラウンドによっては、置き場のヒントをコペイカなしで見られます"+
-      "（無料になるかどうかはラウンド開始時に決まります）。";
+    return "ラウンドによっては、置き場のヒントをコペイカなしで見られます。";
   return "毎ラウンドの開始時に、相手のコペイカが"+v+"減ります。";
 }
 function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
@@ -6555,6 +6628,8 @@ function markClassicIntroSeen(){
 }
 /* ドラフト中・抽選の開示中に手札確認を開いているか。対戦状態ではないので保存しない */
 var draftHandsOpen=false;
+/* ドラフトでリロールを使うモード（駒ボタンが引き直し先になる） */
+var draftRerollMode=false;
 var draftHandsFoeOpen=false;
 function makeActor(key,name){
   return {key:key,name:name,score:0,shield:0,focus:0,cards:[],
@@ -6567,7 +6642,6 @@ function newGame(){
   draftHandsOpen=false;
   var deck=[];
   CARD_DEFS.forEach(function(d){
-    if(d.proto&&!protoOn)return;
     /* 強い段階は、対戦を終えるまで山札に入らない */
     if(!tierUnlocked(d.tier))return;
     for(var i=0;i<d.copies;i++)deck.push(makeCard(d));
@@ -6597,8 +6671,7 @@ function newGame(){
     resolveSide:null, displayStats:null, displayPenalty:null,
     pendingSentences:[], sentenceSeq:0, currentSentenceId:null,
     drawAnim:null, drawRevealCount:0, drawTimer:null,
-    enemyRerollChecked:false, enemyRerollNotice:null,
-    playerRerollNotice:null,
+    draftNotice:null,
     saveOk:true, restored:false, lastFill:null, rowFlash:null,
     glowUids:[], glowTs:0, floaters:[], scoreShake:null, currentOutcome:null,
     foeName:pickFoeName().ru,
@@ -6883,9 +6956,7 @@ function saveGame(){
       drawRevealed:G.phase==="draw"&&G.drawAnim==="revealed"&&
         (G.roundDraws||[]).length>0,
       drawRevealCount:G.drawRevealCount||0,
-      enemyRerollChecked:!!G.enemyRerollChecked,
-      enemyRerollNotice:G.enemyRerollNotice||null,
-      playerRerollNotice:G.playerRerollNotice||null,
+      draftNotice:G.draftNotice||null,
       /* 選択途中の状態（選んだマス・破棄・コペイカ）も保存し、
          画面を切り替えて戻ってもそのまま復元する */
       choice:G.choice,focusCardUid:G.focusCardUid,
@@ -6970,7 +7041,7 @@ function cleanWording(t){
       function(m,a,b){return "儲け"+rub(+a)+"→"+rub(+b);})
     .replace(/儲け (\d+)→(\d+)(?![\d₽])/g,
       function(m,a,b){return "儲け"+rub(+a)+"→"+rub(+b);})
-    .replace(/得点 \+(\d+)/g,money("儲け +"))
+    .replace(/得点 \+(\d+)/g,money("+"))
     .replace(/得点 (\d+)/g,money("儲け"))
     .replace(/儲け (\d+)(?![\d₽])/g,money("儲け"))
     .replace(/シールド\+(\d+)/g,money("課税 −"))
@@ -7065,9 +7136,7 @@ function loadGame(){
         Array.isArray(d.roundDraws)?d.roundDraws.length:0,
         d.drawRevealCount||0)),
       drawWasRevealed:!!d.drawRevealed,
-      enemyRerollChecked:!!d.enemyRerollChecked,
-      enemyRerollNotice:d.enemyRerollNotice||null,
-      playerRerollNotice:d.playerRerollNotice||null,
+      draftNotice:d.draftNotice||null,
       drawTimer:null,
       foeName:foeNameObj(d.foeName)?d.foeName:pickFoeName().ru,
       progressCounted:!!d.progressCounted||!!d.over,
@@ -7213,10 +7282,7 @@ function resumeRestored(){
       if(!G.order||G.order.length!==2)
         G.order=G.first==="player"?["player","enemy"]:["enemy","player"];
       if(G.drawWasRevealed){
-        /* リロールできる／リロールの知らせがある間は抽選画面に
-           残し、押せるマークと「サイコロへ」を出し直す */
-        if(playerCanReroll()||G.enemyRerollNotice||
-           G.playerRerollNotice){ markDrawRevealed(); return; }
+        /* 開示が全部終わっていたら、繰り返さずサイコロへ進む */
         finishDraw(); return;
       }
       G.drawAnim="revealing"; G.busy=true; render();
@@ -7286,8 +7352,6 @@ function startRound(){
   G.pendingSentences=[]; G.currentSentenceId=null;
   /* ラウンド開始前の値を控える */
   G.turnBaseline=snapshotStats(); G.turnLogShown=0; G.turnLogFx=null; G.deltaBuffer=[];
-  G.enemyRerollChecked=false; G.enemyRerollNotice=null;
-  G.playerRerollNotice=null;
   [G.player,G.enemy].forEach(function(a){
     /* 取引停止のサイコロ-1は、かけられた次のラウンドだけ有効 */
     a.dicePenaltyActive=!!a.dicePenaltyNext; a.dicePenaltyNext=false;
@@ -7409,12 +7473,7 @@ function nextDraw(){
   }
   if(IS_SIM){
     performDrawNumbers();
-    /* シミュレーションでも両者同じ条件でリロールを使う */
-    maybeEnemyReroll();
-    for(var guard=0;guard<CFG.itemMax;guard++){
-      var idx=decideRerollIndex(G.player,G.enemy);
-      if(idx===null||!performReroll(G.player,idx))break;
-    }
+    /* リロールはドラフトで自分の番に使う（performDiceDraftSync内） */
     performDiceDraftSync(); beginTurn(); return;
   }
   enterDrawPhase();
@@ -7426,8 +7485,7 @@ function enterDrawPhase(){
   G.aiRemaining=[]; G.displayAssignments=null; G.displayOrder=[]; G.draft=null;
   G.enemyPlan=null;
   G.choice=emptyChoice(); G.confirming=false; G.drawnDone=false;
-  G.enemyRerollChecked=false; G.enemyRerollNotice=null;
-  G.playerRerollNotice=null;
+  G.draftNotice=null;
   G.busy=false; G.drawAnim=null; G.drawRevealCount=0;
   G.effectQueue=[]; G.pendingFills=[]; G.pendingCardRemovals=[]; G.turnLogLines=[];
   G.pendingSentences=[]; G.currentSentenceId=null;
@@ -7513,21 +7571,11 @@ function flipNextDraw(){
   else
     scheduleDraw(flipNextDraw,reducedMotion()?300:680);
 }
-/* 全部開いた状態。相手のリロールはここで判定して知らせる。
-   自分がリロールできる／リロールの知らせがある間は自動で進まず、
-   駒の↻マークか「サイコロへ」を押すまで抽選画面に残る。
-   それ以外は少し置いて自動でサイコロへ、タップでも進める */
+/* 全部開いた状態。少し置いて自動でサイコロへ進み、
+   タップでも進める */
 function markDrawRevealed(){
   if(G.phase!=="draw"||!G.roundDraws.length)return;
-  if(!G.enemyRerollChecked){
-    G.enemyRerollChecked=true;
-    maybeEnemyReroll();
-  }
   G.drawAnim="revealed"; render();
-  if(playerCanReroll()||G.enemyRerollNotice||G.playerRerollNotice){
-    clearDrawTimer();
-    return;
-  }
   scheduleDraw(finishDraw,reducedMotion()?500:700);
 }
 function finishDraw(){
@@ -7636,6 +7684,7 @@ function finishDiceRoll(){
 function enterDraftPhase(){
   if(G.phase!=="dice"||!G.draft||G.draft.stage!=="result")return;
   draftHandsOpen=false;
+  draftRerollMode=false;
   G.phase="draft"; G.draft.stage="picking"; G.busy=false;
   render();
   scheduleCpuDraftPick();
@@ -7657,6 +7706,7 @@ function makeDraftPick(actorKey,index){
   if(!G.draft||G.draft.complete)return false;
   if(draftTakenIndices().indexOf(index)>=0)return false;
   if(index<0||index>=G.roundDraws.length)return false;
+  draftRerollMode=false;
   G.draft.picks[actorKey].push(index);
   G.draft.lastPick={actorKey:actorKey,index:index};
   G.draft.turn++;
@@ -7681,6 +7731,8 @@ function playerDraftPick(index){
 }
 function cpuDraftPick(){
   if(G.phase!=="draft"||currentDraftPicker()!=="enemy")return;
+  /* 相手も自分の番にリロールを使う（使ったら知らせが出る） */
+  maybeEnemyDraftReroll();
   var taken=draftTakenIndices(), best=null;
   G.roundDraws.forEach(function(number,i){
     if(taken.indexOf(i)>=0)return;
@@ -7699,17 +7751,20 @@ function finishDraft(){
   beginTurn();
 }
 /* ===== アイテムの使用 =====
-   リロール: 抽選で開示した場の駒1個を袋から引き直す（元の駒は
-   袋に戻る）。相手も同じ条件で使い、使ったことは抽選画面で知らせる。
+   リロール: ドラフトで自分の番に、まだ選ばれていない場の駒1個を
+   袋から引き直す（元の駒は袋に戻る）。使っても自分の番は続き、
+   そのまま駒を選べる。相手も自分の番に同じ条件で使い、使った
+   ことはドラフト画面で知らせる。
    トリック: 選択していない自分の駒1個を相手の駒1個とランダムに
    交換する。相手が使う場合は、あなたの番が始まる前に交換して、
    予定表示のチップで知らせる（交換後の駒で予定が決まる）。
    二重取り: このターンの儲けと非課税が1.5倍。相手が使う場合は
    予定表示のチップと合計金額に最初から入る */
 function playerCanReroll(){
-  return !!G&&G.phase==="draw"&&G.drawAnim==="revealed"&&
-    G.roundDraws.length>0&&G.pool.length>0&&
-    actorHasItem(G.player,"reroll");
+  return !!G&&G.phase==="draft"&&G.draft&&!G.draft.complete&&
+    currentDraftPicker()==="player"&&G.pool.length>0&&
+    actorHasItem(G.player,"reroll")&&
+    draftTakenIndices().length<G.roundDraws.length;
 }
 function performReroll(actor,index){
   if(!actorHasItem(actor,"reroll"))return null;
@@ -7731,37 +7786,41 @@ function performReroll(actor,index){
   return {old:old,drawn:drawn,index:index};
 }
 /* リロールを使う判断（相手AIとシミュレーションのあなた側AI共通）。
-   相手が完全一致・列完成できる駒で、自分には使い道が小さいものが
-   あればそれを引き直して止める。自分の駒が全部弱いときは、
-   中盤以降に一番弱い駒を引き直す */
+   対象はまだ選ばれていない駒だけ。相手が完全一致・列完成できる駒で、
+   自分には使い道が小さいものがあればそれを引き直して止める。
+   自分の未選択の駒が全部弱いときは、中盤以降に一番弱い駒を引き直す */
 function decideRerollIndex(actor,opp){
   if(!actorHasItem(actor,"reroll")||!G.roundDraws.length||
      G.pool.length===0)return null;
-  var values=G.roundDraws.map(function(n){
+  var taken=draftTakenIndices();
+  var values=G.roundDraws.map(function(n,i){
+    if(taken.indexOf(i)>=0)return null;
     return {own:draftPieceValue(actor,n),opp:draftPieceValue(opp,n),
       threat:(function(o){return o.exact||o.row;})(draftOpp(opp,n))};
   });
   var threat=null;
   values.forEach(function(v,i){
-    if(v.threat&&v.own<500&&
+    if(v&&v.threat&&v.own<500&&
        (!threat||v.opp-v.own>values[threat].opp-values[threat].own))
       threat=i;
   });
   if(threat!==null)return threat;
-  var bestOwn=Math.max.apply(null,values.map(function(v){return v.own;}));
+  var open=values.filter(function(v){return v;});
+  if(!open.length)return null;
+  var bestOwn=Math.max.apply(null,open.map(function(v){return v.own;}));
   if(bestOwn<150&&(G.round>=4||isFinalRound())){
-    var worst=0;
+    var worst=null;
     values.forEach(function(v,i){
-      if(v.own<values[worst].own||
-         (v.own===values[worst].own&&v.opp>values[worst].opp))worst=i;
+      if(v&&(worst===null||v.own<values[worst].own||
+         (v.own===values[worst].own&&v.opp>values[worst].opp)))worst=i;
     });
     return worst;
   }
   return null;
 }
-/* 相手のリロール（抽選の開示が終わった時点で判定する）。
-   使ったら抽選画面に知らせを出し、自動では進まない */
-function maybeEnemyReroll(){
+/* 相手のリロール（ドラフトで相手の番に判定する）。
+   使ったらドラフト画面に知らせを出す */
+function maybeEnemyDraftReroll(){
   var notices=[];
   for(var guard=0;guard<CFG.itemMax;guard++){
     var idx=decideRerollIndex(G.enemy,G.player);
@@ -7770,17 +7829,18 @@ function maybeEnemyReroll(){
     if(!res)break;
     notices.push("相手がリロール：駒"+res.old+"→"+res.drawn);
   }
-  if(notices.length)G.enemyRerollNotice=notices.join("／");
+  if(notices.length)G.draftNotice=notices.join("／");
   return notices.length>0;
 }
 function useRerollPiece(index){
   if(!playerCanReroll())return;
-  clearDrawTimer();
+  if(draftTakenIndices().indexOf(index)>=0)return;
   var res=performReroll(G.player,index);
   if(!res)return;
+  seItemUse();
   seDraw();
-  G.playerRerollNotice="リロール：駒"+res.old+"→"+res.drawn;
-  G.toast=null;
+  draftRerollMode=false;
+  G.draftNotice="リロール：駒"+res.old+"→"+res.drawn;
   render();
 }
 /* 二重取りを使う判断（相手AIとシミュレーションのあなた側AI共通）。
@@ -7894,6 +7954,7 @@ function playerUseTrick(){
   if(!playerCanSelect())return false;
   var res=performTrick("player",G.selectedPiece);
   if(!res)return false;
+  seItemUse();
   /* 交換に出した駒の行き先と強制割当の選択は戻す */
   if(G.choice.pieces[res.ownIndex])unassignPiece(res.ownIndex);
   if(G.choice.focusWild===res.ownIndex)G.choice.focusWild=null;
@@ -7917,9 +7978,11 @@ function playerToggleDouble(){
   if(!playerCanSelect())return false;
   if(G.choice.doubleItem){
     G.choice.doubleItem=false;
+    seClick();
   }else{
     if(!actorHasItem(G.player,"double"))return false;
     G.choice.doubleItem=true;
+    seItemUse();
   }
   G.overlay=null;
   G.toast=null;
@@ -7940,6 +8003,13 @@ function performDiceDraftSync(){
   while(!G.draft.complete){
     var picker=currentDraftPicker();
     var actor=G[picker], opp=foe(actor), taken=draftTakenIndices(), best=null;
+    /* リロールは自分の番に、まだ選ばれていない駒だけ引き直す
+       （本編のドラフトと同じ条件・同じ判断） */
+    for(var guard=0;guard<CFG.itemMax;guard++){
+      var ri=decideRerollIndex(actor,opp);
+      if(ri===null||!performReroll(actor,ri))break;
+    }
+    taken=draftTakenIndices();
     G.roundDraws.forEach(function(number,i){
       if(taken.indexOf(i)>=0)return;
       var sc=draftScore(actor,opp,number);
@@ -7953,9 +8023,6 @@ function performDiceDraftSync(){
    1個をすぐ開く。全部開いたあとはサイコロへ進む */
 function skipDraw(){
   if(G.phase!=="draw"||!G.roundDraws.length)return;
-  /* リロールできる／知らせが出ている間は「サイコロへ」で進む */
-  if(G.drawAnim==="revealed"&&(playerCanReroll()||
-     G.enemyRerollNotice||G.playerRerollNotice))return;
   if(G.drawAnim==="spin")beginDrawReveal();
   else if(G.drawAnim==="revealing"&&
       (G.drawRevealCount||0)<G.roundDraws.length)flipNextDraw();
@@ -8264,6 +8331,13 @@ async function resolveQueueAnimated(){
       render(); /* 確定済みの結果が保存されるので、途中で離れても
                    効果が二重に発生することはない */
       animateAmounts(dispBefore,cloneStats(G.displayStats));
+      /* お金の増減音: このステップで動いた金額に合わせる
+         （発生側を優先し、相手側だけ動いたときはそちらで鳴らす） */
+      var foeKey=step.side==="player"?"enemy":"player";
+      var dSide=G.displayStats[step.side].score-dispBefore[step.side].score;
+      var dFoe=G.displayStats[foeKey].score-dispBefore[foeKey].score;
+      if(dSide>0||(dSide===0&&dFoe>0))seMoneyGain();
+      else if(dSide<0||(dSide===0&&dFoe<0))seMoneyLoss();
       if(step.chain.length&&!reducedMotion())
         await animateChain(step.chain,fallback);
       else if(step.chain.length)await sleepFx(550);
@@ -8633,7 +8707,7 @@ function gainScore(actor,amount,label,tokenLabel,clause){
   if(gained>0)G.scoreShake={actorKey:actor.key,ts:Date.now()};
   var absorbNote=absorbed===0?"":absorbed>=amount?"（課税で全て引かれた）"
     :"（課税で"+rub(absorbed)+"引かれた）";
-  var result=gained>0?actor.name+"の儲け +"+rub(gained)+absorbNote
+  var result=gained>0?actor.name+" +"+rub(gained)+absorbNote
     :actor.name+"の儲け"+rub(amount)+"は課税で全て引かれた";
   pushChain({cause:label,result:result,
     delta:gained>0?"+"+rub(gained):"引かれた",
@@ -8641,7 +8715,7 @@ function gainScore(actor,amount,label,tokenLabel,clause){
     targetKind:gained>0?"score":"shield",
     kind:"score",big:amount>=CFG.rowScore,
     who:actor.key==="player"?"me":"foe"});
-  var lead=(clause&&clause.lead)||("儲け"+rub(amount));
+  var lead=(clause&&clause.lead)||("+"+rub(amount));
   if(absorbed>0&&gained>0)lead+="→"+rub(gained);
   if(!appendClause(clause,lead+absorbNote))
     addLog(actor.key==="player"?"me":"foe",label+" → "+result);
@@ -8885,7 +8959,7 @@ function applyFill(actor,card,rowIdx,colIdx,number,action){
     applyEffect(actor,card);
   if(card.def.trigger==="cardProg" && isCardMilestone(cardFilledCount(card)))
     applyEffect(actor,card);
-  /* 列の祝い（試作）は列完成の処理の中で発動する */
+  /* 列の祝いは列完成の処理の中で発動する */
   if(G.effectQueue.length===queuedBefore){
     queueEffect({kind:"note",category:2,actorKey:actor.key,targetKey:actor.key,
       label:actor.name+"が"+kindLabel+"で埋めた",
@@ -10712,7 +10786,7 @@ function forecastHTML(){
   if(f.taxDeducted>0)
     chips.push({text:"−"+rub(f.taxDeducted),cls:" tax"});
   if(f.shieldEffective>0)
-    chips.push({text:"相手 −"+rub(f.shieldEffective),cls:" tax"});
+    chips.push({text:"相手−"+rub(f.shieldEffective),cls:" tax"});
   if(f.focusDelta!==0)
     /* 手元では名前を文字で出さず、硬貨アイコン＋増減の数字だけにする */
     chips.push({html:focusMarkHTML("コペイカ"+
@@ -11115,7 +11189,7 @@ function cardHTML(card,ci,actor,activeNumber,extraClass){
       e.cellNum+"を埋める予定"+
       (e.rowDone?"（列完成"+(e.roleTotal>0?"・役+"+rub(e.roleTotal):"")+"）":"")+
       (e.mini>0?"（ミニ役+"+rub(e.mini*CFG.miniRoleScore)+"）":"")+
-      (e.score>0?"、儲け+"+rub(e.score):"");
+      (e.score>0?"、+"+rub(e.score):"");
   }).join("、");
   /* あと1個の列だけ示す。自分のカードは選択中の埋め方も数えるので、
      1個目で4/5になった列もその場で分かる（完成させる選択なら消える） */
@@ -11137,7 +11211,7 @@ function cardHTML(card,ci,actor,activeNumber,extraClass){
     /* 場のカードの見出しは名前と数字を主にして、効果文は常時出さない。
        効果は見出しの「効果」ボタンを押したときだけ開く
        （補充候補 ci<0 は選ぶ場面なので効果文をそのまま出す） */
-    '<div class="card-head"><span class="card-name">'+esc(d.name)+protoChipHTML(d)+'</span>'+
+    '<div class="card-head"><span class="card-name">'+esc(d.name)+'</span>'+
     (isPlayer?tierChipHTML(d):"")+
     rowNearChipHTML(nearRows)+
     (ci<0
@@ -11149,7 +11223,6 @@ function cardHTML(card,ci,actor,activeNumber,extraClass){
         (isPlayer?"あなたの":"相手の")+'カード『'+esc(d.name)+
         '』の効果を見る。'+esc(effectShort(card))+
         (d.round?"。"+esc(roundShort(card)):"")+
-        (cardRoleMax(card)>0?"。役は最大で+"+rub(cardRoleMax(card)):"")+
         '">効果</button>')+
     '</div><div class="grid'+rowNearGridClass(nearRows)+'">';
   /* 相手カードには、自分の駒との完全一致・一の位・十の位の
@@ -11331,7 +11404,7 @@ function miniCardHTML(card,ci){
     (card.pendingDone?'<span class="row-done-banner">列完成 +'+rub(CFG.rowScore)+
       (card.pendingRoleTotal?' 役+'+rub(card.pendingRoleTotal):"")+'</span>':"")+
     /* 簡略表示も名前と数字だけ。効果はメイン表示の「効果」ボタンで開く */
-    '<span class="card-head"><span class="card-name">'+esc(d.name)+protoChipHTML(d)+'</span>'+tierChipHTML(d)+
+    '<span class="card-head"><span class="card-name">'+esc(d.name)+'</span>'+tierChipHTML(d)+
     rowNearChipHTML(nearRows)+badges+
     '</span><span class="grid mini-grid'+rowNearGridClass(nearRows)+'">';
   var miniRoleSets=[0,1,2].map(function(r){return roleCellNums(card,r);});
@@ -11509,17 +11582,14 @@ function itemButtonHTML(){
     (doubleSel?" selected":"")+'" data-act="open-items" '+
     'aria-pressed="'+doubleSel+'" aria-label="'+esc(label)+'">'+
     (doubleSel?"✓ ":"")+'アイテム<small>'+
-    (items.length?esc(itemMarks(G.player)):"なし")+"</small></button>";
+    (items.length?esc(itemMarks(G.player)):"")+"</small></button>";
 }
 /* 相手の持ちアイテム（相手の顔の横に印だけの札で出す） */
 function itemHoldingsHTML(actor){
   var items=actorItems(actor);
   var label=actor.name+"のアイテム："+
     (items.length?itemNames(actor).join("・"):"なし");
-  if(!items.length)
-    return '<span class="item-holdings" role="img" aria-label="'+
-      esc(label)+'" title="'+esc(label)+'">'+
-      '<span class="item-chip empty" aria-hidden="true">なし</span></span>';
+  if(!items.length)return "";
   return '<span class="item-holdings" role="img" aria-label="'+
     esc(label)+'" title="'+esc(label)+'">'+
     items.map(function(id){
@@ -11529,7 +11599,7 @@ function itemHoldingsHTML(actor){
     }).join("")+"</span>";
 }
 /* アイテム一覧。トリックと二重取りはここから使い、リロールは
-   抽選画面の↻マークで使う案内だけ出す */
+   ドラフトで自分の番に使う案内だけ出す */
 function itemsOverlayHTML(){
   var myTurn=playerCanSelect();
   var counts={};
@@ -11539,7 +11609,7 @@ function itemsOverlayHTML(){
     var count=counts[d.id]||0;
     var state, usable=false, selected=false;
     if(d.id==="reroll"){
-      state=count?(G.phase==="draw"?"抽選画面で使う":"抽選中に使う")
+      state=count?(G.phase==="draft"?"駒を選ぶ画面で使う":"駒を選ぶ自分の番に使う")
         :"持っていない";
     }else if(d.id==="trick"){
       var canTrick=myTurn&&count>0&&
@@ -11572,13 +11642,14 @@ function itemsOverlayHTML(){
     '<div class="sheet item-sheet"><div class="sheet-head"><h2>アイテム</h2>'+
     '<button class="btn sheet-close" data-act="close-overlay">閉じる</button></div>'+
     '<div class="sheet-body">'+
-    '<p class="item-foe-note">相手のアイテム：'+
     (actorItems(G.enemy).length
-      ?esc(itemNames(G.enemy).join("・")):"なし")+
-    "（相手が使うときは予定表示に出ます）</p>"+
+      ?'<p class="item-foe-note">相手のアイテム：'+
+        esc(itemNames(G.enemy).join("・"))+
+        "（相手が使うときは予定表示に出ます）</p>"
+      :"")+
     '<div class="item-list">'+rows+"</div>"+
     '<p class="item-note">開始時にランダムで1個、列完成したときにもう1個もらえます（上限'+
-    CFG.itemMax+"個）。リロールは抽選で開示した駒の↻マークを押して使います。</p>"+
+    CFG.itemMax+"個）。リロールは駒を選ぶ自分の番に、ドラフト画面で使います。</p>"+
     "</div>"+
     '<div class="sheet-foot"><button class="btn" data-act="close-overlay" '+
     'style="flex:none;padding:8px 26px">閉じる</button></div>'+
@@ -11931,68 +12002,30 @@ function drawOverlayHTML(){
        進む。まだ開いていない数字は読み上げにも出さない */
     var shown=revealedAll?G.roundDraws.length:
       Math.min(G.roundDraws.length,G.drawRevealCount||0);
-    /* リロールを持っている間は、開示した駒そのものがボタンになり
-       ↻マークが付く。押すとその駒だけ袋から引き直す */
-    var canReroll=revealedAll&&playerCanReroll();
     var kegs=G.roundDraws.map(function(n,i){
       var inner='<span class="keg-flip-inner">'+
         '<span class="keg-flip-face keg-flip-back">'+kegBackSVG()+"</span>"+
         '<span class="keg-flip-face keg-flip-front">'+kegSVG(n)+"</span>"+
         "</span>";
-      if(canReroll)
-        return '<button class="draw-big-keg keg-flip is-flipped rerollable" '+
-          'data-act="reroll-piece" data-i="'+i+'" '+
-          'aria-label="駒'+n+'をリロールする（袋から引き直す）">'+
-          inner+'<span class="reroll-mark" aria-hidden="true">↻</span>'+
-          "</button>";
       return '<div class="draw-big-keg keg-flip'+(i<shown?" is-flipped":"")+
         '" aria-hidden="true">'+inner+"</div>";
     }).join("");
     var label=revealedAll?"抽選結果 "+G.roundDraws.join("・")
       :"抽選結果を開示中"+
         (shown?" "+G.roundDraws.slice(0,shown).join("・"):"");
-    if(revealedAll&&G.enemyRerollNotice)
-      label+="。"+G.enemyRerollNotice;
-    if(revealedAll&&G.playerRerollNotice)
-      label+="。"+G.playerRerollNotice;
-    if(canReroll)
-      label+="。リロールできます。引き直したい駒の↻マークを押してください";
     var live=shown?shown+"個目まで開示："+
         G.roundDraws.slice(0,shown).join("・")
       :"駒を開示中";
-    /* リロールできる／知らせがある間は自動で進まず、
-       「サイコロへ」を押すまでこの画面に残る */
-    var waiting=revealedAll&&(canReroll||G.enemyRerollNotice||
-      G.playerRerollNotice);
-    /* リロールの判断材料として、リロールを持っている時だけ、開示中・
-       開示後とも「手札を見る」で自分のカードを確認できる（ドラフト中と
-       同じ形。開いている間は開示・自動進行のタイマーを止め、閉じたら
-       続きから再開する）。リロールを持っていない時はボタンを出さず、
-       抽選は自動で次の画面へ進む。駒は自動で開くので、タップで進める
-       旨の案内文は出さない */
-    var handsBtn=actorHasItem(G.player,"reroll")
-      ?'<button class="btn hands-btn" data-act="draft-hands-open" '+
-       'aria-label="自分の手札を見る（抽選はそのまま）">手札を見る</button>'
-      :"";
-    var foot;
-    if(waiting){
-      foot=(G.enemyRerollNotice
-          ?'<div class="draw-item-note foe" role="status">'+
-            esc(G.enemyRerollNotice)+"</div>":"")+
-        (G.playerRerollNotice
-          ?'<div class="draw-item-note" role="status">'+
-            esc(G.playerRerollNotice)+"</div>":"")+
-        (canReroll
-          ?'<div class="draw-item-note">↻ リロール：引き直したい駒をタップ</div>'
-          :"")+
-        handsBtn+
-        '<button class="btn primary draw-btn draw-next-btn" '+
-        'data-act="draw-next" aria-label="サイコロへ進む">サイコロへ</button>';
-    }else{
-      foot=handsBtn;
-    }
+    /* 開示中・開示後とも「手札を見る」で自分のカードを確認できる
+       （ドラフト中と同じ形。開いている間は開示・自動進行のタイマーを
+       止め、閉じたら続きから再開する）。開示が終われば自動で次の
+       画面へ進む。駒は自動で開くので、タップで進める旨の案内文は
+       出さない */
+    var handsBtn='<button class="btn hands-btn" data-act="draft-hands-open" '+
+      'aria-label="自分の手札を見る（抽選はそのまま）">手札を見る</button>';
+    var foot=handsBtn;
     return '<div class="overlay draw-overlay" role="dialog" aria-modal="true" '+
-      'aria-label="'+esc(label)+'"'+(waiting?"":' data-act="draw-skip"')+'>'+
+      'aria-label="'+esc(label)+'" data-act="draw-skip">'+
       '<div class="draw-sheet big">'+head+
       '<div class="draw-big">'+
       '<div class="draw-big-kegs'+
@@ -12034,7 +12067,7 @@ function bigCardHTML(card,extraCls,delaySec){
     (extraCls?" "+extraCls:"")+'"'+
     (delaySec!==null&&delaySec!==undefined
       ?' style="--deal-delay:'+delaySec+'s"':"")+'>'+
-    '<div class="big-card-head"><span class="big-card-name">'+esc(d.name)+protoChipHTML(d)+
+    '<div class="big-card-head"><span class="big-card-name">'+esc(d.name)+
     '</span>'+tierChipHTML(d)+roleChipHTML(card)+"</div>"+
     '<p class="big-card-effect">'+escWithFocusIcon(effectDescFull(card))+
     (d.round?escWithFocusIcon(roundDescFull(card)):"")+"</p>"+
@@ -12121,12 +12154,12 @@ function diceOverlayHTML(){
   var penPlayer=dicePenalty(G.player), penEnemy=dicePenalty(G.enemy);
   var cardBonusPlayer=cardDiceBonus(G.player), cardBonusEnemy=cardDiceBonus(G.enemy);
   function bonusChip(b,pen,cardBonus){
-    return (b?'<span class="dice-bonus" title="逆転補正：目に+'+b+'">+'+b+"</span>":"")+
-      (cardBonus?'<span class="dice-bonus" title="サイコロ細工：目に+1">+1</span>':"")+
+    return (b?'<span class="dice-bonus" title="逆転補正：サイコロの出目'+b+'↑">出目'+b+"↑</span>":"")+
+      (cardBonus?'<span class="dice-bonus" title="サイコロ細工：サイコロの出目1↑">出目1↑</span>':"")+
       (pen?'<span class="dice-bonus penalty" title="取引停止：サイコロの出目1↓">出目1↓</span>':"");
   }
   function modText(b,pen,cardBonus){
-    return (b?"＋逆転補正"+b:"")+(cardBonus?"＋サイコロ細工1":"")+
+    return (b?"、逆転補正で出目"+b+"↑":"")+(cardBonus?"、サイコロ細工で出目1↑":"")+
       (pen?"、サイコロの出目1↓（取引停止）":"");
   }
   return '<div class="overlay draw-overlay" role="dialog" aria-modal="true" '+
@@ -12191,25 +12224,34 @@ function draftOverlayHTML(){
     turnText="相手"; turnCls=" foe"; turnLabel="相手が選んでいます";
   }
   var draftRecs=draftRecommendations();
+  /* リロールは自分の番に使う。モード中は、まだ選ばれていない駒が
+     引き直しのボタンになる（使っても自分の番は続く） */
+  var rerollMode=draftRerollMode&&picker==="player"&&playerCanReroll();
   var grid=G.roundDraws.map(function(number,i){
     var mine=d.picks.player.indexOf(i)>=0;
     var foes=d.picks.enemy.indexOf(i)>=0;
     var leftover=d.complete&&!mine&&!foes;
     var pickable=picker==="player"&&!mine&&!foes&&!d.complete;
+    var rerollable=rerollMode&&pickable;
     var last=d.lastPick&&d.lastPick.index===i;
-    var recommended=pickable&&!!draftRecs[i];
+    var recommended=pickable&&!rerollable&&!!draftRecs[i];
     var cls="draft-piece"+(pickable?" pickable":"")+
+      (rerollable?" rerollable":"")+
       (recommended?" recommend":"")+
       (mine?" taken-me":foes?" taken-foe":leftover?" leftover":"")+
       (last?" last-pick":"");
     var owner=leftover
       ?'<span class="draft-owner-dot left" aria-hidden="true">残</span>':"";
-    return '<button class="'+cls+'" data-act="draft-pick" data-i="'+i+'" '+
-      (pickable?"":"disabled")+' aria-label="'+(recommended?"おすすめ：":"")+'駒'+number+
-      (mine?"、あなたの駒":foes?"、相手の駒":leftover?"、残り（使われない）":
-       pickable?"を選ぶ":"、未選択")+
-      (function(){var t=draftHintText(number);return t?"。"+t:"";})()+'">'+
+    return '<button class="'+cls+'" data-act="'+
+      (rerollable?"reroll-piece":"draft-pick")+'" data-i="'+i+'" '+
+      (pickable?"":"disabled")+' aria-label="'+
+      (rerollable?"駒"+number+"をリロールする（袋から引き直す）"
+       :(recommended?"おすすめ：":"")+'駒'+number+
+        (mine?"、あなたの駒":foes?"、相手の駒":leftover?"、残り（使われない）":
+         pickable?"を選ぶ":"、未選択")+
+        (function(){var t=draftHintText(number);return t?"。"+t:"";})())+'">'+
       '<span class="draft-keg">'+kegSVG(number)+"</span>"+
+      (rerollable?'<span class="reroll-mark" aria-hidden="true">↻</span>':"")+
       owner+'<span class="draft-hints">'+
       (recommended?'<span class="draft-hint recommend-hint" aria-hidden="true">おすすめ</span>':"")+
       draftHintsHTML(number)+"</span></button>";
@@ -12219,13 +12261,29 @@ function draftOverlayHTML(){
       'aria-label="ターンへ（相手の予定を見て、自分の2個を置くか破棄する）">ターンへ</button>'
     :(picker==="player"?""
       :waitDotsHTML("相手の選択を待っています"));
+  var notice=G.draftNotice
+    ?'<div class="draw-item-note'+(G.draftNotice.indexOf("相手が")===0?" foe":"")+
+      '" role="status">'+esc(G.draftNotice)+"</div>"
+    :"";
+  var rerollUI="";
+  if(picker==="player"&&playerCanReroll()){
+    rerollUI=rerollMode
+      ?'<div class="draw-item-note">↻ リロール：引き直したい駒をタップ</div>'+
+       '<button class="btn hands-btn" data-act="draft-reroll-mode" '+
+       'aria-label="リロールをやめる">やめる</button>'
+      :'<button class="btn hands-btn" data-act="draft-reroll-mode" '+
+       'aria-label="リロールを使う（まだ選ばれていない駒を1個引き直す）">'+
+       "↻ リロール</button>";
+  }
   return '<div class="overlay draw-overlay" role="dialog" aria-modal="true" '+
     'aria-label="駒を選ぶ">'+
     '<div class="draw-sheet draft-sheet">'+
     '<div class="draw-head"><span class="draw-title">駒を選ぶ</span></div>'+
     '<div class="draft-turn'+turnCls+'" aria-live="polite" aria-label="'+
     esc(turnLabel)+'">'+esc(turnText)+"</div>"+
+    notice+
     '<div class="draft-grid">'+grid+"</div>"+
+    rerollUI+
     '<button class="btn hands-btn" data-act="draft-hands-open" '+
     'aria-label="自分の手札を見る（ドラフトはそのまま）">手札を見る</button>'+
     action+"</div></div>";
@@ -12234,8 +12292,8 @@ function draftOverlayHTML(){
    開いている間は相手の選択タイマー／抽選の開示・自動進行タイマーを
    止め、対戦の状態を変えない。閉じたらタイマーを再開して、
    ドラフトはそのまま選べ、抽選は止めた続きから再開する。
-   抽選で開くのはリロールの判断材料にするためで、ハイライトの
-   対象は開示済みの駒だけ（未開示の数字は出さない） */
+   抽選で開くときのハイライトの対象は開示済みの駒だけ
+   （未開示の数字は出さない） */
 function openDraftHands(){
   if(G.phase!=="draft"&&G.phase!=="draw")return;
   draftHandsOpen=true;
@@ -12252,8 +12310,8 @@ function closeDraftHands(){
   if(wasDraw){resumeDrawAfterHands();return;}
   scheduleCpuDraftPick();
 }
-/* 抽選中に手札確認を閉じたときの再開。リロールできる／知らせが
-   ある間は自動で進めず、抽選画面に残したままにする */
+/* 抽選中に手札確認を閉じたときの再開。止めた続きから開示・
+   自動進行を再開する */
 function resumeDrawAfterHands(){
   if(!G||G.phase!=="draw"||!G.roundDraws.length)return;
   if(G.drawAnim==="spin"){
@@ -12267,7 +12325,6 @@ function resumeDrawAfterHands(){
     return;
   }
   if(G.drawAnim==="revealed"){
-    if(playerCanReroll()||G.enemyRerollNotice||G.playerRerollNotice)return;
     scheduleDraw(finishDraw,reducedMotion()?400:600);
   }
 }
@@ -12301,8 +12358,7 @@ function draftHandsCardHTML(card,openNumbers){
   }).join("");
   var aria="『"+d.name+"』、進捗"+cardFilledCount(card)+"/15。"+
     effectShort(card)+(d.round?"。"+roundShort(card):"")+
-    (nearRows.some(Boolean)?"。あと1個で列完成する列があります":"")+
-    (cardRoleMax(card)>0?"。役は最大で+"+rub(cardRoleMax(card)):"");
+    (nearRows.some(Boolean)?"。あと1個で列完成する列があります":"");
   return '<div class="card hand-card cat-'+d.cat+" "+tierClass(d)+
     '" role="img" aria-label="'+esc(aria)+'">'+
     '<div class="hand-head"><span class="card-name">'+esc(d.name)+"</span>"+
@@ -12319,7 +12375,7 @@ function draftHandsColHTML(actor,label,cls,openNumbers){
   var cards=actor.cards.length
     ?actor.cards.map(function(card){
         return draftHandsCardHTML(card,openNumbers);}).join("")
-    :'<div class="hands-empty">カードなし</div>';
+    :"";
   return '<div class="hands-col"><div class="hands-col-head '+cls+'">'+
     label+"</div>"+cards+"</div>";
 }
@@ -12449,11 +12505,11 @@ function tutorialSteps(){
        "そのラウンドだけ出ます。割り当てた駒やマスをもう一度押すと"+
        "割り当てが外れます。全部決めたら「決定」。",
      visual:'<div class="tut-opts"><div class="tut-opt"><b>置く ✓</b>'+
-       'マスを埋める</div><div class="tut-opt"><b>破棄 ×</b>コペイカ+1</div></div>'},
+       'マスを埋める</div><div class="tut-opt"><b>破棄 ×</b>コペイカ'+focusPizzaHTML(CFG.focusMax,{mini:true,after:true})+'+1</div></div>'},
     {target:"controls",pos:"top",title:"アイテム",
      body:"開始時にランダムで1個、<b>列完成</b>したときにもう1個もらえます"+
        "（上限"+CFG.itemMax+"個）。手元の<b>「アイテム」</b>グループのボタンから使います。"+
-       "<b>リロール</b>は抽選で開示した駒の↻マークを押すと、その駒だけ引き直せます。"+
+       "<b>リロール</b>は駒を選ぶ自分の番に、まだ選ばれていない駒1個を引き直せます。"+
        "<b>トリック</b>は選択していない自分の駒を相手の駒とランダムに交換し、"+
        "<b>二重取り</b>はこのターンの儲けと非課税が"+CFG.doubleRate+"倍になります。"+
        "相手も同じ条件で持ち、使うときは<b>相手の予定</b>に出ます。",
@@ -12469,10 +12525,10 @@ function tutorialSteps(){
        '<span class="tut-match-sub">+'+rub(CFG.exactScore)+'</span></div>'+
        '<div><span class="legend-chip match-ones">32</span>'+
        '<span class="tut-match-label">一の位一致</span>'+
-       '<span class="tut-match-sub">課税 −'+rub(1)+'</span></div>'+
+       '<span class="tut-match-sub">−'+rub(1)+'</span></div>'+
        '<div><span class="legend-chip match-tens">47</span>'+
        '<span class="tut-match-label">十の位一致</span>'+
-       '<span class="tut-match-sub">コペイカ+1</span></div>'+
+       '<span class="tut-match-sub">コペイカ'+focusPizzaHTML(CFG.focusMax,{mini:true,after:true})+'+1</span></div>'+
        '<div><span class="legend-chip match-none">35</span>'+
        '<span class="tut-match-label">置けない</span>'+
        '<span class="tut-match-sub">破棄する</span></div></div>'},
@@ -12485,8 +12541,8 @@ function tutorialSteps(){
        '<span class="tut-banner">列完成 +'+rub(CFG.rowScore)+"</span></div>"},
     {target:"cards",pos:"top",title:"役とミニ役",
      body:"<b>役</b>は、列が完成したときにその列の数字の並びで上乗せされる"+
-       "儲けです。役の最大は、見出しの<b>「効果」ボタン</b>を押すと開く"+
-       "説明の中で見られます。マスの下辺の<b>金の線</b>も目印です。<b>ミニ役</b>は隣り合う3マスがそろったときの"+
+       "儲けです。役の最大は、カードの見出しの<b>「役 最大」</b>の札に"+
+       "出ます。マスの下辺の<b>金の線</b>も目印です。<b>ミニ役</b>は隣り合う3マスがそろったときの"+
        "小さな儲けで、あと1マスの場所には<b>◆</b>が出ます。"+
        "どの列を進めるかは、役の見込みも合わせて決めます。",
      visual:'<div class="tut-facts"><span>役＝列完成時の上乗せ</span>'+
@@ -12516,7 +12572,7 @@ function tutorialSteps(){
      body:"大きく負けている側には<b>逆転補正</b>が付くので、差が開いても"+
        "終わりではありません。列完成1回でも大きく縮まります。"+
        "細かいルールやカード一覧は、メニューの<b>「ルール」</b>にあります。",
-     visual:'<div class="tut-facts"><span>サイコロ+1</span>'+
+     visual:'<div class="tut-facts"><span>サイコロの出目1↑</span>'+
        '<span>かける課税が増える</span>'+
        '<span>補充で強い段階が出やすい</span></div>'}
   ];
@@ -12641,7 +12697,7 @@ function specTextFromDOM(){
   if(!el)return specPlainText;
   var text=(el.innerText||el.textContent||"")
     .replace(/[ \t]+\n/g,"\n").replace(/\n{3,}/g,"\n\n").trim();
-  return "仕様書（v0.22.2）\n\n"+text;
+  return "仕様書（v0.24.1）\n\n"+text;
 }
 function copySpecText(){
   specPlainText=specTextFromDOM();
@@ -12664,7 +12720,7 @@ function copySpecText(){
 
 /* ===== ルール（一般公開用）と仕様書のパスワード =====
    メニューの「ルール」は誰でも見られる遊び方だけを書き、山札の
-   枚数・出現率・おすすめ・ヒントの計算・試作カードの中身のような内部の
+   枚数・出現率・おすすめ・ヒントの計算のような内部の
    仕様は仕様書側に残す。仕様書はメニューから開くたびに
    パスワード入力を求める（閉じたら次回も入力し直す） */
 var SPEC_PASSWORD="1234";
@@ -12684,14 +12740,14 @@ function publicRulesOverlayHTML(){
       '<h3>置き方</h3>'+
       '<p>カードは横の列3つ（各列は数字5個と空白4マス）で、数字は1枚に15個あります。駒の行き先は、カードに<b>置く（埋める）</b>か<b>破棄</b>の2つだけ。置けるのは次の3つだけで、それ以外は破棄します。</p>'+
       '<div class="match-legend"><span class="lg">駒が42の例：</span>'+
-      '<span class="lg"><span class="legend-chip match-exact">42</span>完全一致＝儲け'+rub(CFG.exactScore)+'＋カード効果</span>'+
-      '<span class="lg"><span class="legend-chip match-ones">32</span>一の位一致＝課税 −'+rub(1)+'</span>'+
-      '<span class="lg"><span class="legend-chip match-tens">47</span>十の位一致＝コペイカ+1</span>'+
+      '<span class="lg"><span class="legend-chip match-exact">42</span>完全一致＝+'+rub(CFG.exactScore)+'＋カード効果</span>'+
+      '<span class="lg"><span class="legend-chip match-ones">32</span>一の位一致＝−'+rub(1)+'</span>'+
+      '<span class="lg"><span class="legend-chip match-tens">47</span>十の位一致＝コペイカ'+focusPizzaHTML(CFG.focusMax,{mini:true,after:true})+'+1</span>'+
       '<span class="lg"><span class="legend-chip match-none">35</span>埋められない</span></div>'+
       '<p>割り当てた駒やマスをもう一度押すと割り当てが外れ、「決定」を押すまでは何度でも選び直せます。一の位・十の位のボーナスは各1ラウンド1回までで、完全一致のときは付きません。完全一致でない置き方でも、カード効果の条件（「数字を閉じる度」「同じ列で数字を2個閉じる度」「数字を3個閉じる度」）を満たせば効果は発動します。マスの下の帯は色だけで結果の種類を示し（金＝完全一致／赤＝列完成／青緑＝一の位・課税／紫＝十の位・コペイカ）、列完成ができるマスには赤枠が付きます。</p>'+
       '<h3>列完成・役・ミニ役</h3>'+
       '<p><b>横5個の数字が全部閉じたら列完成</b>で'+rub(CFG.rowScore)+'稼ぎ、そのカードは終了して手札から外れます（縦・斜めは列完成にはなりません）。ラウンド終了時に手札が次のラウンドの上限未満なら、候補3枚から1枚選んで補充します。</p>'+
-      '<p><b>役</b>は列が完成したとき、その列の5つの数字の並びで判定して列完成に上乗せされます。違う役は重なります。役の最大は、見出しの「効果」ボタンを押すと開く説明の中で見られます（そのカードで一番高い列の見込みです）。役に関わるマスには下辺に金の線が付きます。</p>'+
+      '<p><b>役</b>は列が完成したとき、その列の5つの数字の並びで判定して列完成に上乗せされます。違う役は重なります。役の最大は、カードの見出しの「役 最大」の札に出ます（そのカードで一番高い列の見込みです）。役に関わるマスには下辺に金の線が付きます。</p>'+
       '<div class="match-legend">'+
       '<span class="lg"><b>下の位そろい</b>：同じ下の位が2つで+'+rub(1)+'、3つで+'+rub(3)+'、4つ以上で+'+rub(5)+'</span>'+
       '<span class="lg"><b>十の位そろい</b>：同じ十の位が3つで+'+rub(1)+'、4つで+'+rub(2)+'、5つで+'+rub(5)+'</span>'+
@@ -12702,23 +12758,23 @@ function publicRulesOverlayHTML(){
       '<h3>課税</h3>'+
       '<p>課税は、かけられた側がそのラウンドに稼ぐ儲けからその分だけ引かれます。引かれた分だけ課税も減り、残りはラウンド終了で消えます。上限は'+rub(CFG.shieldMax)+'で、超えた分はその場で消えます。緑の<b>非課税</b>だけは課税で引かれません。カードには%で決まるものもあります（比例課税は相手のそのラウンドの儲けの50%、出来高払いは自分のそのラウンドの儲けの40%が追加）。</p>'+
       '<h3>コペイカ</h3>'+
-      '<p>破棄1個ごとにコペイカ+1、十の位一致でコペイカ+1（1ラウンド1回まで）、カード効果でも増えます（上限'+CFG.focusMax+'枚）。円と数字が今の枚数です。使い道は1ラウンドに1つまでで、'+CFG.focusShieldCost+'枚で課税 −'+rub(CFG.focusShieldValue)+'、'+CFG.focusCost+'枚でドラフトの残り駒を取って3個目として使え、'+CFG.focusWildCost+'枚で選択中の駒を好きなマスへ強制割当して、完全一致で置けます。</p>'+
+      '<p>破棄1個ごとにコペイカ'+focusPizzaHTML(CFG.focusMax,{mini:true,after:true})+'+1、十の位一致でコペイカ'+focusPizzaHTML(CFG.focusMax,{mini:true,after:true})+'+1（1ラウンド1回まで）、カード効果でも増えます（上限'+CFG.focusMax+'枚）。円と数字が今の枚数です。使い道は1ラウンドに1つまでで、'+CFG.focusShieldCost+'枚で課税 −'+rub(CFG.focusShieldValue)+'、'+CFG.focusCost+'枚でドラフトの残り駒を取って3個目として使え、'+CFG.focusWildCost+'枚で選択中の駒を好きなマスへ強制割当して、完全一致で置けます。</p>'+
       '<p>これとは別枠で、コペイカ'+CFG.focusRecommendCost+'枚をその場で払うと、そのラウンドの置き場のヒントが見られます。ドラフトで取る駒と補充カードのおすすめは無料で、強い候補に青緑の「おすすめ」マークが付き、置き場のヒントは同じ青緑の「ヒント」マークで出ます。表示はメニューの「おすすめ・ヒント表示」で消せます。</p>'+
       '<h3>アイテム</h3>'+
       '<p>アイテムは3種で、開始時にあなたと相手がランダムで1個ずつ持ち、<b>列完成したときにもう1個</b>もらえます（上限'+CFG.itemMax+'個。同じものを重ねて持てます）。手元の「アイテム」グループのボタンに持っている印（↻／⇄／×'+CFG.doubleRate+'）が出て、押すと一覧が開きます。相手の持ち物は相手の顔の横の札で分かり、相手が使うときは「相手の予定」に出ます。</p>'+
       '<ul>'+
-      '<li><b>リロール</b>：抽選で5個が開示されたあと、駒の↻マークを押すと、その駒だけ袋から引き直します（元の駒は袋に戻ります）。相手が使うときは抽選画面で知らせが出ます。</li>'+
+      '<li><b>リロール</b>：駒を選ぶ自分の番に、まだ選ばれていない駒1個を袋から引き直します（元の駒は袋に戻ります）。使っても自分の番は続き、そのまま駒を選べます。相手も自分の番に使い、使ったときはドラフト画面で知らせが出ます。</li>'+
       '<li><b>トリック</b>：選択していない自分の駒1個を、相手の駒1個とランダムに交換します。交換したら相手の予定は新しい駒で決め直され、その場で表示が変わります。</li>'+
       '<li><b>二重取り</b>：このターンの儲けと非課税が'+CFG.doubleRate+'倍になります。課税で引かれるのは儲け側だけで、「決定」を押すまでは選び直せます。</li>'+
       '</ul>'+
       '<h3>カードの段階</h3>'+
       '<p>段階は<b>N＜R＜SR＜SSR</b>の1つだけで、強さと出にくさの両方を表します。枠の色とカード名の横のチップが段階で、N=灰／R=青／SR=紫／SSR=金です。SRは効果の金額に+'+rub(1)+'、SSRは+'+rub(2)+'が乗っています。強いカードは最初から山札に入っておらず、最初の対戦はN・Rだけです。<b>1戦終えるとSR</b>、<b>2戦終えるとSSR</b>が次の対戦から追加されます（勝敗どちらでも数えます）。</p>'+
-      '<p>背景と上辺の色は系統です（儲け=赤／課税=青／非課税=緑／妨害=紫／複合=橙）。メニューの「試作カード」をONにすると、次の対戦から試作カードが山札に加わります（「試作」の印が付きます）。</p>'+
+      '<p>背景と上辺の色は系統です（儲け=赤／課税=青／非課税=緑／妨害=紫／複合=橙）。</p>'+
       '<h3>逆転補正</h3>'+
-      '<p>'+rub(CFG.comebackGap)+'以上差が開くと、負けている側に補正が付きます。サイコロの目+1（'+rub(CFG.comebackGap*2)+'以上差では+2）、かける課税が増える、補充候補で強い段階（SR・SSR）が出やすくなる、の3つです。</p>'+
+      '<p>'+rub(CFG.comebackGap)+'以上差が開くと、負けている側に補正が付きます。サイコロの出目1↑（'+rub(CFG.comebackGap*2)+'以上差では2↑）、かける課税が増える、補充候補で強い段階（SR・SSR）が出やすくなる、の3つです。</p>'+
       '<h3>カード一覧</h3><ul>'+
-      CARD_DEFS.filter(function(d){return !d.proto;}).map(function(d){var c={def:d};
-        return '<li><b style="color:var(--cat-'+d.cat+')">'+esc(d.name)+'</b>（'+d.catLabel+'・'+tierLabel(d)+'）：'+escWithFocusIcon(effectDescFull(c))+
+      CARD_DEFS.map(function(d){var c={def:d};
+        return '<li class="fx-li"><b style="color:var(--cat-'+d.cat+')">'+esc(d.name)+'</b>（'+d.catLabel+'・'+tierLabel(d)+'）：'+escWithFocusIcon(effectDescFull(c))+
           (d.round?escWithFocusIcon(roundDescFull(c)):"")+'</li>';}).join("")+
       '</ul>'+
       '<h3>ロシアンロト</h3>'+
@@ -12756,7 +12812,7 @@ function submitSpecPassword(){
   render();
 }
 function specOverlayHTML(fromHome){
-  return '<div class="overlay" data-act="close-overlay" role="dialog" aria-modal="true" aria-label="仕様書"><div class="sheet"><div class="sheet-head"><h2>仕様書（v0.22.2）</h2>'+
+  return '<div class="overlay" data-act="close-overlay" role="dialog" aria-modal="true" aria-label="仕様書"><div class="sheet"><div class="sheet-head"><h2>仕様書（v0.24.1）</h2>'+
       '<span class="sheet-head-btns">'+
       '<button class="btn sheet-close" data-act="copy-spec" aria-label="仕様書の全文をコピーする">'+
       (specCopyState==="copied"?"コピー済み":"コピー")+'</button>'+
@@ -12783,8 +12839,8 @@ function specOverlayHTML(fromHome){
       '<tr><th>アイテム</th><td>リロール／トリック／二重取りの3種。開始時に両者ランダムで1個ずつ、列完成でもう1個（上限'+CFG.itemMax+'個）。二重取りはこのターンの儲けと非課税が'+CFG.doubleRate+'倍</td></tr>'+
       '<tr><th>課税</th><td>上限 '+rub(CFG.shieldMax)+'（かける側ごとに1つ＝かけられる側への合計）。そのラウンドの儲けから引き、残りはラウンド終了で消える。すでに'+rub(5)+'かかっているところへ'+rub(3)+'追加されても増えるのは上限までの'+rub(1)+'だけで、超えた分は消える（持ち越さない）。上限に達したあとの追加は増えない。逆転補正の+'+rub(1)+'も上限の内側で数える</td></tr>'+
       '<tr><th>手札上限</th><td>ラウンド1＝1枚／ラウンド2＝2枚／ラウンド3以降＝'+CFG.maxCards+'枚</td></tr>'+
-      '<tr><th>カードの段階</th><td>N＜R＜SR＜SSR。上の段階ほど強い代わりに出にくい（山札は各3種でN8枚／R5枚／SR2枚／SSR1枚）。SRは効果+'+rub(1)+'、SSRは効果+'+rub(2)+'。強いカードは最初から出ず、最初の対戦の山札はN・Rだけ。魔改造版を1戦終えるとSR、2戦終えるとSSRが次の対戦から追加される（試作カードも同じ。終わった対戦数はこの端末に残る）</td></tr>'+
-      '<tr><th>逆転補正</th><td>'+rub(CFG.comebackGap)+'以上負けている側：サイコロ+1（'+rub(CFG.comebackGap*2)+'以上で+2）・課税+100₽・補充でSR・SSRが出やすい。判定はラウンド開始時に固定せず、各時点でそのときの金額差で見る（サイコロは結果を出す時点、課税の+100₽は課税が発生した時点、補充の重みは候補を引く時点）。途中で差が'+rub(CFG.comebackGap)+'を切れば、その後の課税には付かない</td></tr>'+
+      '<tr><th>カードの段階</th><td>N＜R＜SR＜SSR。上の段階ほど強い代わりに出にくい（山札は20種・計66枚。段階ごとの合計はN28枚／R25枚／SR10枚／SSR3枚）。SRは効果+'+rub(1)+'、SSRは効果+'+rub(2)+'。強いカードは最初から出ず、最初の対戦の山札はN・Rだけ。魔改造版を1戦終えるとSR、2戦終えるとSSRが次の対戦から追加される（終わった対戦数はこの端末に残る）</td></tr>'+
+      '<tr><th>逆転補正</th><td>'+rub(CFG.comebackGap)+'以上負けている側：サイコロの出目1↑（'+rub(CFG.comebackGap*2)+'以上で2↑）・かける課税が100₽増える・補充でSR・SSRが出やすい。判定はラウンド開始時に固定せず、各時点でそのときの金額差で見る（サイコロは結果を出す時点、課税の+100₽は課税が発生した時点、補充の重みは候補を引く時点）。途中で差が'+rub(CFG.comebackGap)+'を切れば、その後の課税には付かない</td></tr>'+
       '<tr><th>カード効果の発動</th><td>完全一致で閉じる度＝完全一致のときだけ／数字を閉じる度＝毎回／同じ列で数字を2個閉じる度＝その列の2・4個目（列完成の5個目では発動しない）／数字を3個閉じる度＝そのカードで閉じた数字の合計が3・6・9・12・15個目になったとき</td></tr>'+
       '<tr><th>おすすめ・ヒントの計算</th><td>置くマスは、選択中の駒1個について、もう1個の駒の今の選択（未定なら未定のまま）を固定して比べる。2個の組み合わせ全部は探さないので、もう1個の選択を変えるとヒントも変わる。ドラフト・補充は候補1つずつの評価</td></tr>'+
       '<tr><th>延長ラウンド</th><td>同額の間は繰り返す。補充（上限'+CFG.maxCards+'枚）・逆転補正・コペイカ（持ち越し）・課税（上限'+rub(CFG.shieldMax)+'、ラウンド終了で消滅）・ヒント（コペイカ'+CFG.focusRecommendCost+'枚、ラウンドごとに払い直し）は通常のラウンドと同じ。差がついたラウンドの終了時点で決着</td></tr>'+
@@ -12796,48 +12852,43 @@ function specOverlayHTML(fromHome){
       '<p><b>カードの作り</b>：1枚に1〜'+CFG.poolMax+'から重複なしで15個の数字があり、横の列3つ（各列は9マスで、数字5個と空白4マス）に小さい順に並びます。列は横の並びで、縦・斜めは列完成にはなりません（ミニ役だけ縦・斜めも対象です）。</p>'+
       '<p><b>相手の予定</b>：駒を取り終わると、相手がどの駒をどこに置くか（破棄・コペイカの使い方も含む）と、入る金額の見込みが先に表示されます。置くマスは相手のカードに赤い破線の印（列完成は実線＋金地）、駒ごとの行き先は相手カードの下のチップ列で（駒ごとの金額はチップには出さず）、右端が儲けと非課税の見込み合計です（課税で引かれる前の金額）。列完成・役・ミニ役や、コペイカで駒を強制割当するかどうかも表示されます。あなたはそれを見て、置き場所・課税・コペイカの使い方を決めてください。相手は予定どおりに動きます。残り駒が相手の予定に入っていたら、あなたはコペイカで取ることはできません。課税は従来どおり、そのラウンドの儲け全体にかかります。</p>'+
       '<p><b>あなたの見込み</b>：あなたの番では、操作行の上に「あなたの見込み」が1行出ます。今の選択（駒の行き先とコペイカの使い方）でこのラウンド実際に入る金額を、相手の課税で引かれたあとの金額で出し、内訳（儲け・非課税・課税で引かれる分・相手にかける課税・コペイカの増減）も自分の数字だけを添えます。相手の合計収入見込みはここには出さず、相手の予定の合計で見ます。未定の駒は0として計算するので、選ぶたびにその場で変わります。</p>'+
-      '<p><b>アイテム</b>：リロール／トリック／二重取りの3種です。開始時にあなたと相手がランダムで1個ずつ持ち、列完成したときにもう1個もらえます（上限'+CFG.itemMax+'個。同じものを重ねて持てます）。リロールは抽選で5個が開示されたあと、駒の↻マークを押すとその駒だけ袋から引き直します（元の駒は袋に戻ります。相手が使うときは抽選画面で知らせが出て、自動では進みません）。トリックは選択していない自分の駒1個（残り駒を除く）を相手の駒1個とランダムに交換します。あなたが使うと相手の予定は新しい駒で決め直され、相手が使う場合はあなたの番が始まる前に交換して予定表示の先頭チップで知らせます。二重取りはこのターンの儲けと非課税が'+CFG.doubleRate+'倍になります（課税で引かれるのは儲け側だけ。50₽単位の端数が出ます）。あなたは「決定」まで選び直せて、相手が使う場合は予定表示のチップと合計金額に最初から入ります。相手の判断は、リロールはあなたの完全一致・列完成の駒を止めるとき（自分の駒が全部弱いときは中盤以降）、トリックは相手の駒の平均の価値が自分の交換候補より十分高いとき、二重取りは儲けと非課税の見込み合計が大きいとき（最終ラウンドは小さくても）です。</p>'+
-      '<p><b>おすすめ・ヒント表示</b>：ドラフトで取る駒と補充カードには、通常どおり無料で、予測値と同じ計算で強い候補に青緑の「おすすめ」マークが付きます。置くマス（破棄が良いときは破棄ボタン）のヒントだけは通常見えず、自分の番にコペイカバーの「コペイカ'+CFG.focusRecommendCost+'枚・ヒント」を押してコペイカ'+CFG.focusRecommendCost+'枚を払うと、そのラウンドの置き場判断の間（駒2個とも、選択を変えても）マークが出ます。コペイカは押したその場で減り、「1ラウンドに1つまで」のコペイカの使い道（課税・残り駒・強制割当）とは別枠です。選択中の使い道と合わせてコペイカが足りないときはボタンが押せなくなり、見られません。計算は完全一致・列完成・役・ミニ役・カード効果・課税・コペイカを金額に換算して合わせ、置く場所は仮に置いたときの見込みの変化に列の進み具合などの将来分を少し足して比べます。評価は選択中の駒1個について行い、もう1個の駒の選択は今のまま固定します（2個の組み合わせを全部は比べません）。もう1個の行き先を変えると、その前提で計算し直すので、ヒントの印も変わります。一番強い候補から100₽分以内の候補は複数に付き（最大3つ）、弱い候補しかないときは付きません。ドラフトのおすすめは自分の盤面だけで判断し、相手の手札の情報は使いません。配布の候補には付きません。表示はメニューの「おすすめ・ヒント表示」で消せます。OFFの間は置き場を見るボタンも出ず、コストもかかりません（払ったあとOFF→ONに戻しても、そのラウンドは払い直しになりません）。試作カードの<b>見切り</b>を持っていると、ラウンドによっては（開始時に決まり、約半分のラウンド）コペイカなしでヒントが見られます。</p>'+
+      '<p><b>アイテム</b>：リロール／トリック／二重取りの3種です。開始時にあなたと相手がランダムで1個ずつ持ち、列完成したときにもう1個もらえます（上限'+CFG.itemMax+'個。同じものを重ねて持てます）。リロールは駒を選ぶ自分の番に、まだ選ばれていない駒1個を袋から引き直します（元の駒は袋に戻ります。使っても自分の番は続いてそのまま駒を選べます。相手も自分の番に使い、使ったときはドラフト画面で知らせが出ます）。トリックは選択していない自分の駒1個（残り駒を除く）を相手の駒1個とランダムに交換します。あなたが使うと相手の予定は新しい駒で決め直され、相手が使う場合はあなたの番が始まる前に交換して予定表示の先頭チップで知らせます。二重取りはこのターンの儲けと非課税が'+CFG.doubleRate+'倍になります（課税で引かれるのは儲け側だけ。50₽単位の端数が出ます）。あなたは「決定」まで選び直せて、相手が使う場合は予定表示のチップと合計金額に最初から入ります。相手の判断は、リロールはあなたの完全一致・列完成の駒を止めるとき（自分の駒が全部弱いときは中盤以降）、トリックは相手の駒の平均の価値が自分の交換候補より十分高いとき、二重取りは儲けと非課税の見込み合計が大きいとき（最終ラウンドは小さくても）です。</p>'+
+      '<p><b>おすすめ・ヒント表示</b>：ドラフトで取る駒と補充カードには、通常どおり無料で、予測値と同じ計算で強い候補に青緑の「おすすめ」マークが付きます。置くマス（破棄が良いときは破棄ボタン）のヒントだけは通常見えず、自分の番にコペイカバーの「コペイカ'+CFG.focusRecommendCost+'枚・ヒント」を押してコペイカ'+CFG.focusRecommendCost+'枚を払うと、そのラウンドの置き場判断の間（駒2個とも、選択を変えても）マークが出ます。コペイカは押したその場で減り、「1ラウンドに1つまで」のコペイカの使い道（課税・残り駒・強制割当）とは別枠です。選択中の使い道と合わせてコペイカが足りないときはボタンが押せなくなり、見られません。計算は完全一致・列完成・役・ミニ役・カード効果・課税・コペイカを金額に換算して合わせ、置く場所は仮に置いたときの見込みの変化に列の進み具合などの将来分を少し足して比べます。評価は選択中の駒1個について行い、もう1個の駒の選択は今のまま固定します（2個の組み合わせを全部は比べません）。もう1個の行き先を変えると、その前提で計算し直すので、ヒントの印も変わります。一番強い候補から100₽分以内の候補は複数に付き（最大3つ）、弱い候補しかないときは付きません。ドラフトのおすすめは自分の盤面だけで判断し、相手の手札の情報は使いません。配布の候補には付きません。表示はメニューの「おすすめ・ヒント表示」で消せます。OFFの間は置き場を見るボタンも出ず、コストもかかりません（払ったあとOFF→ONに戻しても、そのラウンドは払い直しになりません）。<b>見切り</b>を持っていると、ラウンドによっては（開始時に決まり、約半分のラウンド）コペイカなしでヒントが見られます。</p>'+
       '<p><b>結果の見方</b>：ターン結果のポップアップはありません。効果は側ごとにまとめて見せます。まず「あなたの効果」を全部、次に「相手の効果」を全部表示し、反対側のカードは少し落として表示します。効果が1つ発生するたび、お金メーターの境目がゆっくりスライドして動き、金額も同じ速さで数え上がり、増えた部分が金色に光って、バーの上に「+300₽」のような増減チップが出ます。課税も「課税 −200₽／課税 −200₽解除」で出て、引かれた分・消滅した分も同じように分かります。詳しい内訳はログボタンからだけ見られます。ラウンドの始まりには、ラウンド番号だけが短くポップアップして自動で消えます（タップでも進めます）。</p>'+
       '<h3>置き方・列完成・役</h3><ul>'+
       '<li><b>置く・破棄</b>：駒の行き先は、カードに<b>置く（埋める）</b>か<b>破棄</b>の2つだけです。置けるのは次の3つだけ。それ以外は破棄します。'+
       '<div class="match-legend"><span class="lg">駒が42の例：</span>'+
-      '<span class="lg"><span class="legend-chip match-exact">42</span>完全一致＝儲け'+rub(CFG.exactScore)+'＋カード効果</span>'+
-      '<span class="lg"><span class="legend-chip match-ones">32</span>一の位一致＝課税 −'+rub(1)+'</span>'+
-      '<span class="lg"><span class="legend-chip match-tens">47</span>十の位一致＝コペイカ+1</span>'+
+      '<span class="lg"><span class="legend-chip match-exact">42</span>完全一致＝+'+rub(CFG.exactScore)+'＋カード効果</span>'+
+      '<span class="lg"><span class="legend-chip match-ones">32</span>一の位一致＝−'+rub(1)+'</span>'+
+      '<span class="lg"><span class="legend-chip match-tens">47</span>十の位一致＝コペイカ'+focusPizzaHTML(CFG.focusMax,{mini:true,after:true})+'+1</span>'+
       '<span class="lg"><span class="legend-chip match-none">35</span>埋められない</span></div>'+
       '割り当てた駒やマスをもう一度押すと割り当てが外れ、「決定」を押すまでは何度でも選び直せます。一の位・十の位のボーナスは各1ラウンド1回までで、完全一致のときは付きません（コペイカで強制割当した駒は例外で、どのマスにも完全一致で置けます）。完全一致でない置き方でも、「数字を閉じる度」「同じ列で数字を2個閉じる度」「数字を3個閉じる度」のカード効果は条件を満たせば発動します。マスの下の帯は色だけで結果の種類を示します（金＝完全一致／赤＝列完成／青緑＝一の位・課税／紫＝十の位・コペイカ）。列完成ができるマスには赤枠が付きます。駒の下の印は、✓＝置いた（埋める）、×＝破棄、印なし＝未定です。ドラフトでは下辺の色が所有者（緑＝あなた／赤＝相手／灰＝残り）で、駒の下の印は自分が完全一致／列完成できる駒だけに出ます（相手の手札は駒を選ぶ間は通常は見えず、「手札を見る」内のボタンで開いたときだけ見えます）。</li>'+
       '<li><b>列完成とカード効果</b>：<b>列は横の並び</b>で、<b>横5個の数字が全部閉じたら列完成</b>です（カードには横の列が3つあります）。カード効果の条件は「完全一致で閉じる度」「同じ列で数字を2個閉じる度」「数字を3個閉じる度」「数字を閉じる度」の4通りで、盤面ではカード名と数字を主にし、効果文は見出しの「効果」ボタンを押したときだけ開きます（配布・補充で選ぶ場面では効果文をそのまま出します）。同じ列で2個閉じる度は、その列の2個目と4個目で発動し、列完成の5個目では発動しません。数字を3個閉じる度は、列ではなくそのカード全体で閉じた数字の合計が3・6・9・12・15個目になったときに発動します。横の列がそろうと'+rub(CFG.rowScore)+'稼ぎ、そのカードは終了して手札から外れます。ラウンド終了時に手札が次のラウンドの上限（ラウンド2で2枚、ラウンド3以降'+CFG.maxCards+'枚）未満なら、候補3枚が同時にめくれて表示され、1枚選んで補充します。不足が複数枚ならその分繰り返し、相手も同じ上限まで候補3枚から選んで補充します。</li>'+
-      '<li><b>役とミニ役</b>：<b>ミニ役</b>は、横・縦・斜めに隣り合う3マス（数字のあるマス）が全部埋まった時点で、1つにつき+'+rub(CFG.miniRoleScore)+'がその場で入ります（課税で引かれる儲けです。1回の埋めで2つ以上そろったら、その数だけ入ります）。あと1マスでそろうマスには右上に◆の印が付きます。<b>役</b>は列が完成したときだけ、その列の5つの数字で判定して、列完成'+rub(CFG.rowScore)+'に上乗せで一気に入ります（課税で引かれる儲けです）。違う役は重なり、同じ役は1列に1回だけ一番強い形で数えます。強い役（200₽以上）と、3マス以上埋まった列の役に関わるマスは下辺に金の線が付き、役の最大は、見出しの「効果」ボタンを押すと開く説明の中で見られます（そのカードで一番高い列の見込みです）。列完成できるマスの帯は赤くなります。あと1個で列完成する列は、帯が薄く金色に寄り、カード見出しに「あと1」が出て、最後のマスに赤枠が付きます（自分のカードも相手のカードも同じです）。'+
+      '<li><b>役とミニ役</b>：<b>ミニ役</b>は、横・縦・斜めに隣り合う3マス（数字のあるマス）が全部埋まった時点で、1つにつき+'+rub(CFG.miniRoleScore)+'がその場で入ります（課税で引かれる儲けです。1回の埋めで2つ以上そろったら、その数だけ入ります）。あと1マスでそろうマスには右上に◆の印が付きます。<b>役</b>は列が完成したときだけ、その列の5つの数字で判定して、列完成'+rub(CFG.rowScore)+'に上乗せで一気に入ります（課税で引かれる儲けです）。違う役は重なり、同じ役は1列に1回だけ一番強い形で数えます。強い役（200₽以上）と、3マス以上埋まった列の役に関わるマスは下辺に金の線が付き、役の最大は、カードの見出しの「役 最大」の札に出ます（そのカードで一番高い列の見込みです）。列完成できるマスの帯は赤くなります。あと1個で列完成する列は、帯が薄く金色に寄り、カード見出しに「あと1」が出て、最後のマスに赤枠が付きます（自分のカードも相手のカードも同じです）。'+
       '<div class="match-legend">'+
       '<span class="lg"><b>下の位そろい</b>：下の位が同じ数字が2つで+'+rub(1)+'、3つで+'+rub(3)+'、4つ以上で+'+rub(5)+'</span>'+
       '<span class="lg"><b>十の位そろい</b>：十の位が同じ数字が3つで+'+rub(1)+'、4つで+'+rub(2)+'、5つで+'+rub(5)+'</span>'+
       '<span class="lg"><b>連番</b>：23・24・25のように数字が2つ続くと+'+rub(1)+'、3つで+'+rub(3)+'、4つ以上で+'+rub(5)+'</span>'+
       '<span class="lg"><b>下の位の連番</b>：3・14・25のように下の位が3つ続き十の位が全部違うと+'+rub(1)+'、4つで+'+rub(2)+'、5つで+'+rub(3)+'</span>'+
       '<span class="lg"><b>ぞろ目</b>：11・22のような数字が2つで+'+rub(3)+'、3つ以上で+'+rub(5)+'</span></div></li>'+
-      '<li><b>逆転補正</b>：'+rub(CFG.comebackGap)+'以上差が開くと、負けている側に補正が付きます。判定はラウンド開始時に固定せず、補正が効く各時点でそのときの金額差を見ます（サイコロは結果を出す時点、課税の上乗せは課税が発生した時点、補充の重みは候補を引く時点）。ラウンドの途中で差が縮んで'+rub(CFG.comebackGap)+'を切れば、その後に発生する課税には上乗せが付きません。サイコロの目+1（'+rub(CFG.comebackGap*2)+'以上差では+2）、かける課税が1回ごとに100₽分増える（上限'+rub(CFG.shieldMax)+'は同じ）、補充候補で強い段階（SR・SSR）が出やすくなります（候補の割合はおおよそN31%／R29%／SR24%／SSR16%）。列完成の'+rub(CFG.rowScore)+'自体も大きな逆転手段です。</li>'+
+      '<li><b>逆転補正</b>：'+rub(CFG.comebackGap)+'以上差が開くと、負けている側に補正が付きます。判定はラウンド開始時に固定せず、補正が効く各時点でそのときの金額差を見ます（サイコロは結果を出す時点、課税の上乗せは課税が発生した時点、補充の重みは候補を引く時点）。ラウンドの途中で差が縮んで'+rub(CFG.comebackGap)+'を切れば、その後に発生する課税には上乗せが付きません。サイコロの出目1↑（'+rub(CFG.comebackGap*2)+'以上差では2↑）、かける課税が1回ごとに100₽分増える（上限'+rub(CFG.shieldMax)+'は同じ）、補充候補で強い段階（SR・SSR）が出やすくなります（候補の割合はおおよそN31%／R29%／SR24%／SSR16%）。列完成の'+rub(CFG.rowScore)+'自体も大きな逆転手段です。</li>'+
       '<li><b>効果の順番</b>：計算は課税・非課税・コペイカ → 儲け → 妨害の順で、課税はそのラウンドの儲けから引かれます。表示だけ、あなたの効果を全部見せてから相手の効果を見せる形にまとめます。最終ラウンドでも効果は全部発生してから、その時点の金額で判定します。同額なら延長ラウンドへ進み、補充も通常通り行います。</li>'+
       '<li><b>妨害</b>：数字泥棒は相手のコペイカを奪い、取引停止は相手の次のラウンド、サイコロの出目1↓（重なっても1まで）。</li>'+
-      '<li><b>破棄とコペイカ</b>：破棄1個ごとにコペイカ+1、十の位一致でコペイカ+1（1ラウンド1回まで）、カード効果でも増えます（上限'+CFG.focusMax+'枚）。コペイカはコペイカ（ルーブルの小銭。100コペイカ＝1₽）の円と数字で表示し、欠片の数と数字が枚数です。使い道は1ラウンドに1つまでで、'+CFG.focusShieldCost+'枚で課税 −'+rub(CFG.focusShieldValue)+'（相手の儲けから引く。課税が上限'+rub(CFG.shieldMax)+'のときは選べません）、'+CFG.focusCost+'枚でドラフトの残り駒を取って3個目として使え（先に取った側だけ。相手の予定に入っている残り駒は取れません）、'+CFG.focusWildCost+'枚で選択中の駒（ドラフトで自分が取った駒だけ）を好きなマスへ強制割当して、完全一致で置けます（完全一致の儲けとカード効果も通常どおり発生します）。これとは別枠で、コペイカ'+CFG.focusRecommendCost+'枚をその場で払うと、そのラウンドの置き場のヒントが見られます。</li>'+
+      '<li><b>破棄とコペイカ</b>：破棄1個ごとにコペイカ'+focusPizzaHTML(CFG.focusMax,{mini:true,after:true})+'+1、十の位一致でコペイカ'+focusPizzaHTML(CFG.focusMax,{mini:true,after:true})+'+1（1ラウンド1回まで）、カード効果でも増えます（上限'+CFG.focusMax+'枚）。コペイカはコペイカ（ルーブルの小銭。100コペイカ＝1₽）の円と数字で表示し、欠片の数と数字が枚数です。使い道は1ラウンドに1つまでで、'+CFG.focusShieldCost+'枚で課税 −'+rub(CFG.focusShieldValue)+'（相手の儲けから引く。課税が上限'+rub(CFG.shieldMax)+'のときは選べません）、'+CFG.focusCost+'枚でドラフトの残り駒を取って3個目として使え（先に取った側だけ。相手の予定に入っている残り駒は取れません）、'+CFG.focusWildCost+'枚で選択中の駒（ドラフトで自分が取った駒だけ）を好きなマスへ強制割当して、完全一致で置けます（完全一致の儲けとカード効果も通常どおり発生します）。これとは別枠で、コペイカ'+CFG.focusRecommendCost+'枚をその場で払うと、そのラウンドの置き場のヒントが見られます。</li>'+
       '<li><b>課税</b>：かけられた側に表示され（自分がかけた課税は相手側、相手がかけた課税は自分側）、その側がこのラウンド稼ぐ儲けからその分だけ引かれます。引かれた分だけ課税も減り、残りはラウンド終了で消えます。上限'+rub(CFG.shieldMax)+'はかける側ごとに1つで、すでに'+rub(5)+'かかっているところへ'+rub(3)+'追加されても増えるのは上限までの'+rub(1)+'だけです。超えた分はその場で消え、次のラウンドへは持ち越しません（逆転補正の+100₽も上限の内側で数えます）。緑の非課税だけは課税で引かれません。<b>比例課税</b>（%の課税）は固定額ではなく、そのラウンドに相手が稼ぐ儲け全体（カード効果・列完成・役・ミニ役を含む、課税で引かれる前）の50%を100₽単位に四捨五入した額をかけます。相手の儲けが0のラウンドでは何も引けません。AIの予定表示・見込みでは、1ラウンドの平均の儲け約'+rub(6.5)+'に対する割合で見積もります。</li>'+
       '<li><b>%の儲け（出来高払い）</b>：自分のそのラウンドの儲け全体の40%が追加で入ります（100₽単位に四捨五入。追加分も通常の儲けとして相手の課税で引かれます）。%系の2種には段階の金額上乗せ（SR+'+rub(1)+'／SSR+'+rub(2)+'）は付きません。バランス検証（AI同士400戦）：固定式の旧・増税（完全一致で'+rub(5)+'）の実効寄与は1試合あたり約4.1点の引きで、比例課税50%は約3.2点、60%で約4.3点と同水準。ただし分布は大きく違い、小さいラウンドではほぼ引けず、列完成級のラウンドでは上限まで届きます。出来高払い40%の産出は1試合あたり約3.6点で、固定'+rub(3)+'／完全一致と同程度でした。非課税は課税で引かれない代わりに同条件の儲けより額面を小さくし（棚ぼた'+rub(4)+'／大口取引'+rub(5)+'）、完全上位互換の組み合わせは残していません。</li>'+
-      '<li><b>カードの段階と色</b>：段階は<b>N＜R＜SR＜SSR</b>の1つだけで、強さと出にくさの両方を表します。強いカードは最初から山札に入っておらず、最初の対戦はN・Rだけです。魔改造版を<b>1戦終えるとSR</b>、<b>2戦終えるとSSR</b>が次の対戦から山札に追加され、結果画面で知らせます（勝敗どちらでも数えます。普通のロトは数えません。終わった対戦数はこの端末に残ります）。全部そろった山札は各3種でN8枚／R5枚／SR2枚／SSR1枚（計48枚。候補に出る割合はN50%／R約31%／SR約13%／SSR約6%）で、上の段階ほど1枚あたり強い代わりに出にくく、SSRは自分の配布・補充候補で1試合に目にするかしないかくらいです。SRは効果の金額に+'+rub(1)+'、SSRは+'+rub(2)+'が最初から乗っています（2つ目の数値と毎ラウンド効果には乗りません。%系の比例課税・出来高払いにも乗りません）。枠の色とカード名の横のチップが段階で、N=灰／R=青／SR=紫／SSR=金の枠と光です。背景と上辺の色は系統です（<span style="color:var(--cat-atk);font-weight:900">儲け=赤（課税で引かれる）</span>／<span style="color:var(--cat-def);font-weight:900">課税=青</span>／<span style="color:var(--cat-heal);font-weight:900">非課税=緑（課税で引かれない）</span>／<span style="color:var(--cat-dis);font-weight:900">妨害=紫</span>／<span style="color:var(--cat-comp);font-weight:900">複合=橙</span>）。選ばなかった候補と終了したカードは捨て札へ回り、山札が尽きたら捨て札をシャッフルして数字を引き直した新しいカードとして戻します。'+
+      '<li><b>カードの段階と色</b>：段階は<b>N＜R＜SR＜SSR</b>の1つだけで、強さと出にくさの両方を表します。強いカードは最初から山札に入っておらず、最初の対戦はN・Rだけです。魔改造版を<b>1戦終えるとSR</b>、<b>2戦終えるとSSR</b>が次の対戦から山札に追加され、結果画面で知らせます（勝敗どちらでも数えます。普通のロトは数えません。終わった対戦数はこの端末に残ります）。全部そろった山札は20種・計66枚（候補に出る割合はN約42%／R約38%／SR約15%／SSR約5%）で、上の段階ほど1枚あたり強い代わりに出にくく、SSRは自分の配布・補充候補で1試合に目にするかしないかくらいです。SRは効果の金額に+'+rub(1)+'、SSRは+'+rub(2)+'が最初から乗っています（2つ目の数値と毎ラウンド効果には乗りません。%系の比例課税・出来高払いにも乗りません）。枠の色とカード名の横のチップが段階で、N=灰／R=青／SR=紫／SSR=金の枠と光です。背景と上辺の色は系統です（<span style="color:var(--cat-atk);font-weight:900">儲け=赤（課税で引かれる）</span>／<span style="color:var(--cat-def);font-weight:900">課税=青</span>／<span style="color:var(--cat-heal);font-weight:900">非課税=緑（課税で引かれない）</span>／<span style="color:var(--cat-dis);font-weight:900">妨害=紫</span>／<span style="color:var(--cat-comp);font-weight:900">複合=橙</span>）。選ばなかった候補と終了したカードは捨て札へ回り、山札が尽きたら捨て札をシャッフルして数字を引き直した新しいカードとして戻します。'+
       '<span class="tier-legend">'+
-      CARD_DEFS.filter(function(d,i){return CARD_DEFS.findIndex(function(x){return x.tier===d.tier;})===i;})
-        .sort(function(a,b){return tierBonus(a)-tierBonus(b)||b.copies-a.copies;})
-        .map(function(d){return tierChipHTML(d)+'<span>山札'+d.copies+'枚</span>';}).join("")+
+      ["N","R","SR","SSR"].map(function(t){
+        var defs=CARD_DEFS.filter(function(d){return d.tier===t;});
+        var total=defs.reduce(function(a,d){return a+d.copies;},0);
+        return tierChipHTML(defs[0])+'<span>山札'+total+'枚</span>';}).join("")+
       '</span></li>'+
       '<li><b>表示</b>：自分のカードはタップで大きく／小さく切り替え。盤面のカードは名前と数字を主にし、効果文は常時出しません。見出しの「効果」ボタンを押すと、段階や毎ラウンド効果を含む全文が見られます。相手の持ち駒は相手の顔の横に常時表示され、使い終わった駒は薄く✓付き、コペイカで残り駒を取る予定の駒は「予」付きで並びます。駒を選ぶ間、相手の手札は通常は見えません。「手札を見る」ではまず自分のカードだけが数字まで全部見え、相手の手札は画面内の「相手の手札を見る」をタップしたときだけ開きます。駒の下の印は自分の完全一致／列完成だけが出ます。見ている間ドラフトは進まず、戻るとそのまま選べます。補充候補は事前に見られず、補充のときに3枚同時に表示されます。</li>'+
       '</ul>'+
-      '<h3>カード一覧（12種・数値は段階の上乗せ込み）</h3><ul>'+
-      CARD_DEFS.filter(function(d){return !d.proto;}).map(function(d){var c={def:d};
-        return '<li><b style="color:var(--cat-'+d.cat+')">'+esc(d.name)+'</b>（'+d.catLabel+'・'+tierLabel(d)+'／山札'+d.copies+'枚）：'+escWithFocusIcon(effectDescFull(c))+
-          (d.round?escWithFocusIcon(roundDescFull(c)):"")+'</li>';}).join("")+
-      '</ul>'+
-      '<h3>試作カード（仮実装・8種）</h3>'+
-      '<p>ホーム／メニューの「試作カード」をONにすると、次の対戦から下の8種が山札に加わります（初期状態OFF。OFFの対戦は上の12種だけです）。試作カードにも段階の追加条件は同じで、SRの試作カード（奇数商売・列の祝い）はSRが追加されたあとの対戦から入ります。試作カードには「試作」の印が付きます。本採用かどうかは未定です。</p><ul>'+
-      CARD_DEFS.filter(function(d){return d.proto;}).map(function(d){var c={def:d};
-        return '<li><b style="color:var(--cat-'+d.cat+')">'+esc(d.name)+'</b>（'+d.catLabel+'・'+tierLabel(d)+'／山札'+d.copies+'枚）：'+escWithFocusIcon(effectDescFull(c))+
+      '<h3>カード一覧（20種・数値は段階の上乗せ込み）</h3><ul>'+
+      CARD_DEFS.map(function(d){var c={def:d};
+        return '<li class="fx-li"><b style="color:var(--cat-'+d.cat+')">'+esc(d.name)+'</b>（'+d.catLabel+'・'+tierLabel(d)+'／山札'+d.copies+'枚）：'+escWithFocusIcon(effectDescFull(c))+
           (d.round?escWithFocusIcon(roundDescFull(c)):"")+'</li>';}).join("")+
       '</ul></div></div>'+
       '<div class="sheet-foot">'+(fromHome?"":'<button class="btn" data-act="restart" style="flex:none;padding:8px 20px">最初から</button>')+
@@ -13318,7 +13369,7 @@ function classicHTML(){
         (call?' title="'+n+" "+esc(call)+'"':"")+">"+n+
         (call?"<small>"+esc(call)+"</small>":"")+"</span>";
     }).join("")
-    :'<span class="classic-history-label">まだありません</span>';
+    :"";
   /* 直近5個より前の駒は、ボタンタップで開いたときだけ並べる */
   var older=classic.drawn.slice(0,Math.max(0,classic.drawn.length-5));
   var olderChips=older.map(function(n){
@@ -13367,7 +13418,7 @@ function classicHTML(){
     (classic.current===null?kegBackSVG():kegSVG(classic.current))+"</div>"+
     '<div class="classic-call">'+
     '<div class="classic-call-num">'+
-    (classic.current===null?"まだ引いていない":classic.current+"番")+"</div>"+
+    (classic.current===null?"":classic.current+"番")+"</div>"+
     (classic.current===null?"":classicCallHTML(classic.current))+
     '<p class="classic-message" aria-live="polite">'+esc(classic.message)+"</p>"+
     '<div class="classic-counts">引いた駒 '+classic.drawn.length+
@@ -13550,7 +13601,7 @@ function omikujiOverlayHTML(){
 
 /* ===== スタート画面（ホーム） =====
    入口は、上の方にロシアンロト／おみくじ、下の方におまけとして
-   魔改造ロト（はじめる／続きから）／チュートリアル／試作カード
+   魔改造ロト（はじめる／続きから）／チュートリアル／効果音
    だけ（仕様書は対戦中
    メニューの中だけ）。
    見たら分かる説明文は置かない。保存は「続きから」を
@@ -13583,7 +13634,7 @@ function homeHTML(){
      window.matchMedia("(display-mode: standalone)").matches);
   var key=(save?[save.round,save.player,save.enemy,save.foeName,
       save.active].join("/"):"none")+
-    (protoOn?"/proto":"")+(seMuted?"/semute":"/seon")+"/fin"+finishedMatches+
+    (seMuted?"/semute":"/seon")+"/fin"+finishedMatches+
     (standalone?"/standalone":"")+
     (classicDrawn!==null?"/classic"+classicDrawn:"");
   if(homeHTMLCache&&homeHTMLKey===key)return homeHTMLCache;
@@ -13630,10 +13681,6 @@ function homeHTML(){
     '<div class="home-minor-row">'+
     '<button class="btn home-btn minor" data-act="home-tutorial">'+
     '<span class="home-label">チュートリアル</span></button>'+
-    '<button class="btn home-btn minor'+(protoOn?" proto-on":"")+
-    '" data-act="toggle-proto" aria-pressed="'+protoOn+'">'+
-    '<span class="home-label">試作カード</span>'+
-    '<span class="home-state">'+(protoOn?"ON":"OFF")+"</span></button>"+
     '<button class="btn home-btn minor'+(seMuted?"":" se-on")+
     '" data-act="toggle-se" aria-pressed="'+(!seMuted)+'">'+
     '<span class="home-label">効果音</span>'+
@@ -13642,7 +13689,7 @@ function homeHTML(){
     "</nav>"+
     (standalone?"":'<p class="home-add-note">ホーム画面に追加できます'+
       '（Safariの共有ボタン →「ホーム画面に追加」）</p>')+
-    '<div class="home-version">v0.23.0</div>'+
+    '<div class="home-version">v0.24.1</div>'+
     "</main></div>";
   homeHTMLKey=key;
   return homeHTMLCache;
@@ -13716,7 +13763,6 @@ function overlayHTML(){
       '<button class="menu-item" data-act="open-log"><span class="menu-label">ログ</span></button>'+
       '<button class="menu-item" data-act="open-public-rules"><span class="menu-label">ルール<small>勝敗・ラウンドの流れ・置き方・コペイカ・課税・カード一覧</small></span></button>'+
       '<button class="menu-item" data-act="open-spec"><span class="menu-label">仕様書<small>パスワードが必要です</small></span><span class="menu-lock">要パスワード</span></button>'+
-      '<button class="menu-item" data-act="toggle-proto" aria-pressed="'+protoOn+'"><span class="menu-label">試作カード<small>次の対戦から山札に加わる（仮実装・8種。SRはSR追加後）</small></span><span>'+(protoOn?"ON":"OFF")+'</span></button>'+
       '<button class="menu-item" data-act="toggle-recommend" aria-pressed="'+recommendOn+'"><span class="menu-label">おすすめ・ヒント表示<small>取る駒・補充カードのおすすめは無料、置くマスのヒントはコペイカ'+CFG.focusRecommendCost+'枚で見る。OFFではボタンも出ずコストなし</small></span><span>'+(recommendOn?"ON":"OFF")+'</span></button>'+
       '<button class="menu-item" data-act="toggle-se" aria-pressed="'+(!seMuted)+'"><span class="menu-label">効果音<small>木駒・袋・サイコロの音を、音声ファイルなしでブラウザが合成して鳴らす</small></span><span>'+(seMuted?"OFF":"ON")+'</span></button>'+
       '</div></div>'+
@@ -13737,7 +13783,7 @@ function overlayHTML(){
     h+='<div class="overlay" data-act="close-overlay"><div class="sheet"><div class="sheet-head"><h2>'+esc(G.infoTitle)+'</h2>'+
       '<button class="btn sheet-close" data-act="close-overlay">閉じる</button></div>'+
       '<div class="sheet-body">'+(G.infoRows?dataRowsHTML(G.infoRows)
-        :'<div class="rules"><p>'+esc(G.infoText)+'</p></div>')+'</div>'+
+        :'<div class="rules"><p class="fx-text">'+esc(G.infoText)+'</p></div>')+'</div>'+
       '<div class="sheet-foot"><button class="btn" data-act="close-overlay" style="flex:none;padding:8px 26px">閉じる</button></div></div></div>';
   }
   if(G.overlay==="log"){
@@ -13878,6 +13924,7 @@ if(!IS_SIM){
     var el=e.target.closest("[data-act]");
     if(!el||el.disabled)return;
     var act=el.getAttribute("data-act");
+    if(CLICK_SE_ACTS.indexOf(act)>=0)seClick();
     if(act==="home-continue"){
       homeOpen=false; homeConfirm=false; homeSpec=false;
       if(G&&!G.over)render();
@@ -13932,6 +13979,10 @@ if(!IS_SIM){
     if(act==="draft-pick"){playerDraftPick(+el.getAttribute("data-i"));return;}
     if(act==="draft-next"){finishDraft();return;}
     if(act==="draft-hands-open"){openDraftHands();return;}
+    if(act==="draft-reroll-mode"){
+      draftRerollMode=!draftRerollMode&&playerCanReroll();
+      render(); return;
+    }
     if(act==="draft-hands-foe-toggle"){
       draftHandsFoeOpen=!draftHandsFoeOpen;render();return;
     }
@@ -13989,7 +14040,6 @@ if(!IS_SIM){
     else if(act==="copy-spec"){copySpecText();}
     else if(act==="open-tutorial"){startTutorial(false);}
     else if(act==="toggle-recommend"){setRecommendOn(!recommendOn);render();}
-    else if(act==="toggle-proto"){setProtoOn(!protoOn);render();}
     else if(act==="toggle-se"){
       setSeMuted(!seMuted); render();
       if(!seMuted)sePlace(false); /* ONに戻したら確認で1回鳴らす */
@@ -13999,27 +14049,12 @@ if(!IS_SIM){
         ?G.player:G.enemy;
       var ecard=infoActor.cards[+el.getAttribute("data-ci")];
       if(ecard){
-        var roleMax=cardRoleMax(ecard);
-        var roleRows=[0,1,2].map(function(r){
-          return ecard.rowDone[r]?"列"+(r+1)+" 完成済み"
-            :"列"+(r+1)+" +"+rub(rowRoleTotal(ecard,r));
-        }).join("／");
         G.infoTitle=(infoActor.key==="player"?"あなたの":"相手の")+
           "カード『"+ecard.def.name+"』（"+tierLabel(ecard.def)+
           "／"+ecard.def.catLabel+"）";
-        G.infoText=(tierBonus(ecard.def)
-            ?"段階"+tierLabel(ecard.def)+"のため、効果の金額に+"+
-              rub(tierBonus(ecard.def))+"が乗っています。":"")+
-          "効果は、"+effectDescFull(ecard)+
+        G.infoText=effectDescFull(ecard)+
           (ecard.def.round?roundDescFull(ecard)+
-            "列が完成するとこのカードは終了し、毎ラウンド効果も失われます。":"")+
-          (roleMax>0
-            ?"役は列が完成したときに上乗せされます。このカードで一番高い列は最大+"+
-              rub(roleMax)+"です（"+roleRows+"）。"
-            :"役の上乗せはありません。")+
-          "隣り合う3マスがそろうミニ役は1つにつき+"+
-          rub(CFG.miniRoleScore)+"です。"+
-          "現在、15マスのうち"+cardFilledCount(ecard)+"マスが埋まっています。";
+            "列が完成するとこのカードは終了し、毎ラウンド効果も失われます。":"");
         G.infoRows=null; G.overlay="info";render();
       }
     }
