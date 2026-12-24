@@ -5421,26 +5421,43 @@ button.cell.fillable.chosen .cell-badge.chosen{
   .controls{padding:6px 7px;border-radius:13px}
 }
 
-/* ===== 名前はメーターの上部にだけ置く（最終指定） =====
-   「相手」「あなた」の名前だけをメーター（バー）の上に1行で置く
-   （相手=左・赤、あなた=右・緑。色は .actor-name の従来どおり）。
+/* ===== 名前はROUNDの行の左右へ／メーターは帯の中央へ（最終指定） =====
+   「相手」「あなた」は名前だけの行をやめ、ROUND 表示がある行の
+   左右の空きに入れる（相手=左・赤、あなた=右・緑。色は
+   .actor-name の従来どおり）。名前の行がなくなる分、ROUND の行から
+   メーター（バー）までの距離はなくなる。
+   メーター帯（.center）は四隅に金属風のネジ（背景の radial-gradient、
+   中心は端から8px・半径約5px）があるので、帯の内側の余白を
+   左右16px以上・上下10px前後に広げ、中身（名前・ROUND・バー）を
+   すべてネジの内側に収める。あわせて中身は帯の中で縦中央に
+   寄せ、バーが帯の中心あたりの高さに来るようにする。
    バーの中には金額だけを直接書き込み、課税札も従来どおり
-   バーの中の金額の横に置く。増減チップは名前の行に重ならないよう、
-   バーの内側寄りから浮かび上がる位置に寄せる */
-.race{gap:1px}
-.race-names{display:flex;align-items:baseline;justify-content:space-between;
-  gap:8px;padding:0 4px;min-width:0;line-height:1.15}
-.race-names .actor-name{font-size:12.5px;line-height:1.15}
-/* 名前の行の上の間隔を詰める: 中央帯の行間（ラウンド表示の行と
-   名前の行の間）を最小にし、名前の行自体も行ボックスを詰めて、
-   ラウンド表示の行と同程度以下の高さに収める */
-.center{gap:2px}
+   バーの中の金額の横に置く */
+.center,.screen .center,.screen.p3 .center{
+  gap:0;padding:10px 16px;justify-content:center}
+.center .turnline.meter-head{display:grid;
+  grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+  align-items:center;gap:6px;width:100%;flex-wrap:nowrap;margin:0}
+.meter-side{display:flex;align-items:center;min-width:0;line-height:1.15}
+.meter-side.foe{justify-content:flex-start}
+.meter-side.me{justify-content:flex-end}
+.meter-side .actor-name{font-size:12.5px;line-height:1.15;white-space:nowrap}
+.meter-center{display:inline-flex;align-items:center;justify-content:center;
+  gap:6px;flex-wrap:wrap;min-width:0}
+.race{gap:0}
 .race .race-actor .floaters{top:-6px}
 @media (min-width:760px){
-  .race-names .actor-name{font-size:13.5px}
+  .meter-side .actor-name{font-size:13.5px}
+  .center,.screen .center,.screen.p3 .center{padding:11px 18px}
+}
+@media (max-width:640px){
+  .center,.screen .center,.screen.p3 .center{padding:9px 14px}
 }
 @media (max-width:400px){
-  .race-names .actor-name{font-size:11.5px}
+  .meter-side .actor-name{font-size:11.5px}
+  .center,.screen .center,.screen.p3 .center{padding:8px 14px}
+  .center .turnline.meter-head{gap:4px}
+  .meter-center{gap:4px}
 }
 </style>
 </head>
@@ -10472,11 +10489,12 @@ function raceHTML(){
     gainHTML='<span class="race-gain" style="left:'+gLeft+"%;width:"+
       gWidth+"%;animation-delay:-"+elapsed+'ms" aria-hidden="true"></span>';
   }
-  /* 「相手」「あなた」の名前だけはメーターの上部（バーの外）に置き、
-     バーの中には金額だけを直接書き込む。課税札もバーの中の
-     金額の横に置く */
+  /* 「相手」「あなた」の名前は ROUND 表示の行の左右に置く
+     （centerHTML の meter-head 側で出す）。ここではバーの中には
+     金額だけを直接書き込み、課税札もバーの中の金額の横に置く。
+     名前の行を別に作らないので、ROUND の行からバーまでの
+     距離はなくなる */
   return '<div class="race" data-tut="race">'+
-    '<div class="race-names">'+foe.nameHTML+me.nameHTML+'</div>'+
     '<div class="race-track'+(foe.score+me.score===0?" zero":"")+
     '" style="--split:'+split+'%" role="img" aria-label="お金メーター あなた'+
     rub(me.score)+"、相手"+rub(foe.score)+
@@ -11628,14 +11646,21 @@ function centerHTML(){
       (G.resolveSide==="player"?"me":"foe")+'" role="status">'+
       (G.resolveSide==="player"?"あなたの効果":"相手の効果")+"</span>"
     :"";
+  /* ROUND の行: 左に「相手」、中央に ROUND 表示、右に「あなた」。
+     行の左右の空きに名前を入れるので、名前だけの行は作らない */
+  var foeName=raceActorData(G.enemy,false,null).nameHTML;
+  var meName=raceActorData(G.player,true,null).nameHTML;
   return '<div class="center" id="centerBand">'+
-    '<div class="turnline"><span class="turn-pill '+info.cls+
+    '<div class="turnline meter-head">'+
+    '<span class="meter-side foe">'+foeName+'</span>'+
+    '<span class="meter-center"><span class="turn-pill '+info.cls+
     '" role="img" aria-label="'+roundLabel()+
     (roundsLeftLabel()?"・"+roundsLeftLabel():"")+
     "・"+esc(info.pill)+'">'+
     pillInner+'</span>'+
     (G.over?"":G.resolveSide?sideChip:roundLeftHTML())+
-    penaltyChipHTML(G.player)+'</div>'+
+    penaltyChipHTML(G.player)+'</span>'+
+    '<span class="meter-side me">'+meName+'</span></div>'+
     raceHTML()+'</div>';
   /* コペイカ関係（表示＋ヒント等のボタン一式）は中央のメーターには
      置かない。手元（controlsHTML のコペイカグループ）にまとめる */
