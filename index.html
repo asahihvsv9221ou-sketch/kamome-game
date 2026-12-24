@@ -2150,17 +2150,24 @@ button.cell.fillable.exact{border:2.5px solid var(--gold)}
 @keyframes tutspot{
   from{box-shadow:0 0 0 9999px rgba(12,12,16,.42),0 0 0 0 rgba(201,138,18,0)}
   to{box-shadow:0 0 0 9999px rgba(12,12,16,.42),0 0 0 7px rgba(201,138,18,.38)}}
+/* 説明カードは、空きが狭い画面では高さが制限される。そのとき
+   「次へ」までスクロールの下に隠れると進めなくなるので、
+   ヘッダー（スキップ）とフッター（戻る／次へ）は固定し、
+   本文だけをスクロールさせる */
 .tutorial-coach{position:absolute;left:50%;transform:translateX(-50%);
   width:min(520px,calc(100vw - 20px));
-  max-height:calc(var(--usable) - 24px);overflow-y:auto;
+  max-height:calc(var(--usable) - 24px);overflow:hidden;
+  display:flex;flex-direction:column;
   background:var(--panel2);border:1.5px solid var(--line);border-radius:16px;
   box-shadow:0 8px 30px rgba(20,16,4,.35);padding:8px 14px 10px;
   animation:tutcoach .35s ease-out}
+.tut-scroll{overflow-y:auto;min-height:0;flex:0 1 auto;
+  -webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .tutorial-coach.pos-bottom{bottom:calc(12px + var(--bottombar))}
 .tutorial-coach.pos-top{top:12px}
 @keyframes tutcoach{from{opacity:0;transform:translate(-50%,8px)}
   to{opacity:1;transform:translate(-50%,0)}}
-.tut-head{display:flex;align-items:center;gap:10px;min-height:28px}
+.tut-head{flex:none;display:flex;align-items:center;gap:10px;min-height:28px}
 .tut-dots{display:flex;gap:5px;flex:none}
 .tut-dots i{width:7px;height:7px;border-radius:50%;background:var(--cell-blank);
   border:1px solid var(--line);transition:background .3s}
@@ -2175,7 +2182,8 @@ button.cell.fillable.exact{border:2.5px solid var(--gold)}
 .tut-body{font-size:13.5px;line-height:1.55;color:var(--ink)}
 .tut-body b{color:var(--accent)}
 .tut-visual{margin-top:8px}
-.tut-foot{display:flex;gap:8px;margin-top:9px}
+.tut-foot{flex:none;display:flex;gap:8px;margin-top:9px;
+  padding-top:9px;border-top:1px dashed var(--line)}
 .tut-foot .btn{min-height:44px;font-size:15px;border-radius:12px;padding:6px 18px}
 .tut-foot .tut-back{flex:none;min-width:92px}
 .tut-foot .tut-next{flex:1;font-family:"Zen Maru Gothic",sans-serif;
@@ -9729,9 +9737,10 @@ function tutorialHTML(){
     '<div class="tutorial-coach pos-'+step.pos+'" id="tutorialCoach">'+
     '<div class="tut-head"><span class="tut-count">'+(i+1)+" / "+steps.length+"</span>"+
     '<button class="tut-skip" data-act="tut-skip">スキップ</button></div>'+
-    '<div aria-live="polite"><div class="tut-title">'+esc(step.title)+"</div>"+
+    '<div class="tut-scroll"><div aria-live="polite">'+
+    '<div class="tut-title">'+esc(step.title)+"</div>"+
     '<div class="tut-body">'+step.body+"</div></div>"+
-    (step.visual?'<div class="tut-visual">'+step.visual+"</div>":"")+
+    (step.visual?'<div class="tut-visual">'+step.visual+"</div>":"")+"</div>"+
     '<div class="tut-foot">'+
     (i>0?'<button class="btn tut-back" data-act="tut-back">戻る</button>'
         :'<span class="tut-spacer"></span>')+
@@ -9782,14 +9791,17 @@ function positionTutorial(){
     probe.remove();
     var spaceAbove=top-20;
     var spaceBelow=vh-bottom-20-bottomBar;
+    /* 最低でもヘッダー・見出し・「戻る／次へ」が収まる高さにする
+       （空きがそれより狭い画面では対象に少し重なっても、
+       進むボタンが見えなくなる方を避ける） */
     if(spaceBelow>=spaceAbove){
       coach.style.top="auto";
       coach.style.bottom=(12+bottomBar)+"px";
-      coach.style.maxHeight=Math.max(120,spaceBelow)+"px";
+      coach.style.maxHeight=Math.max(176,spaceBelow)+"px";
     }else{
       coach.style.bottom="auto";
       coach.style.top="12px";
-      coach.style.maxHeight=Math.max(120,spaceAbove)+"px";
+      coach.style.maxHeight=Math.max(176,spaceAbove)+"px";
     }
   }
 }
