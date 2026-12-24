@@ -5311,6 +5311,16 @@ button.cell.fillable.chosen .cell-badge.chosen{
 .classic-grid .cl-cell.closed.rowdone{
   box-shadow:inset 0 0 0 2px var(--gold)}
 
+/* ===== 光っているマス（pending）の枠は四辺とも前面に出す =====
+   マス同士は罫線を重ねるため右と下へ1pxずつ重なっており、
+   DOMで後ろにある隣マスが、光るマスの金の枠の右辺と下辺を
+   上から隠して「コ」の字に見えた。光るマス自体を前面
+   （z-index）に出し、アウトラインを四辺とも隣マスの上に
+   描く。枠の色・太さと地・数字の見た目は従来どおり */
+.classic-grid button.cl-cell.pending{
+  position:relative;z-index:3;
+  outline:3px solid var(--gold);outline-offset:-1px}
+
 </style>
 </head>
 <body>
@@ -11875,7 +11885,7 @@ function diceOverlayHTML(){
   var kegs=G.roundDraws.map(function(n){
     return '<span class="mini-keg">'+kegSVG(n)+"</span>";
   }).join("");
-  var result="", orderLine='<div class="dice-order"></div>', action="";
+  var result="", orderLine="", action="";
   if(d.stage==="ready"){
     action='<button class="btn primary draw-btn" data-act="dice-roll" '+
       'aria-label="サイコロを振る（大きい目が先に選ぶ）">サイコロを振る</button>';
@@ -11889,11 +11899,6 @@ function diceOverlayHTML(){
   }else{
     var meFirst=d.winner==="player";
     result=(meFirst?"あなた":"相手")+"が先に選ぶ";
-    /* 選ぶ順は色ドットではなく文字で出す */
-    orderLine='<div class="dice-order">選ぶ順：'+
-      (meFirst?"あなた → 相手 → あなた → 相手"
-              :"相手 → あなた → 相手 → あなた")+
-      '<br>残り1個は使わない</div>';
     action='<button class="btn primary draw-btn" data-act="dice-next">駒を選ぶ</button>';
   }
   var resultCls=d.stage==="result"?(d.winner==="player"?" me":" foe"):"";
