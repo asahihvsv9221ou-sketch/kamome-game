@@ -12615,94 +12615,65 @@ function tutorialSteps(){
   return [
     {target:"race",pos:"bottom",
      title:"全"+CFG.maxRounds+"ラウンド、多く稼いだ方の勝ち",
-     body:"勝敗は<b>"+CFG.maxRounds+"ラウンド終了時点</b>の金額で決まります。"+
-       "真ん中の<b>お金メーター</b>が今の金額で、左が相手、右があなたです。"+
-       "序盤に差を作るか、最後のラウンドまで逆転の余地を残すか、"+
-       "差額を見ながら進めます。",
+     body:CFG.maxRounds+"ラウンド終了時の<b>所持金</b>で勝敗が決まります。"+
+       "<b>中央のお金メーター</b>で自分と相手の金額を確認できます。",
      visual:'<div class="tut-facts"><span>完全一致 +'+rub(CFG.exactScore)+
        '</span><span>列完成 +'+rub(CFG.rowScore)+
        '</span><span>同額なら延長</span></div>'},
     {target:"cards",pos:"top",title:"あなたのカード",
-     body:"下半分があなたの<b>手札</b>です。カードの<b>列</b>は横の並びで、"+
-       "横5個の数字が全部閉じたら<b>列完成</b>です。"+
-       "見出しの<b>「効果」ボタン</b>を押すと効果の文章が開き、書いてある条件を満たす度に発動します。"+
-       "配布や補充で選ぶときは、効果の条件が自分の列の進み具合と"+
-       "合っているかを見ます。カードの<b>段階</b>（N＜R＜SR＜SSR）は、"+
-       "上ほど強い代わりに出にくい印です。",
-     visual:'<div class="tut-facts"><span>列＝横の並び5個</span>'+
+     body:"画面下半分が<b>手札</b>です。横5マスがすべて埋まると<b>列完成</b>。"+
+       "カードの<b>「効果」</b>から発動条件を確認できます。"+
+       "<b>段階</b>はN＜R＜SR＜SSRの順に強く、出現しにくくなります。",
+     visual:'<div class="tut-facts"><span>列＝横5マス</span>'+
        '<span>段階 N＜R＜SR＜SSR</span></div>'},
     {target:"center",pos:"bottom",title:"抽選とドラフト",
      body:"毎ラウンド駒を抽選し、サイコロで決まった順に交互に取ります。"+
-       "取る駒は、自分のカードに置けるかどうかだけでなく、"+
-       "<b>相手に渡したくない駒</b>かどうかでも選びます。"+
-       "青緑の<b>「おすすめ」</b>は強い候補の印です。"+
-       "「手札を見る」で盤面を確認でき、相手の手札もそこで開けます。",
+       "自分に必要な駒だけでなく、<b>相手に渡したくない駒</b>も考えて選びましょう。"+
+       "<b>「おすすめ」</b>は強い候補の目印です。"+
+       "<b>「手札を見る」</b>で相手のカードも確認できます。",
      visual:'<div class="tut-kegs">'+kegs+"</div>"},
-    {target:"enemy",pos:"bottom",title:"相手の予定が見える",
-     body:"駒を取り終わると、相手のカードの<b>赤い印</b>と、その下の"+
-       "<b>「相手の予定」</b>に、相手がどこに置いてどれだけ稼ぐかが"+
-       "先に出ます。相手は予定どおりに動くので、大きく稼がれる"+
-       "ラウンドでは、課税で削るか、自分も大きく稼ぐかを考えます。",
+    {target:"enemy",pos:"bottom",title:"相手の予定を確認する",
+     body:"駒を取り終えると、相手の<b>配置予定</b>と<b>獲得見込み</b>が表示されます。"+
+       "相手が大きく稼ぐときは、<b>課税</b>で儲けを減らすか、"+
+       "自分も稼いで対抗しましょう。",
      visual:'<div class="tut-facts"><span>42→42 完全一致</span>'+
        '<span>列完成</span><span>合計見込み +'+rub(CFG.rowScore+CFG.exactScore)+
        '</span></div>'},
-    {target:"controls",pos:"top",title:"置くか、破棄するか",
-     body:"下の駒を選んで、置きたいマスをタップします。置かない駒は"+
-       "<b>破棄</b>ボタンでコペイカに換えられます。"+
-       "操作行の上の<b>「あなたの見込み」</b>が、今の選択で入る金額と"+
-       "その内訳です（自分の数字だけが出ます）。置き場の<b>「ヒント」マーク</b>は、"+
-       "コペイカバーの「コペイカ"+CFG.focusRecommendCost+"枚・ヒント」でコペイカを払うと"+
-       "そのラウンドだけ出ます。割り当てた駒やマスをもう一度押すと"+
-       "割り当てが外れます。全部決めたら「決定」。",
-     visual:'<div class="tut-opts"><div class="tut-opt"><b>置く ✓</b>'+
-       'マスを埋める</div><div class="tut-opt"><b>破棄 ×</b>コペイカ'+focusPizzaHTML(CFG.focusMax,{mini:true,after:true})+'+1</div></div>'},
-    {target:"controls",pos:"top",title:"アイテム",
-     body:"開始時にランダムで1個、<b>列完成</b>したときにもう1個もらえます"+
-       "（上限"+CFG.itemMax+"個）。手元の<b>「アイテム」</b>グループのボタンから使います。"+
-       "<b>リロール</b>は駒を選ぶ自分の番に、まだ選ばれていない駒1個を引き直せます。"+
-       "<b>トリック</b>は選択していない自分の駒を相手の駒とランダムに交換し、"+
-       "<b>二重取り</b>はこのターンの儲けと非課税が"+CFG.doubleRate+"倍になります。"+
-       "相手も同じ条件で持ち、使うときは<b>相手の予定</b>に出ます。",
-     visual:'<div class="tut-facts"><span>↻ リロール</span>'+
-       '<span>⇄ トリック</span><span>×'+CFG.doubleRate+' 二重取り</span></div>'},
-    {target:"cards",pos:"top",title:"置けるのは3通り",
-     body:"駒42の例です。置けるのは<b>完全一致・一の位一致・十の位一致</b>だけ。"+
-       "同じ駒でも、置き方で得るものが変わります。今の儲けを取るか、"+
-       "相手を削るか、コペイカをためるかで選びます。",
+    {target:"controls",pos:"top",title:"駒を配置する",
+     body:"駒を選んでマスをタップすると配置できます。配置方法は3種類です。<br>"+
+       "完全一致：+"+rub(CFG.exactScore)+"<br>"+
+       "一の位一致：<b>相手に課税</b> −"+rub(1)+"<br>"+
+       "十の位一致：コペイカ+1<br>"+
+       "使わない駒は<b>破棄</b>してコペイカに換えられます。"+
+       "コペイカ"+CFG.focusRecommendCost+"枚の<b>「ヒント」</b>を使うと、"+
+       "置けるマスに<b>置き場の印</b>が出ます。"+
+       "<b>「あなたの見込み」</b>で収入を確認し、配置を決めたら<b>「決定」</b>を押しましょう。",
      visual:'<div class="tut-match">'+
        '<div><span class="legend-chip match-exact">42</span>'+
        '<span class="tut-match-label">完全一致</span>'+
        '<span class="tut-match-sub">+'+rub(CFG.exactScore)+'</span></div>'+
        '<div><span class="legend-chip match-ones">32</span>'+
        '<span class="tut-match-label">一の位一致</span>'+
-       '<span class="tut-match-sub">−'+rub(1)+'</span></div>'+
+       '<span class="tut-match-sub">相手に課税 −'+rub(1)+'</span></div>'+
        '<div><span class="legend-chip match-tens">47</span>'+
        '<span class="tut-match-label">十の位一致</span>'+
        '<span class="tut-match-sub">コペイカ'+focusPizzaHTML(CFG.focusMax,{mini:true,after:true})+'+1</span></div>'+
        '<div><span class="legend-chip match-none">35</span>'+
-       '<span class="tut-match-label">置けない</span>'+
+       '<span class="tut-match-label">配置不可</span>'+
        '<span class="tut-match-sub">破棄する</span></div></div>'},
-    {target:"cards",pos:"top",title:"列完成で"+rub(CFG.rowScore),
-     body:"列がそろうと<b>列完成</b>で大きく稼ぎ、そのカードは終了して、"+
-       "ラウンドの終わりに新しいカードを補充で選びます。"+
-       "あと1個でそろう列には<b>「あと1」</b>と赤枠が出るので、"+
-       "完成を急ぐか、他の列を進めるかを考えます。",
+    {target:"cards",pos:"top",title:"列完成・役・ミニ役",
+     body:"横5マスが埋まると<b>"+rub(CFG.rowScore)+"</b>を獲得し、そのカードは終了。"+
+       "ラウンド終了時に新しいカードを<b>補充</b>します。"+
+       "<b>役</b>は列完成時に数字の並びに応じて加算されるボーナス。"+
+       "<b>ミニ役</b>は隣り合う3マスがそろうと発生します。"+
+       "<b>「あと1」</b>の赤枠や<b>「◆」</b>を目印にしましょう。",
      visual:'<div class="tut-row">'+rowCells+
-       '<span class="tut-banner">列完成 +'+rub(CFG.rowScore)+"</span></div>"},
-    {target:"cards",pos:"top",title:"役とミニ役",
-     body:"<b>役</b>は、列が完成したときにその列の数字の並びで上乗せされる"+
-       "儲けです。役の最大は、カードの見出しの<b>「役 最大」</b>の札に"+
-       "出ます。マスの下辺の<b>金の線</b>も目印です。<b>ミニ役</b>は隣り合う3マスがそろったときの"+
-       "小さな儲けで、あと1マスの場所には<b>◆</b>が出ます。"+
-       "どの列を進めるかは、役の見込みも合わせて決めます。",
-     visual:'<div class="tut-facts"><span>役＝列完成時の上乗せ</span>'+
+       '<span class="tut-banner">列完成 +'+rub(CFG.rowScore)+'</span></div>'+
+       '<div class="tut-facts" style="margin-top:6px"><span>役＝列完成時の上乗せ</span>'+
        '<span>◆ミニ役 +'+rub(CFG.miniRoleScore)+'</span></div>'},
     {target:"focus",pos:"bottom",title:"コペイカの使い道",
-     body:"<b>コペイカ</b>は破棄や十の位一致などでたまる資源で、円と数字が"+
-       "今の枚数です。コペイカバーのボタンは左から、置き場のヒント、"+
-       "相手への課税、残り駒を取る、駒の強制割当。数字が消費量です。"+
-       "ためるほど強い使い道が開くので、今使うか、強制割当まで"+
-       "ためるかを考えます。",
+     body:"<b>コペイカ</b>は破棄や十の位一致などで獲得できる資源です。"+
+       "コペイカバーから以下の機能を使えます。",
      visual:'<div class="tut-opts"><div class="tut-opt"><b>'+
        focusPizzaHTML(CFG.focusRecommendCost)+CFG.focusRecommendCost+
        '枚</b>置き場のヒント</div><div class="tut-opt"><b>'+
@@ -12712,19 +12683,24 @@ function tutorialSteps(){
        '枚</b>残り駒を取る</div><div class="tut-opt"><b>'+
        focusPizzaHTML(CFG.focusWildCost)+CFG.focusWildCost+
        '枚</b>駒の強制割当</div></div>'},
-    {target:"race",pos:"bottom",title:"課税",
-     body:"お金メーターの中の<b>紫の札</b>が<b>課税</b>で、その人の儲けから"+
-       "引かれる分です。あなたの金額の横にあるのが相手にかけられた分、"+
-       "相手の金額の横にあるのがあなたがかけた分です。"+
-       "相手が大きく稼ぐラウンドに合わせると、差を大きく動かせます。",
-     visual:'<div class="tut-facts"><span>緑の非課税は引かれない</span></div>'},
-    {target:"race",pos:"bottom",title:"逆転補正",
-     body:"大きく負けている側には<b>逆転補正</b>が付くので、差が開いても"+
-       "終わりではありません。列完成1回でも大きく縮まります。"+
-       "細かいルールやカード一覧は、メニューの<b>「ルール」</b>にあります。",
-     visual:'<div class="tut-facts"><span>サイコロの出目1↑</span>'+
-       '<span>かける課税が増える</span>'+
-       '<span>補充で強い段階が出やすい</span></div>'}
+    {target:"controls",pos:"top",title:"アイテム",
+     body:"開始時にランダムで1個、列完成時にもう1個獲得できます"+
+       "（所持上限"+CFG.itemMax+"個）。<br>"+
+       "<b>リロール</b>：未選択の駒を引き直す<br>"+
+       "<b>トリック</b>：自分の駒と相手の駒をランダム交換<br>"+
+       "<b>二重取り</b>：このターンの儲けと非課税が"+CFG.doubleRate+"倍<br>"+
+       "アイテムは相手も所持・使用します。相手が使用すると<b>「相手の予定」</b>に表示されます。",
+     visual:'<div class="tut-facts"><span>↻ リロール</span>'+
+       '<span>⇄ トリック</span><span>×'+CFG.doubleRate+' 二重取り</span></div>'},
+    {target:"race",pos:"bottom",title:"課税と逆転補正",
+     body:"<b>課税</b>は相手の儲けから差し引く仕組みです。"+
+       "お金メーターの<b>紫色の札</b>が課税、<b>緑色の表示</b>が非課税を示します。"+
+       "非課税分は差し引かれません。"+
+       "大きく負けている側には<b>逆転補正</b>が付き、サイコロの出目+1、"+
+       "課税額の増加、強いカードの出現率上昇などの恩恵があります。"+
+       "※細かいルールやカード一覧は、メニューの<b>「ルール」</b>から確認できます。",
+     visual:'<div class="tut-facts"><span>紫＝課税</span><span>緑＝非課税</span>'+
+       '<span style="white-space:normal">逆転補正＝出目+1・課税増加・強いカードが出やすい</span></div>'}
   ];
 }
 function tutorialHTML(){
