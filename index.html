@@ -1997,8 +1997,9 @@ button.cell.fillable.exact{border:2.5px solid var(--gold)}
     .race-actor .scorenum{font-size:12.5px}
   }
 }
-/* 相手の顔: 相手カードの上の行の左端に寄せて小さく置く（中央には置かない。
-   テーブルを挟んで向かい合う相手として、ウシャンカ＋髭の顔） */
+/* 相手の顔: 相手カードの上の行の左端に寄せて小さく置く（中央には置かない）。
+   顔は名前ごとに変わる（女3人・男3人。foeAvatarInner 参照）。
+   おまけ表示なので大きさ・置き場所は変えず、見易さを優先する */
 .foe-avatar{display:inline-flex;align-items:center;flex:0 1 auto;min-width:0;
   gap:5px;line-height:1;pointer-events:none;white-space:nowrap}
 .foe-avatar-label{overflow:hidden;text-overflow:ellipsis}
@@ -4625,13 +4626,17 @@ function protoChipHTML(d){
    メドヴェージェンコは先に帰り、ソーリンは車椅子で運ばれて
    いない。表示はロシア語で、相手の顔／カードの横に出す。
    ログや内部の呼び方は「相手」のまま（名前は表示だけ） */
+/* icon は魔改造版の相手アイコンの種類（名前ごとに1種類）。
+   女3人・男3人で、性別と人物が小さな顔でも分かるよう、髪型・
+   髭・眼鏡などの違いだけで分ける。アイコンはおまけ表示なので、
+   大きさと置き場所は従来のまま変えない */
 var FOE_NAMES=[
-  {ru:"Аркадина",ja:"アルカージナ"},
-  {ru:"Тригорин",ja:"トリゴーリン"},
-  {ru:"Шамраев",ja:"シャムラーエフ"},
-  {ru:"Полина Андреевна",ja:"ポリーナ・アンドレーエヴナ"},
-  {ru:"Маша",ja:"マーシャ"},
-  {ru:"Дорн",ja:"ドールン"}
+  {ru:"Аркадина",ja:"アルカージナ",gender:"f",icon:"arkadina"},
+  {ru:"Тригорин",ja:"トリゴーリン",gender:"m",icon:"trigorin"},
+  {ru:"Шамраев",ja:"シャムラーエフ",gender:"m",icon:"shamraev"},
+  {ru:"Полина Андреевна",ja:"ポリーナ・アンドレーエヴナ",gender:"f",icon:"polina"},
+  {ru:"Маша",ja:"マーシャ",gender:"f",icon:"masha"},
+  {ru:"Дорн",ja:"ドールン",gender:"m",icon:"dorn"}
 ];
 var lastFoeNameRu=null;
 function pickFoeName(){
@@ -5115,6 +5120,18 @@ var omikujiTimer=null, omikujiFocusPending=false;
    対戦とは別で、状態は魔改造版と同じ方式で別のキーに自動保存し、
    ホームに戻っても、再読み込みしても続きから再開できる */
 var classicOpen=false, classic=null, classicTimer=null;
+/* 普通のロトの説明文（.classic-intro）は、最初に開いたときだけ出す。
+   見たかどうかは端末に残し（チュートリアルの既読と同じ方式）、
+   初回の訪問中も最初の駒を引いた時点で消す。以後は出さない */
+var classicShowIntro=false;
+var CLASSIC_INTRO_SEEN_KEY="loto-classic-intro-seen-v1";
+function classicIntroSeen(){
+  try{return localStorage.getItem(CLASSIC_INTRO_SEEN_KEY)==="1";}
+  catch(e){return false;}
+}
+function markClassicIntroSeen(){
+  try{localStorage.setItem(CLASSIC_INTRO_SEEN_KEY,"1");}catch(e){}
+}
 /* ドラフト中・抽選の開示中に手札確認を開いているか。対戦状態ではないので保存しない */
 var draftHandsOpen=false;
 var draftHandsFoeOpen=false;
@@ -8821,24 +8838,125 @@ function focusBarHTML(){
     focusCostHTML(CFG.focusWildCost,wildSel)+
     '<span class="focus-label">強制割当</span></button></div>';
 }
-/* 相手の顔（ウシャンカ＋髭）＋「相手」の横に名前（ロシア語）。
-   顔自体は装飾 */
-function foeAvatarHTML(){
-  return '<span class="foe-avatar"><svg viewBox="0 0 48 48" aria-hidden="true">'+
-    '<circle cx="24" cy="24" r="23" fill="#d9e4ec"/>'+
+/* 相手の顔＋「相手」の横に名前（ロシア語）。顔自体は装飾。
+   アイコンは名前ごとに1種類（女3人・男3人）で、対戦ごとに
+   名前と対応する顔が出る。小さいサイズ（32px前後）でも性別と
+   人物が分かるよう、違いは髪型・髭・口髭・眼鏡・唇など
+   大きな形だけにし、細部は描き込まない。名前が決まっていない
+   ときは従来のウシャンカ＋髭の顔を出す */
+function foeAvatarInner(icon){
+  var eyes='<circle cx="19.5" cy="24" r="1.7" fill="#26231c"/>'+
+    '<circle cx="28.5" cy="24" r="1.7" fill="#26231c"/>';
+  var nose='<path d="M24 25v4" stroke="#c98a5e" stroke-width="1.8" stroke-linecap="round"/>';
+  var face='<ellipse cx="24" cy="25" rx="11" ry="12" fill="#f2c79b"/>';
+  if(icon==="arkadina"){
+    /* アルカージナ（女・女優）: 金髪の盛り髪とお団子、赤い唇、真珠の耳飾り */
+    return '<circle cx="24" cy="24" r="23" fill="#f0dfc8"/>'+
+      '<path d="M8 48c1-8 7-12 16-12s15 4 16 12z" fill="#7a2436"/>'+
+      '<path d="M16 40.5c3 2.5 13 2.5 16 0" fill="none" stroke="#e0aa3e" stroke-width="1.6" stroke-linecap="round"/>'+
+      face+
+      '<circle cx="24" cy="5.5" r="5" fill="#c9962e"/>'+
+      '<path d="M12 21c-1-10 5-16 12-16s13 6 12 16l-3 1c1-6-3-11-9-11s-10 5-9 11z" fill="#d9a441"/>'+
+      '<rect x="10" y="18" width="5" height="12" rx="2.5" fill="#d9a441"/>'+
+      '<rect x="33" y="18" width="5" height="12" rx="2.5" fill="#d9a441"/>'+
+      '<path d="M17 21h5M26 21h5" stroke="#7a5a1e" stroke-width="1.8" stroke-linecap="round"/>'+
+      eyes+nose+
+      '<path d="M19 32.5c2-1.5 8-1.5 10 0-2 1.5-8 1.5-10 0z" fill="#b3382c"/>'+
+      '<circle cx="11" cy="31.5" r="1.7" fill="#fff8e6" stroke="#c98a12" stroke-width=".8"/>'+
+      '<circle cx="37" cy="31.5" r="1.7" fill="#fff8e6" stroke="#c98a12" stroke-width=".8"/>'+
+      '<circle cx="24" cy="24" r="23" fill="none" stroke="#d8c49a" stroke-width="1.6"/>';
+  }
+  if(icon==="polina"){
+    /* ポリーナ（女）: 白髪まじりのまとめ髪、落ち着いた色のショールとブローチ */
+    return '<circle cx="24" cy="24" r="23" fill="#e9dfe8"/>'+
+      '<path d="M8 48c1-8 7-12 16-12s15 4 16 12z" fill="#6b5566"/>'+
+      face+
+      '<path d="M12 21c-1-10 5-16 12-16s13 6 12 16l-3 1c1-6-3-11-9-11s-10 5-9 11z" fill="#6e5a52"/>'+
+      '<path d="M18.5 7.5c-2 3-3 6-3.2 9.5M24 6v9M29.5 7.5c2 3 3 6 3.2 9.5" fill="none" stroke="#cfc8bd" stroke-width="1.7" stroke-linecap="round"/>'+
+      '<rect x="10.5" y="17" width="4.5" height="10" rx="2" fill="#6e5a52"/>'+
+      '<rect x="33" y="17" width="4.5" height="10" rx="2" fill="#6e5a52"/>'+
+      '<path d="M17 21h5M26 21h5" stroke="#5a463e" stroke-width="1.7" stroke-linecap="round"/>'+
+      eyes+nose+
+      '<path d="M20.5 33c2-1 5-1 7 0" fill="none" stroke="#8a5a44" stroke-width="1.6" stroke-linecap="round"/>'+
+      '<circle cx="24" cy="42" r="2" fill="#e0aa3e" stroke="#8a5d06" stroke-width=".8"/>'+
+      '<circle cx="24" cy="24" r="23" fill="none" stroke="#cdbfd0" stroke-width="1.6"/>';
+  }
+  if(icon==="masha"){
+    /* マーシャ（女・若い）: 黒いボブと黒い服、白い襟 */
+    return '<circle cx="24" cy="24" r="23" fill="#e3e3e8"/>'+
+      '<path d="M11 15c0-8 6-13 13-13s13 5 13 13v17c0 2-1.5 3-3.5 3-1.5-6-2.5-12-3-18H17c-.5 6-1.5 12-3 18-2 0-3.5-1-3.5-3z" fill="#241d1a"/>'+
+      '<path d="M8 48c1-8 7-12 16-12s15 4 16 12z" fill="#26262b"/>'+
+      '<ellipse cx="24" cy="25" rx="11" ry="12" fill="#f5d9b8"/>'+
+      '<path d="M13.5 19c0-8 5-13 10.5-13S34.5 11 34.5 19c-3-2.5-6-3.5-10.5-3.5s-7.5 1-10.5 3.5z" fill="#241d1a"/>'+
+      '<path d="M19 37l5 4.5L29 37l-2.5 2.5h-5z" fill="#ddd6c4"/>'+
+      '<path d="M17 21.5h5M26 21.5h5" stroke="#241d1a" stroke-width="1.6" stroke-linecap="round"/>'+
+      eyes+
+      '<path d="M24 25v4" stroke="#c99a72" stroke-width="1.8" stroke-linecap="round"/>'+
+      '<path d="M20 33c1.8-1.2 6.2-1.2 8 0-1.8 1.3-6.2 1.3-8 0z" fill="#8e4a42"/>'+
+      '<circle cx="24" cy="24" r="23" fill="none" stroke="#c6c6ce" stroke-width="1.6"/>';
+  }
+  if(icon==="trigorin"){
+    /* トリゴーリン（男・作家）: 茶髪、丸眼鏡、薄い無精髭 */
+    return '<circle cx="24" cy="24" r="23" fill="#d9e4ec"/>'+
+      '<path d="M8 48c1-8 7-12 16-12s15 4 16 12z" fill="#3d4e63"/>'+
+      face+
+      '<path d="M14.5 28.5c1 6.5 5 10.5 9.5 10.5s8.5-4 9.5-10.5c-1.5 2-4 2.8-6 1.3-1 1.7-2 2.5-3 2.5s-2-.8-3-2.5c-2 1.5-4.5.7-6-1.3z" fill="#8a6a4a" opacity=".5"/>'+
+      '<path d="M12 20c-1-10 5-15 12-15s13 5 12 15l-3 1c1-6-3-11-9-11s-10 5-9 11z" fill="#7a5230"/>'+
+      '<path d="M24 5.5c-.2 3.5-1.2 6.5-3 8.5" fill="none" stroke="#5d3d22" stroke-width="1.6" stroke-linecap="round"/>'+
+      '<path d="M16 18.8h6M26 18.8h6" stroke="#5d3d22" stroke-width="1.8" stroke-linecap="round"/>'+
+      '<circle cx="19.5" cy="24" r="1.3" fill="#26231c"/>'+
+      '<circle cx="28.5" cy="24" r="1.3" fill="#26231c"/>'+
+      '<circle cx="19.5" cy="24" r="4.1" fill="none" stroke="#2f2a24" stroke-width="1.7"/>'+
+      '<circle cx="28.5" cy="24" r="4.1" fill="none" stroke="#2f2a24" stroke-width="1.7"/>'+
+      '<path d="M23.6 24h.8M15.4 23l-2.2-1M32.6 23l2.2-1" stroke="#2f2a24" stroke-width="1.7" stroke-linecap="round"/>'+
+      '<path d="M24 26v3.5" stroke="#c98a5e" stroke-width="1.8" stroke-linecap="round"/>'+
+      '<path d="M20.5 34.5c2.3-1.1 4.7-1.1 7 0" fill="none" stroke="#7a4632" stroke-width="1.6" stroke-linecap="round"/>'+
+      '<circle cx="24" cy="24" r="23" fill="none" stroke="#b9c6d2" stroke-width="1.6"/>';
+  }
+  if(icon==="shamraev"){
+    /* シャムラーエフ（男・管理人）: 短い黒髪、太い眉と太い口髭 */
+    return '<circle cx="24" cy="24" r="23" fill="#dde3d2"/>'+
+      '<path d="M8 48c1-8 7-12 16-12s15 4 16 12z" fill="#37503c"/>'+
+      face+
+      '<path d="M13 19.5c0-8.5 5-13.5 11-13.5s11 5 11 13.5l-2.5.8c.5-5.5-3.5-9.3-8.5-9.3s-9 3.8-8.5 9.3z" fill="#3a2c22"/>'+
+      '<path d="M16 20.8h6.5M25.5 20.8H32" stroke="#2e211a" stroke-width="2.6" stroke-linecap="round"/>'+
+      '<circle cx="19.5" cy="24.5" r="1.7" fill="#26231c"/>'+
+      '<circle cx="28.5" cy="24.5" r="1.7" fill="#26231c"/>'+
+      '<path d="M24 25.5v3.5" stroke="#c98a5e" stroke-width="1.8" stroke-linecap="round"/>'+
+      '<path d="M24 29.8c-2-1.8-6.5-1.8-9 .2.8 2 3 2.8 5 2 1.5-.5 3-1.2 4-2.2 1 1 2.5 1.7 4 2.2 2 .8 4.2 0 5-2-2.5-2-7-2-9-.2z" fill="#33241a"/>'+
+      '<circle cx="24" cy="24" r="23" fill="none" stroke="#bcc7ae" stroke-width="1.6"/>';
+  }
+  if(icon==="dorn"){
+    /* ドールン（男・医師）: 灰色の髪と整えた灰色の髭 */
+    return '<circle cx="24" cy="24" r="23" fill="#d9e8e0"/>'+
+      '<path d="M8 48c1-8 7-12 16-12s15 4 16 12z" fill="#3f5a54"/>'+
+      face+
+      '<path d="M13 27c0 9 5 15 11 15s11-6 11-15c-2 3-5 4-7 2-1 2-3 3-4 3s-3-1-4-3c-2 2-5 1-7-2z" fill="#a39a8d"/>'+
+      '<path d="M12 20c-1-10 5-16 12-16s13 6 12 16l-3 1c1-6-3-11-9-11s-10 5-9 11z" fill="#b3aa9c"/>'+
+      '<path d="M17 21h5M26 21h5" stroke="#8d8478" stroke-width="1.8" stroke-linecap="round"/>'+
+      eyes+nose+
+      '<path d="M19 32c2-1.6 8-1.6 10 0-2 1.4-8 1.4-10 0z" fill="#77685a"/>'+
+      '<circle cx="24" cy="24" r="23" fill="none" stroke="#b7cdc2" stroke-width="1.6"/>';
+  }
+  /* 名前未定時の従来の顔（ウシャンカ＋髭） */
+  return '<circle cx="24" cy="24" r="23" fill="#d9e4ec"/>'+
     '<path d="M8 48c1-8 7-12 16-12s15 4 16 12z" fill="#37503c"/>'+
-    '<ellipse cx="24" cy="25" rx="11" ry="12" fill="#f2c79b"/>'+
+    face+
     '<path d="M13 27c0 9 5 15 11 15s11-6 11-15c-2 3-5 4-7 2-1 2-3 3-4 3s-3-1-4-3c-2 2-5 1-7-2z" fill="#6b4a2f"/>'+
     '<path d="M12 20c-1-9 4-15 12-15s13 6 12 15l-3 1c1-6-3-10-9-10s-10 4-9 10z" fill="#5d2f33"/>'+
     '<rect x="10" y="16" width="6" height="13" rx="3" fill="#5d2f33"/>'+
     '<rect x="32" y="16" width="6" height="13" rx="3" fill="#5d2f33"/>'+
     '<path d="M14 17c3-3 17-3 20 0l-1 4c-5-2-13-2-18 0z" fill="#8a5a44"/>'+
-    '<circle cx="19.5" cy="24" r="1.7" fill="#26231c"/>'+
-    '<circle cx="28.5" cy="24" r="1.7" fill="#26231c"/>'+
+    eyes+
     '<path d="M17 21h5M26 21h5" stroke="#4a3220" stroke-width="1.8" stroke-linecap="round"/>'+
-    '<path d="M24 25v4" stroke="#c98a5e" stroke-width="1.8" stroke-linecap="round"/>'+
+    nose+
     '<path d="M19 32c2-1.6 8-1.6 10 0-2 1.4-8 1.4-10 0z" fill="#54381f"/>'+
-    '<circle cx="24" cy="24" r="23" fill="none" stroke="#b9c6d2" stroke-width="1.6"/>'+
+    '<circle cx="24" cy="24" r="23" fill="none" stroke="#b9c6d2" stroke-width="1.6"/>';
+}
+function foeAvatarHTML(){
+  var foeObj=foeNameObj(foeDisplayName());
+  return '<span class="foe-avatar"><svg viewBox="0 0 48 48" aria-hidden="true">'+
+    foeAvatarInner(foeObj?foeObj.icon:"")+
     '</svg><span class="foe-avatar-label" title="相手：'+
     esc(foeDisplayJa())+'">相手'+
     (foeDisplayName()==="相手"?""
@@ -11100,7 +11218,7 @@ function specOverlayHTML(fromHome){
       '<p>不運のヤーコフ（『かもめ』最終場で瓶を持って入る使用人）は、ふつうのロトに負け続けた。そこで「魔改造しまさぁ」と作ったのが、この魔改造ロトです。</p>'+
       '<p>ホームの「ロシアンロト」では、ロシアの伝統的な遊びである、魔改造前のもとのロシア式ロトも遊べます。1〜90の木の小樽駒を布袋から1個ずつ引き、カード（3列×9マス・各列5個・計15個）の同じ数字を閉じます。1列全部閉じたら小さな勝ち、15個全部閉じたら勝ちで、お金・カード効果・集中・課税はありません。普通のロトとおみくじに、番号の通称（ロシア式ロトで実際に使われる呼び名。11＝барабанные палочки／ドラムスティック、77＝топорики／小さな斧、90＝дедушка／おじいさんなど）を引いた駒の下と履歴に出します。呼び名は地域や家庭で少し違うため広く知られたものを1つだけ選び、通称が定まっていない番号は、普通のロトでは数字だけを出し、おみくじでは通称が定まっていない旨を出します。魔改造版には通称を付けません。</p>'+
       '<p><b>おみくじ</b>：ホームのおまけ。ロシアのロト占い（гадание на лото）を元に、袋から1〜90の駒を1個ランダムに引き、数字の各位を足して一桁（1〜9）にして占う。1・7・8・11・19・21・44・50・60・69・77・80・88・90は足さずに特別な意味で占う。引いた駒の番号・通称（定まっていない番号はその旨）・足し方の途中・短い占いの言葉を出す。占いの言葉は自作で、対戦・保存・強いカードの追加には影響しない。引いた履歴は開いている間だけ表示し、保存しない。</p>'+
-      '<p><b>相手の名前</b>：魔改造版・普通のロトとも、相手の名前を「相手」の横（顔／カードの横）にロシア語で出します。お金メーターは名前ではなく「相手」のままです。名前は『かもめ』最終場にいる人物、Аркадина（アルカージナ）・Тригорин（トリゴーリン）・Шамраев（シャムラーエフ）・Полина Андреевна（ポリーナ・アンドレーエヴナ）・Маша（マーシャ）・Дорн（ドールン）の6人から、対戦ごとにランダムで選びます（直前と同じ名前は避けます。ヤーコフは主人公側なので相手には出ません）。途中で離れて続きから再開したときは同じ相手のままです。</p>'+
+      '<p><b>相手の名前</b>：魔改造版・普通のロトとも、相手の名前を「相手」の横（顔／カードの横）にロシア語で出します。お金メーターは名前ではなく「相手」のままです。名前は『かもめ』最終場にいる人物、Аркадина（アルカージナ）・Тригорин（トリゴーリン）・Шамраев（シャムラーエフ）・Полина Андреевна（ポリーナ・アンドレーエヴナ）・Маша（マーシャ）・Дорн（ドールン）の6人から、対戦ごとにランダムで選びます（直前と同じ名前は避けます。ヤーコフは主人公側なので相手には出ません）。途中で離れて続きから再開したときは同じ相手のままです。魔改造版の相手アイコンは名前に対応した1人ずつの顔で、女3人（アルカージナ＝金髪の盛り髪と赤い唇／ポリーナ＝白髪まじりのまとめ髪／マーシャ＝黒いボブと黒い服）・男3人（トリゴーリン＝丸眼鏡と薄い髭／シャムラーエフ＝太い口髭／ドールン＝灰色の髪と髭）の6種類です。アイコンはおまけ表示で、大きさと置き場所は従来のまま、対戦の進行や見易さには影響しません。</p>'+
       '<table class="spec-table"><tbody>'+
       '<tr><th>勝敗</th><td>全'+CFG.maxRounds+'ラウンド終了時点で多く稼いだ方の勝ち。同額は決着まで延長</td></tr>'+
       '<tr><th>基礎の儲け</th><td>完全一致 '+rub(CFG.exactScore)+'／列完成 '+rub(CFG.rowScore)+'＋役／ミニ役 1つ '+rub(CFG.miniRoleScore)+'</td></tr>'+
@@ -11470,6 +11588,10 @@ function newClassicGame(){
 }
 function startClassic(){
   classicOpen=true;homeOpen=false;homeConfirm=false;homeSpec=false;
+  /* 説明文は最初に開いたときだけ。既読なら二度と出さず、
+     初回ならこの訪問の間だけ出し、開いた時点で既読にする */
+  classicShowIntro=!classicIntroSeen();
+  if(classicShowIntro)markClassicIntroSeen();
   /* 再読み込み後はメモリに状態がないので、まず自動保存から復元する */
   if(!classic)loadClassicSave();
   if(!classic||classic.over)newClassicGame();
@@ -11480,6 +11602,7 @@ function startClassic(){
 function classicGoHome(){
   classicStopAuto();
   saveClassic();
+  classicShowIntro=false;
   classicOpen=false;
   homeOpen=true;homeConfirm=false;homeSpec=false;homeOmikuji=false;
   homeFocusPending=true;
@@ -11519,6 +11642,8 @@ function classicOutcome(){
 }
 function classicDraw(){
   if(!classic||classic.over||classic.pending||!classic.bag.length)return;
+  /* 最初の駒を引いたら、初回訪問でも説明文はここで消す */
+  classicShowIntro=false;
   var num=classic.bag.pop();
   classic.current=num;classic.drawn.push(num);
   classic.lastPlayer=null;classic.lastEnemy=null;
@@ -11661,9 +11786,12 @@ function classicHTML(){
     '<button class="btn classic-nav-btn" data-act="classic-restart">最初から</button>'+
     "</div>"+
     '<div class="classic-scroll">'+
-    '<p class="classic-intro">ロシアの伝統的な遊びで、魔改造前のもとのロトです。'+
-    "お金もカード効果もなく、"+
-    "1列そろうと小さな勝ち、15個全部そろうと勝ちです。</p>"+
+    /* 説明文は最初に開いたとき（初回訪問の引く前）だけ */
+    ((classicShowIntro&&classic.drawn.length===0&&classic.current===null)
+      ?'<p class="classic-intro">ロシアの伝統的な遊びで、魔改造前のもとのロトです。'+
+       "お金もカード効果もなく、"+
+       "1列そろうと小さな勝ち、15個全部そろうと勝ちです。</p>"
+      :"")+
     classicCardHTML("enemy",classicFoeLabel(),classic.enemy)+
     '<div class="classic-stage">'+
     '<div class="classic-bag" aria-hidden="true">'+bagSVG()+"</div>"+
