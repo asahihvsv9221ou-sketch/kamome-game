@@ -3643,23 +3643,29 @@ button.cl-cell:disabled{cursor:default}
   line-height:1.5;font-weight:700}
 .classic-counts{margin-top:2px;color:rgba(247,234,208,.78);font-size:11px;
   font-weight:700;font-variant-numeric:tabular-nums}
-.classic-history{display:flex;align-items:center;gap:5px;flex-wrap:wrap;
-  min-height:26px;flex:none}
+/* 引いた駒の表示は常に1行だけ。重要度が低い表示なので、折り返して
+   2行に伸ばしたり場所を取ったりしない。直近の行は通称を省略表示で
+   縮め、展開した過去分も1行のまま横スクロールで見る */
+.classic-history{display:flex;align-items:center;gap:5px;flex-wrap:nowrap;
+  min-height:26px;flex:none;overflow:hidden}
 .classic-history-label{flex:none;font-size:11px;font-weight:900;color:var(--sub)}
 .cl-chip{display:inline-flex;align-items:center;justify-content:center;gap:4px;
   min-width:26px;min-height:24px;padding:2px 7px;border-radius:999px;
   background:var(--panel2);border:1px solid var(--line);
   font-size:11.5px;font-weight:800;font-variant-numeric:tabular-nums}
-.cl-chip small{font-size:9.5px;font-weight:700;opacity:.72;white-space:nowrap}
+.classic-history .cl-chip{flex:0 1 auto;min-width:0;overflow:hidden}
+.cl-chip small{font-size:9.5px;font-weight:700;opacity:.72;white-space:nowrap;
+  min-width:0;overflow:hidden;text-overflow:ellipsis}
 .cl-chip.latest{background:var(--accent);border-color:var(--accent);color:#fff}
 .classic-history-toggle{flex:none;border:1px solid var(--line);background:var(--panel2);
   border-radius:999px;font-size:11px;font-weight:800;padding:3px 10px;min-height:26px;
   color:var(--sub-strong)}
-/* 展開した過去の駒は高さ上限付きの独立領域にし、下の操作ボタンへ
-   被ったり押し出したりしない（領域内はスクロール） */
-.classic-history-old{display:flex;align-items:center;gap:5px;flex-wrap:wrap;
-  flex:none;max-height:32dvh;overflow-y:auto;align-content:flex-start;
+/* 展開した過去の駒も1行だけ（横スクロール）。下の操作ボタンへ
+   被ったり押し出したりしない */
+.classic-history-old{display:flex;align-items:center;gap:5px;flex-wrap:nowrap;
+  flex:none;overflow-x:auto;overflow-y:hidden;
   -webkit-overflow-scrolling:touch}
+.classic-history-old .cl-chip{flex:none}
 .cl-chip.old{opacity:.75}
 .classic-controls{display:flex;gap:8px;flex:none}
 .classic-controls .btn{min-height:54px;font-size:16px;
@@ -5044,7 +5050,8 @@ var homeFocusPending=!IS_SIM, tutorialAfterDeal=false;
 var omikuji={phase:"ready",num:null,history:[]};
 var omikujiTimer=null, omikujiFocusPending=false;
 /* 普通のロト（魔改造前のもとのロシア式ロト）の状態。魔改造版の
-   対戦・保存とは別で、ホームに戻っても続きから再開できる */
+   対戦とは別で、状態は魔改造版と同じ方式で別のキーに自動保存し、
+   ホームに戻っても、再読み込みしても続きから再開できる */
 var classicOpen=false, classic=null, classicTimer=null;
 /* ドラフト中に手札確認を開いているか。対戦状態ではないので保存しない */
 var draftHandsOpen=false;
@@ -10693,8 +10700,8 @@ function tutorialSteps(){
        '<span class="tut-banner">列完成 +'+rub(CFG.rowScore)+"</span></div>"},
     {target:"cards",pos:"top",title:"役とミニ役",
      body:"<b>役</b>は、列が完成したときにその列の数字の並びで上乗せされる"+
-       "儲けです。カード見出しの<b>「役 最大+金額」</b>と、マスの下辺の"+
-       "<b>金の線</b>が目印です。<b>ミニ役</b>は隣り合う3マスがそろったときの"+
+       "儲けです。役の最大は、見出しの<b>「効果」ボタン</b>を押すと開く"+
+       "説明の中で見られます。マスの下辺の<b>金の線</b>も目印です。<b>ミニ役</b>は隣り合う3マスがそろったときの"+
        "小さな儲けで、あと1マスの場所には<b>◆</b>が出ます。"+
        "どの列を進めるかは、役の見込みも合わせて決めます。",
      visual:'<div class="tut-facts"><span>役＝列完成時の上乗せ</span>'+
@@ -10899,7 +10906,7 @@ function publicRulesOverlayHTML(){
       '<p>割り当てた駒やマスをもう一度押すと割り当てが外れ、「決定」を押すまでは何度でも選び直せます。一の位・十の位のボーナスは各1ラウンド1回までで、完全一致のときは付きません。完全一致でない置き方でも、カード効果の条件（「数字を閉じる度」「同じ列で数字を2個閉じる度」「数字を3個閉じる度」）を満たせば効果は発動します。マスの帯が結果のプレビューで、列完成ができるマスには赤枠が付きます。</p>'+
       '<h3>列完成・役・ミニ役</h3>'+
       '<p><b>横5個の数字が全部閉じたら列完成</b>で'+rub(CFG.rowScore)+'稼ぎ、そのカードは終了して手札から外れます（縦・斜めは列完成にはなりません）。ラウンド終了時に手札が次のラウンドの上限未満なら、候補3枚から1枚選んで補充します。</p>'+
-      '<p><b>役</b>は列が完成したとき、その列の5つの数字の並びで判定して列完成に上乗せされます。違う役は重なります。カード見出しの「役 最大+金額」がそのカードで一番高い列の見込みで、役に関わるマスには下辺に金の線が付きます。</p>'+
+      '<p><b>役</b>は列が完成したとき、その列の5つの数字の並びで判定して列完成に上乗せされます。違う役は重なります。役の最大は、見出しの「効果」ボタンを押すと開く説明の中で見られます（そのカードで一番高い列の見込みです）。役に関わるマスには下辺に金の線が付きます。</p>'+
       '<div class="match-legend">'+
       '<span class="lg"><b>下の位そろい</b>：同じ下の位が2つで+'+rub(1)+'、3つで+'+rub(3)+'、4つ以上で+'+rub(5)+'</span>'+
       '<span class="lg"><b>十の位そろい</b>：同じ十の位が3つで+'+rub(1)+'、4つで+'+rub(2)+'、5つで+'+rub(5)+'</span>'+
@@ -10964,7 +10971,7 @@ function submitSpecPassword(){
   render();
 }
 function specOverlayHTML(fromHome){
-  return '<div class="overlay" data-act="close-overlay" role="dialog" aria-modal="true" aria-label="仕様書"><div class="sheet"><div class="sheet-head"><h2>仕様書（v0.21.3）</h2>'+
+  return '<div class="overlay" data-act="close-overlay" role="dialog" aria-modal="true" aria-label="仕様書"><div class="sheet"><div class="sheet-head"><h2>仕様書（v0.22.1）</h2>'+
       '<span class="sheet-head-btns">'+
       '<button class="btn sheet-close" data-act="copy-spec" aria-label="仕様書の全文をコピーする">'+
       (specCopyState==="copied"?"コピー済み":"コピー")+'</button>'+
@@ -11016,7 +11023,7 @@ function specOverlayHTML(fromHome){
       '<span class="lg"><span class="legend-chip match-none">35</span>埋められない</span></div>'+
       '割り当てた駒やマスをもう一度押すと割り当てが外れ、「決定」を押すまでは何度でも選び直せます。一の位・十の位のボーナスは各1ラウンド1回までで、完全一致のときは付きません（集中で強制割当した駒は例外で、どのマスにも完全一致で置けます）。完全一致でない置き方でも、「数字を閉じる度」「同じ列で数字を2個閉じる度」「数字を3個閉じる度」のカード効果は条件を満たせば発動します。マスの帯が結果のプレビュー（★'+(CFG.exactScore*100)+'＝完全一致の儲け'+rub(CFG.exactScore)+'／列+金額＝列完成と役の合計／◆+'+(CFG.miniRoleScore*100)+'＝ミニ役／効果＝カード効果が発動／課税 −100／集中+1）で、列完成ができるマスには赤枠が付きます。駒の下の印は、✓＝置いた（埋める）、×＝破棄、印なし＝未定です。ドラフトでは下辺の色が所有者（緑＝あなた／赤＝相手／灰＝残り）で、駒の下の印は自分が完全一致／列完成できる駒だけに出ます（相手の手札は駒を選ぶ間は通常は見えず、「手札を見る」内のボタンで開いたときだけ見えます）。</li>'+
       '<li><b>列完成とカード効果</b>：<b>列は横の並び</b>で、<b>横5個の数字が全部閉じたら列完成</b>です（カードには横の列が3つあります）。カード効果の条件は「完全一致で閉じる度」「同じ列で数字を2個閉じる度」「数字を3個閉じる度」「数字を閉じる度」の4通りで、盤面ではカード名と数字を主にし、効果文は見出しの「効果」ボタンを押したときだけ開きます（配布・補充で選ぶ場面では効果文をそのまま出します）。同じ列で2個閉じる度は、その列の2個目と4個目で発動し、列完成の5個目では発動しません。数字を3個閉じる度は、列ではなくそのカード全体で閉じた数字の合計が3・6・9・12・15個目になったときに発動します。横の列がそろうと'+rub(CFG.rowScore)+'稼ぎ、そのカードは終了して手札から外れます。ラウンド終了時に手札が次のラウンドの上限（ラウンド2で2枚、ラウンド3以降'+CFG.maxCards+'枚）未満なら、候補3枚が同時にめくれて表示され、1枚選んで補充します。不足が複数枚ならその分繰り返し、相手も同じ上限まで候補3枚から選んで補充します。</li>'+
-      '<li><b>役とミニ役</b>：<b>ミニ役</b>は、横・縦・斜めに隣り合う3マス（数字のあるマス）が全部埋まった時点で、1つにつき+'+rub(CFG.miniRoleScore)+'がその場で入ります（課税で引かれる儲けです。1回の埋めで2つ以上そろったら、その数だけ入ります）。あと1マスでそろうマスには右上に◆の印が付き、置けるマスの帯にも◆+金額で出ます。<b>役</b>は列が完成したときだけ、その列の5つの数字で判定して、列完成'+rub(CFG.rowScore)+'に上乗せで一気に入ります（課税で引かれる儲けです）。違う役は重なり、同じ役は1列に1回だけ一番強い形で数えます。強い役（200₽以上）と、3マス以上埋まった列の役に関わるマスは下辺に金の線が付き、カード見出しの「役 最大+金額」はそのカードで一番高い列の見込みです。列完成できるマスの帯は、列完成と役を合わせた金額（列+金額）で出ます。あと1個で列完成する列は、帯が薄く金色に寄り、カード見出しに「あと1」が出て、最後のマスに赤枠が付きます（自分のカードも相手のカードも同じです）。'+
+      '<li><b>役とミニ役</b>：<b>ミニ役</b>は、横・縦・斜めに隣り合う3マス（数字のあるマス）が全部埋まった時点で、1つにつき+'+rub(CFG.miniRoleScore)+'がその場で入ります（課税で引かれる儲けです。1回の埋めで2つ以上そろったら、その数だけ入ります）。あと1マスでそろうマスには右上に◆の印が付き、置けるマスの帯にも◆+金額で出ます。<b>役</b>は列が完成したときだけ、その列の5つの数字で判定して、列完成'+rub(CFG.rowScore)+'に上乗せで一気に入ります（課税で引かれる儲けです）。違う役は重なり、同じ役は1列に1回だけ一番強い形で数えます。強い役（200₽以上）と、3マス以上埋まった列の役に関わるマスは下辺に金の線が付き、役の最大は、見出しの「効果」ボタンを押すと開く説明の中で見られます（そのカードで一番高い列の見込みです）。列完成できるマスの帯は、列完成と役を合わせた金額（列+金額）で出ます。あと1個で列完成する列は、帯が薄く金色に寄り、カード見出しに「あと1」が出て、最後のマスに赤枠が付きます（自分のカードも相手のカードも同じです）。'+
       '<div class="match-legend">'+
       '<span class="lg"><b>下の位そろい</b>：下の位が同じ数字が2つで+'+rub(1)+'、3つで+'+rub(3)+'、4つ以上で+'+rub(5)+'</span>'+
       '<span class="lg"><b>十の位そろい</b>：十の位が同じ数字が3つで+'+rub(1)+'、4つで+'+rub(2)+'、5つで+'+rub(5)+'</span>'+
@@ -11190,6 +11197,145 @@ function classicStopAuto(){
   if(classicTimer){clearInterval(classicTimer);classicTimer=null;}
   if(classic)classic.auto=false;
 }
+/* ===== 普通のロトの自動保存 =====
+   魔改造版（SAVE_KEY／saveGame・loadGame）と同じ方式で、別のキーに
+   状態を localStorage へ保存し、再読み込みしても続きから再開できる
+   ようにする。決着した対戦は保存せず（続きは出さない）、自動で引く
+   タイマー自体も保存しない（復元時は止まった状態で再開し、
+   見ていない間に進むことはない） */
+var CLASSIC_SAVE_KEY="loto-classic-save", CLASSIC_SAVE_VERSION=1;
+function serializeClassicRows(rows){
+  return rows.map(function(r){return r.map(function(c){
+    return c?{num:c.num,filled:!!c.filled}:null;});});
+}
+function deserializeClassicRows(data){
+  if(!Array.isArray(data)||data.length!==3)return null;
+  var rows=[];
+  for(var r=0;r<3;r++){
+    if(!Array.isArray(data[r])||data[r].length!==9)return null;
+    var row=[];
+    for(var c=0;c<9;c++){
+      var cell=data[r][c];
+      if(cell===null){row.push(null);continue;}
+      if(!cell||typeof cell.num!=="number"||cell.num<1||cell.num>90||
+         Math.floor(cell.num)!==cell.num)return null;
+      row.push({num:cell.num,filled:!!cell.filled});
+    }
+    rows.push(row);
+  }
+  return rows;
+}
+function validClassicNums(list){
+  if(!Array.isArray(list))return false;
+  var seen={};
+  for(var i=0;i<list.length;i++){
+    var n=list[i];
+    if(typeof n!=="number"||n<1||n>90||Math.floor(n)!==n||seen[n])
+      return false;
+    seen[n]=true;
+  }
+  return true;
+}
+function saveClassic(){
+  if(IS_SIM)return;
+  try{
+    if(!classic||classic.over){clearClassicSave();return;}
+    var data={version:CLASSIC_SAVE_VERSION,savedAt:Date.now(),
+      foeName:classic.foeName||null,
+      bag:classic.bag.slice(),drawn:classic.drawn.slice(),
+      current:classic.current,pending:!!classic.pending,
+      pendingPos:classic.pendingPos?classic.pendingPos.slice():null,
+      showAllHistory:!!classic.showAllHistory,
+      player:serializeClassicRows(classic.player),
+      enemy:serializeClassicRows(classic.enemy),
+      rowDone:{player:classic.rowDone.player.slice(),
+        enemy:classic.rowDone.enemy.slice()},
+      lastPlayer:classic.lastPlayer?classic.lastPlayer.slice():null,
+      lastEnemy:classic.lastEnemy?classic.lastEnemy.slice():null,
+      message:classic.message||""};
+    localStorage.setItem(CLASSIC_SAVE_KEY,JSON.stringify(data));
+  }catch(e){}
+}
+function clearClassicSave(){
+  try{localStorage.removeItem(CLASSIC_SAVE_KEY);}catch(e){}
+}
+/* 保存を読むだけ（読み込まない）。ホームの「続きから」表示用 */
+function peekClassicSave(){
+  if(IS_SIM)return null;
+  try{
+    var raw=localStorage.getItem(CLASSIC_SAVE_KEY);
+    if(!raw)return null;
+    var d=JSON.parse(raw);
+    if(!d||d.version!==CLASSIC_SAVE_VERSION||d.over)return null;
+    if(!validClassicNums(d.bag)||!validClassicNums(d.drawn))return null;
+    return {drawnCount:d.drawn.length};
+  }catch(e){return null;}
+}
+function loadClassicSave(){
+  if(IS_SIM)return false;
+  var raw=null;
+  try{raw=localStorage.getItem(CLASSIC_SAVE_KEY);}catch(e){return false;}
+  if(!raw)return false;
+  try{
+    var d=JSON.parse(raw);
+    if(!d||d.version!==CLASSIC_SAVE_VERSION||d.over)
+      throw new Error("old save");
+    if(!validClassicNums(d.bag)||!validClassicNums(d.drawn))
+      throw new Error("bad bag");
+    /* 袋と引いた駒は重ならない（重なる保存は壊れている） */
+    var seen={},i;
+    for(i=0;i<d.bag.length;i++)seen[d.bag[i]]=true;
+    for(i=0;i<d.drawn.length;i++){
+      if(seen[d.drawn[i]])throw new Error("dup");
+      seen[d.drawn[i]]=true;
+    }
+    var player=deserializeClassicRows(d.player);
+    var enemy=deserializeClassicRows(d.enemy);
+    if(!player||!enemy)throw new Error("bad card");
+    function validPos(p){
+      return p===null||p===undefined||
+        (Array.isArray(p)&&p.length===2&&
+         p[0]>=0&&p[0]<3&&p[1]>=0&&p[1]<9);
+    }
+    if(!validPos(d.pendingPos)||!validPos(d.lastPlayer)||
+       !validPos(d.lastEnemy))throw new Error("bad pos");
+    function validRowDone(x){return Array.isArray(x)&&x.length===3;}
+    if(!d.rowDone||!validRowDone(d.rowDone.player)||
+       !validRowDone(d.rowDone.enemy))throw new Error("bad rowDone");
+    if(d.current!==null&&d.current!==undefined&&
+       (typeof d.current!=="number"||d.current<1||d.current>90||
+        Math.floor(d.current)!==d.current))
+      throw new Error("bad current");
+    classic={
+      foeName:(typeof d.foeName==="string"&&d.foeName)?d.foeName:null,
+      bag:d.bag.slice(),drawn:d.drawn.slice(),
+      current:(d.current===undefined?null:d.current),
+      pending:!!d.pending,
+      pendingPos:d.pendingPos?d.pendingPos.slice():null,
+      showAllHistory:!!d.showAllHistory,
+      player:player,enemy:enemy,
+      rowDone:{player:d.rowDone.player.map(Boolean),
+        enemy:d.rowDone.enemy.map(Boolean)},
+      lastPlayer:d.lastPlayer?d.lastPlayer.slice():null,
+      lastEnemy:d.lastEnemy?d.lastEnemy.slice():null,
+      auto:false,over:false,winner:null,
+      message:(typeof d.message==="string"&&d.message)?d.message:
+        "袋から木の駒を1個引いてください。同じ数字があればタップして閉じます。"
+    };
+    /* 閉じる待ちの保存は、待ち位置が本当に現在の駒と合うときだけ待つ */
+    if(classic.pending){
+      var pp=classic.pendingPos;
+      var cell=pp?classic.player[pp[0]][pp[1]]:null;
+      if(!cell||cell.num!==classic.current||cell.filled){
+        classic.pending=false;classic.pendingPos=null;
+      }
+    }
+    return true;
+  }catch(e){
+    clearClassicSave();
+    return false;
+  }
+}
 function newClassicGame(){
   classicStopAuto();
   var player=classicMakeCard(),enemy=classicMakeCard();
@@ -11212,6 +11358,8 @@ function newClassicGame(){
 }
 function startClassic(){
   classicOpen=true;homeOpen=false;homeConfirm=false;homeSpec=false;
+  /* 再読み込み後はメモリに状態がないので、まず自動保存から復元する */
+  if(!classic)loadClassicSave();
   if(!classic||classic.over)newClassicGame();
   render();
   var btn=document.querySelector('[data-act="classic-draw"],[data-act="classic-restart"]');
@@ -11219,6 +11367,7 @@ function startClassic(){
 }
 function classicGoHome(){
   classicStopAuto();
+  saveClassic();
   classicOpen=false;
   homeOpen=true;homeConfirm=false;homeSpec=false;homeOmikuji=false;
   homeFocusPending=true;
@@ -11594,6 +11743,10 @@ function peekSave(){
 var homeHTMLCache=null,homeHTMLKey=null;
 function homeHTML(){
   var save=peekSave();
+  /* 普通のロトの続き表示: メモリに状態がなければ自動保存から数える */
+  var classicSave=(!classic||classic.over)?peekClassicSave():null;
+  var classicDrawn=(classic&&!classic.over)?classic.drawn.length
+    :(classicSave?classicSave.drawnCount:null);
   /* ホーム画面から開いている（全画面）ときは追加の案内を出さない */
   var standalone=!!(window.navigator&&window.navigator.standalone)||
     (window.matchMedia&&
@@ -11602,7 +11755,7 @@ function homeHTML(){
       save.active].join("/"):"none")+
     (protoOn?"/proto":"")+"/fin"+finishedMatches+
     (standalone?"/standalone":"")+
-    (classic&&!classic.over?"/classic"+classic.drawn.length:"");
+    (classicDrawn!==null?"/classic"+classicDrawn:"");
   if(homeHTMLCache&&homeHTMLKey===key)return homeHTMLCache;
   var cont="";
   if(save){
@@ -11625,8 +11778,8 @@ function homeHTML(){
     '<nav class="home-menu" aria-label="スタートメニュー">'+
     '<button class="btn home-btn primary" data-act="home-classic">'+
     '<span class="home-label">はじめる<small>'+
-    (classic&&!classic.over
-      ?"続きから・引いた駒"+classic.drawn.length+"個"
+    (classicDrawn!==null
+      ?"続きから・引いた駒"+classicDrawn+"個"
       :"ロシアの伝統的な遊び・そろえて勝つ")+
     "</small></span></button>"+
     '<button class="btn home-btn" data-act="home-omikuji">'+
@@ -11791,6 +11944,8 @@ function render(){
       document.getElementById("overlayLayer").innerHTML="";
       lastOverlayHTML="";
     }
+    /* 魔改造版の render 末尾の saveGame と同じく、描画のたびに自動保存する */
+    saveClassic();
     return;
   }
   if(homeOpen){
@@ -12047,9 +12202,10 @@ if(!IS_SIM){
       /* 普通のロトの自動抽選は、見ていない間は止める */
       if(classic&&classic.auto){classicStopAuto();if(classicOpen)render();}
       saveGame();
+      saveClassic();
     }
   });
-  window.addEventListener("pagehide",function(){saveGame();});
+  window.addEventListener("pagehide",function(){saveGame();saveClassic();});
   window.addEventListener("resize",function(){positionTutorial();});
   document.addEventListener("keydown",function(e){
     /* めくり候補（div role="button"）のキーボード操作 */
