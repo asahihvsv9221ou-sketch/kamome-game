@@ -2785,8 +2785,8 @@ button.cell.fillable.exact{border:2.5px solid var(--gold)}
   color:var(--sub-strong);font-variant-numeric:tabular-nums;white-space:nowrap}
 .hand-effect{font-size:10px;font-weight:600;color:var(--sub-strong);
   line-height:1.35;margin:2px 0 5px;min-height:2.7em;overflow-wrap:anywhere}
-.hand-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
-.hand-grid .cell{height:29px;font-size:15.5px;border-radius:6px}
+.hand-grid{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:3px}
+.hand-grid .cell{height:27px;font-size:12.5px;border-radius:6px;letter-spacing:-.5px}
 .hand-grid .cell.exact-open{outline:2.5px solid var(--gold);outline-offset:-1px;
   background:var(--gold-bg);color:var(--ink)}
 .hand-grid .cell.row-open{outline:2.5px solid var(--accent);outline-offset:-1px}
@@ -2808,7 +2808,7 @@ button.cell.fillable.exact{border:2.5px solid var(--gold)}
   .hand-card{padding:5px 6px 6px}
   .hand-head .card-name{font-size:13px}
   .hand-grid{gap:2.5px}
-  .hand-grid .cell{height:27px;font-size:14.5px}
+  .hand-grid .cell{height:25px;font-size:11.5px}
   .hands-piece{padding:0 7px 0 6px;font-size:10.5px}
   .hands-piece b{font-size:14px}
 }
@@ -4242,6 +4242,19 @@ button.cell.fillable{border-style:solid}
 .race .badge-shield.zero{opacity:1;color:var(--sub-strong);
   background:color-mix(in srgb,var(--cell-blank) 68%,transparent)}
 .race .floater{background:color-mix(in srgb,var(--panel2) 75%,transparent)}
+
+/* ===== 数字下の補助帯は文字なし・色だけ／手札確認は3×9 =====
+   帯の文字（集中+1・課税 −100・列+金額 など）は小さくて読めないため
+   出さない。帯の中身は空にして、色の帯だけで種類を示す
+   （金＝完全一致／赤＝列完成／青緑＝一の位・課税／紫＝十の位・集中／
+   濃茶＝選択済み）。帯があるマスは数字が少し小さくなる従来の
+   レイアウトはそのまま。詳細はマスの aria-label に従来どおり入る。
+   手札確認（ドラフト中・抽選中）のカードは、数字だけを詰めず
+   空きマスも含めた本来の3行×9列で出す（隣り合いが確認できる） */
+.cell-badge{height:6px;min-height:6px;line-height:0;padding:0;
+  border-radius:0 0 4px 4px}
+.hand-grid .cell.blank{background:var(--cell-blank);
+  border-color:transparent}
 
 </style>
 </head>
@@ -9747,7 +9760,6 @@ function cardHTML(card,ci,actor,activeNumber,extraClass){
         var srcOrder=G.choice.order.indexOf(pieceAssign.index);
         var cbadge=previewBadge(actor,card,ci,r,c,srcNum,
           otherChoiceFills({piece:pieceAssign.index}),srcOrder);
-        var badgeText="✓"+(srcOrder+1);
         h+='<button class="'+cls+' fillable chosen'+
            (recommended?" recommend":"")+
            (cbadge.exact?" exact":"")+(cbadge.tensOnly?" tens":"")+
@@ -9758,8 +9770,7 @@ function cardHTML(card,ci,actor,activeNumber,extraClass){
              :"駒"+srcNum+"で")+
            cell.num+'を埋める選択済み'+(recommended?'（ヒント）':'')+(cbadge.roleText?'（'+cbadge.roleText+'）':cbadge.text?'（'+cbadge.text+'）':'')+
            '。もう一度タップすると割り当てが外れる">'+(recommended?'<span class="rec-mark" aria-hidden="true">ヒント</span>':'')+'<span class="cell-num">'+cell.num+'</span>'+
-           '<span class="cell-badge chosen">'+
-           esc(badgeText)+'</span></button>';
+           '<span class="cell-badge chosen" aria-hidden="true"></span></button>';
       }else if(fillable){
         var otherFills=otherChoiceFills({piece:G.selectedPiece});
         var selfOrder=(G.choice.pieces[G.selectedPiece]
@@ -9773,10 +9784,10 @@ function cardHTML(card,ci,actor,activeNumber,extraClass){
            (badge.miniCount>0?'（ミニ役+'+rub(badge.miniCount*CFG.miniRoleScore)+'）':"")+
            (badge.roleText?'（'+badge.roleText+'）':badge.text?'（'+badge.text+'）':'')+
            '">'+(recommended?'<span class="rec-mark" aria-hidden="true">ヒント</span>':"")+'<span class="cell-num">'+cell.num+'</span>'+
-           (badge.text?'<span class="cell-badge '+badge.cls+(badge.dim?" dim":"")+'">'+esc(badge.text)+'</span>':"")+'</button>';
+           (badge.text?'<span class="cell-badge '+badge.cls+(badge.dim?" dim":"")+'" aria-hidden="true"></span>':"")+'</button>';
       }else{
         h+='<div class="'+cls+'" data-cell="'+actor.key+"-"+ci+"-"+r+"-"+c+'"'+style+'>'+
-           (isPending&&isPlayer?'<span class="cell-num">'+cell.num+'</span><span class="cell-badge exact">✓</span>'
+           (isPending&&isPlayer?'<span class="cell-num">'+cell.num+'</span><span class="cell-badge exact" aria-hidden="true"></span>'
              :cell.num)+'</div>';
       }
     });
@@ -10806,7 +10817,7 @@ function draftHandsCardHTML(card,openNumbers){
   card.rows.forEach(function(row,r){
     var rowNear=rowFilledCount(card,r)===4;
     row.forEach(function(cell){
-      if(!cell)return;
+      if(!cell){cells+='<span class="cell blank row-'+r+'"></span>';return;}
       var exactOpen=!cell.filled&&openNumbers.indexOf(cell.num)>=0;
       var rowOpen=!cell.filled&&rowNear&&openNumbers.some(function(n){
         return canFill(cell.num,n);});
@@ -11216,7 +11227,7 @@ function publicRulesOverlayHTML(){
       '<span class="lg"><span class="legend-chip match-ones">32</span>一の位一致＝課税 −'+rub(1)+'</span>'+
       '<span class="lg"><span class="legend-chip match-tens">47</span>十の位一致＝集中+1</span>'+
       '<span class="lg"><span class="legend-chip match-none">35</span>埋められない</span></div>'+
-      '<p>割り当てた駒やマスをもう一度押すと割り当てが外れ、「決定」を押すまでは何度でも選び直せます。一の位・十の位のボーナスは各1ラウンド1回までで、完全一致のときは付きません。完全一致でない置き方でも、カード効果の条件（「数字を閉じる度」「同じ列で数字を2個閉じる度」「数字を3個閉じる度」）を満たせば効果は発動します。マスの帯が結果のプレビューで、列完成ができるマスには赤枠が付きます。</p>'+
+      '<p>割り当てた駒やマスをもう一度押すと割り当てが外れ、「決定」を押すまでは何度でも選び直せます。一の位・十の位のボーナスは各1ラウンド1回までで、完全一致のときは付きません。完全一致でない置き方でも、カード効果の条件（「数字を閉じる度」「同じ列で数字を2個閉じる度」「数字を3個閉じる度」）を満たせば効果は発動します。マスの下の帯は色だけで結果の種類を示し（金＝完全一致／赤＝列完成／青緑＝一の位・課税／紫＝十の位・集中）、列完成ができるマスには赤枠が付きます。</p>'+
       '<h3>列完成・役・ミニ役</h3>'+
       '<p><b>横5個の数字が全部閉じたら列完成</b>で'+rub(CFG.rowScore)+'稼ぎ、そのカードは終了して手札から外れます（縦・斜めは列完成にはなりません）。ラウンド終了時に手札が次のラウンドの上限未満なら、候補3枚から1枚選んで補充します。</p>'+
       '<p><b>役</b>は列が完成したとき、その列の5つの数字の並びで判定して列完成に上乗せされます。違う役は重なります。役の最大は、見出しの「効果」ボタンを押すと開く説明の中で見られます（そのカードで一番高い列の見込みです）。役に関わるマスには下辺に金の線が付きます。</p>'+
@@ -11334,9 +11345,9 @@ function specOverlayHTML(fromHome){
       '<span class="lg"><span class="legend-chip match-ones">32</span>一の位一致＝課税 −'+rub(1)+'</span>'+
       '<span class="lg"><span class="legend-chip match-tens">47</span>十の位一致＝集中+1</span>'+
       '<span class="lg"><span class="legend-chip match-none">35</span>埋められない</span></div>'+
-      '割り当てた駒やマスをもう一度押すと割り当てが外れ、「決定」を押すまでは何度でも選び直せます。一の位・十の位のボーナスは各1ラウンド1回までで、完全一致のときは付きません（集中で強制割当した駒は例外で、どのマスにも完全一致で置けます）。完全一致でない置き方でも、「数字を閉じる度」「同じ列で数字を2個閉じる度」「数字を3個閉じる度」のカード効果は条件を満たせば発動します。マスの帯が結果のプレビュー（★'+(CFG.exactScore*100)+'＝完全一致の儲け'+rub(CFG.exactScore)+'／列+金額＝列完成と役の合計／◆+'+(CFG.miniRoleScore*100)+'＝ミニ役／効果＝カード効果が発動／課税 −100／集中+1）で、列完成ができるマスには赤枠が付きます。駒の下の印は、✓＝置いた（埋める）、×＝破棄、印なし＝未定です。ドラフトでは下辺の色が所有者（緑＝あなた／赤＝相手／灰＝残り）で、駒の下の印は自分が完全一致／列完成できる駒だけに出ます（相手の手札は駒を選ぶ間は通常は見えず、「手札を見る」内のボタンで開いたときだけ見えます）。</li>'+
+      '割り当てた駒やマスをもう一度押すと割り当てが外れ、「決定」を押すまでは何度でも選び直せます。一の位・十の位のボーナスは各1ラウンド1回までで、完全一致のときは付きません（集中で強制割当した駒は例外で、どのマスにも完全一致で置けます）。完全一致でない置き方でも、「数字を閉じる度」「同じ列で数字を2個閉じる度」「数字を3個閉じる度」のカード効果は条件を満たせば発動します。マスの下の帯は色だけで結果の種類を示します（金＝完全一致／赤＝列完成／青緑＝一の位・課税／紫＝十の位・集中）。列完成ができるマスには赤枠が付きます。駒の下の印は、✓＝置いた（埋める）、×＝破棄、印なし＝未定です。ドラフトでは下辺の色が所有者（緑＝あなた／赤＝相手／灰＝残り）で、駒の下の印は自分が完全一致／列完成できる駒だけに出ます（相手の手札は駒を選ぶ間は通常は見えず、「手札を見る」内のボタンで開いたときだけ見えます）。</li>'+
       '<li><b>列完成とカード効果</b>：<b>列は横の並び</b>で、<b>横5個の数字が全部閉じたら列完成</b>です（カードには横の列が3つあります）。カード効果の条件は「完全一致で閉じる度」「同じ列で数字を2個閉じる度」「数字を3個閉じる度」「数字を閉じる度」の4通りで、盤面ではカード名と数字を主にし、効果文は見出しの「効果」ボタンを押したときだけ開きます（配布・補充で選ぶ場面では効果文をそのまま出します）。同じ列で2個閉じる度は、その列の2個目と4個目で発動し、列完成の5個目では発動しません。数字を3個閉じる度は、列ではなくそのカード全体で閉じた数字の合計が3・6・9・12・15個目になったときに発動します。横の列がそろうと'+rub(CFG.rowScore)+'稼ぎ、そのカードは終了して手札から外れます。ラウンド終了時に手札が次のラウンドの上限（ラウンド2で2枚、ラウンド3以降'+CFG.maxCards+'枚）未満なら、候補3枚が同時にめくれて表示され、1枚選んで補充します。不足が複数枚ならその分繰り返し、相手も同じ上限まで候補3枚から選んで補充します。</li>'+
-      '<li><b>役とミニ役</b>：<b>ミニ役</b>は、横・縦・斜めに隣り合う3マス（数字のあるマス）が全部埋まった時点で、1つにつき+'+rub(CFG.miniRoleScore)+'がその場で入ります（課税で引かれる儲けです。1回の埋めで2つ以上そろったら、その数だけ入ります）。あと1マスでそろうマスには右上に◆の印が付き、置けるマスの帯にも◆+金額で出ます。<b>役</b>は列が完成したときだけ、その列の5つの数字で判定して、列完成'+rub(CFG.rowScore)+'に上乗せで一気に入ります（課税で引かれる儲けです）。違う役は重なり、同じ役は1列に1回だけ一番強い形で数えます。強い役（200₽以上）と、3マス以上埋まった列の役に関わるマスは下辺に金の線が付き、役の最大は、見出しの「効果」ボタンを押すと開く説明の中で見られます（そのカードで一番高い列の見込みです）。列完成できるマスの帯は、列完成と役を合わせた金額（列+金額）で出ます。あと1個で列完成する列は、帯が薄く金色に寄り、カード見出しに「あと1」が出て、最後のマスに赤枠が付きます（自分のカードも相手のカードも同じです）。'+
+      '<li><b>役とミニ役</b>：<b>ミニ役</b>は、横・縦・斜めに隣り合う3マス（数字のあるマス）が全部埋まった時点で、1つにつき+'+rub(CFG.miniRoleScore)+'がその場で入ります（課税で引かれる儲けです。1回の埋めで2つ以上そろったら、その数だけ入ります）。あと1マスでそろうマスには右上に◆の印が付きます。<b>役</b>は列が完成したときだけ、その列の5つの数字で判定して、列完成'+rub(CFG.rowScore)+'に上乗せで一気に入ります（課税で引かれる儲けです）。違う役は重なり、同じ役は1列に1回だけ一番強い形で数えます。強い役（200₽以上）と、3マス以上埋まった列の役に関わるマスは下辺に金の線が付き、役の最大は、見出しの「効果」ボタンを押すと開く説明の中で見られます（そのカードで一番高い列の見込みです）。列完成できるマスの帯は赤くなります。あと1個で列完成する列は、帯が薄く金色に寄り、カード見出しに「あと1」が出て、最後のマスに赤枠が付きます（自分のカードも相手のカードも同じです）。'+
       '<div class="match-legend">'+
       '<span class="lg"><b>下の位そろい</b>：下の位が同じ数字が2つで+'+rub(1)+'、3つで+'+rub(3)+'、4つ以上で+'+rub(5)+'</span>'+
       '<span class="lg"><b>十の位そろい</b>：十の位が同じ数字が3つで+'+rub(1)+'、4つで+'+rub(2)+'、5つで+'+rub(5)+'</span>'+
