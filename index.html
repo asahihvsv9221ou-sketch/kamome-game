@@ -3461,9 +3461,14 @@ body{background-image:linear-gradient(var(--veil-bg),var(--veil-bg)),var(--tex-w
    木の板（背景）の上に紙のパネルを置き、上部は布の帯＋木の駒で
    盤面とそろえる。説明文は置かず、入口のボタンだけを並べる。
    動きは付けない（高速点滅・震え禁止） */
-.home-screen{height:100%;overflow-y:auto;display:flex;align-items:center;
-  justify-content:center;padding:14px 12px calc(14px + var(--bottombar))}
-.home-panel{width:min(480px,100%);border:1px solid var(--line);
+/* 中央寄せは align-items 任せにしない: パネルが画面より高いと
+   中央寄せのはみ出し分がスクロール原点より上に出て切れてしまう
+   （スマホで帯の駒の上半分が見えなかった原因）。パネルに
+   margin:auto を持たせると、余白があるときは中央、はみ出すときは
+   マージンが0になって上端から並び、全量スクロールで見える */
+.home-screen{height:100%;overflow-y:auto;display:flex;
+  padding:14px 12px calc(14px + var(--bottombar))}
+.home-panel{margin:auto;width:min(480px,100%);border:1px solid var(--line);
   border-radius:18px;box-shadow:var(--shadow);overflow:hidden;
   background-image:linear-gradient(var(--veil-panel),var(--veil-panel)),var(--tex-paper);
   background-size:auto,520px;background-position:0 0,38% 24%}
