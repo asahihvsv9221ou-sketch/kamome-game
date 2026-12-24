@@ -4122,6 +4122,49 @@ button.cell.fillable{border-style:solid}
   .cards.enemy.count-3 .cell{font-size:12px}
 }
 
+/* ===== 3枚時のアシスト帯（数字下のバッジ）の潰れ修正 =====
+   潰れの原因は2つ: (1)スマホでは数字側（.cell-num）が flex:none で
+   縮めず、数字＋帯の合計がマスの高さを超えて overflow:hidden で
+   帯の下側が切れていた。(2)十の位の帯は折り返し可（2行）で、
+   狭いマスでは帯だけで高さを食っていた。
+   対策: 3枚時はメインカードの取り分を 1.45fr→1.6fr に広げ、
+   メインのマス間隔を詰め、数字側を縮められるようにしたうえで
+   帯は全種1行・8.5pxで全文を入れる（「集中+1」「課税 −100」
+   「列+1500」等はこの幅に収まる）。aria-label には従来どおり
+   全文が入っているので、帯の表示だけの問題として直す。
+   それでも入りきらない極端に低い画面では、帯の文字は出さず
+   色帯だけ残す（種類はマスの枠色でも判別できる） */
+@media (max-width:640px){
+  .screen.p3 .cards.player.focus-layout.count-3.focus-0{
+    grid-template-rows:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr)}
+  .screen.p3 .cards.player.focus-layout.count-3.focus-1{
+    grid-template-rows:minmax(0,1fr) minmax(0,1.6fr) minmax(0,1fr)}
+  .screen.p3 .cards.player.focus-layout.count-3.focus-2{
+    grid-template-rows:minmax(0,1fr) minmax(0,1fr) minmax(0,1.6fr)}
+  .screen.p3 .main-card .grid{gap:2px}
+  .cards.player .main-card button.cell.fillable .cell-num,
+  .cards.player .main-card .cell.pending .cell-num{
+    flex:1 1 auto;min-height:0}
+  .cards.player .main-card button.cell.fillable:has(.cell-badge) .cell-num,
+  .cards.player .main-card .cell.pending:has(.cell-badge) .cell-num{
+    font-size:13.5px}
+  .cards.player .main-card .cell-badge,
+  .cards.player .main-card .cell-badge.tens{
+    flex:0 0 auto;font-size:8.5px;line-height:1.3;
+    padding:1px 1px 2px;white-space:nowrap}
+}
+/* 縦が極端に足りない画面だけ、帯は色だけにする（潰れた文字は出さない） */
+@container (max-height:600px){
+  @media (max-width:640px) and (orientation:portrait){
+    .screen.p3 .cards.player .main-card button.cell.fillable .cell-badge,
+    .screen.p3 .cards.player .main-card .cell.pending .cell-badge{
+      font-size:0;height:5px;line-height:0;padding:0}
+    .screen.p3 .cards.player .main-card button.cell.fillable:has(.cell-badge) .cell-num,
+    .screen.p3 .cards.player .main-card .cell.pending:has(.cell-badge) .cell-num{
+      font-size:15px}
+  }
+}
+
 </style>
 </head>
 <body>
