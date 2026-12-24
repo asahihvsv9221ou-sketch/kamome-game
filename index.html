@@ -6393,7 +6393,7 @@ function effectShort(card){
   switch(d.kind){
     case "score": return t+"、+"+rub(v);
     case "shield": return t+"、相手−"+rub(v);
-    case "bonus": return t+"、+"+rub(v);
+    case "bonus": return t+"、非課税+"+rub(v);
     case "disFocusShield": return t+"、相手のコペイカを"+v2+"枚奪い、相手−"+rub(v);
     case "disDice": return t+"、相手は次のラウンド、サイコロの出目1↓、自分のコペイカ+"+v;
     case "scoreShield": return t+"、+"+rub(v)+"、相手−"+rub(v2);
@@ -6407,11 +6407,11 @@ function effectShort(card){
 function roundShort(card){
   var re=card.def.round,v=roundValue(card);
   if(re.kind==="shield")return "毎ラウンド開始時、相手−"+rub(v);
-  if(re.kind==="bonus")return "毎ラウンド開始時、+"+rub(v);
+  if(re.kind==="bonus")return "毎ラウンド開始時、非課税+"+rub(v);
   if(re.kind==="focusGain")return "毎ラウンド開始時、自分のコペイカ+"+v;
   if(re.kind==="focusInterest")
-    return "毎ラウンド開始時、+"+rub(v)+
-      "（コペイカ3枚以上なら+"+rub(v+1)+"）";
+    return "毎ラウンド開始時、非課税+"+rub(v)+
+      "（コペイカ3枚以上なら非課税+"+rub(v+1)+"）";
   if(re.kind==="diceBonus")return "サイコロの出目1↑";
   if(re.kind==="recFree")return "ヒントが無料になることがある";
   return "毎ラウンド開始時、相手のコペイカ-"+v;
@@ -6424,7 +6424,7 @@ function effectDescFull(card){
   switch(d.kind){
     case "score": return t+"+"+rub(v)+"入ります。";
     case "shield": return t+"相手に−"+rub(v)+"の課税をかけます。";
-    case "bonus": return t+"+"+rub(v)+"入ります。";
+    case "bonus": return t+"非課税+"+rub(v)+"入ります。";
     case "disFocusShield": return t+"相手のコペイカを"+v2+
       "枚奪い、相手に−"+rub(v)+"の課税をかけます。";
     case "disDice": return t+"相手は次のラウンド、サイコロの出目1↓（重なっても1まで）。"+
@@ -6444,12 +6444,12 @@ function roundDescFull(card){
   var re=card.def.round,v=roundValue(card);
   if(re.kind==="shield")return "毎ラウンドの開始時に、相手に−"+rub(v)+
     "の課税をかけます。";
-  if(re.kind==="bonus")return "毎ラウンドの開始時に、+"+rub(v)+
+  if(re.kind==="bonus")return "毎ラウンドの開始時に、非課税+"+rub(v)+
     "入ります。";
   if(re.kind==="focusGain")return "毎ラウンドの開始時に、自分のコペイカが"+v+"増えます。";
   if(re.kind==="focusInterest")
-    return "毎ラウンドの開始時に、+"+rub(v)+
-      "入ります（コペイカが3枚以上なら"+rub(v+1)+"）。";
+    return "毎ラウンドの開始時に、非課税+"+rub(v)+
+      "入ります（コペイカが3枚以上なら非課税+"+rub(v+1)+"）。";
   if(re.kind==="diceBonus")return "サイコロの出目1↑。";
   if(re.kind==="recFree")
     return "ラウンドによっては、置き場のヒントをコペイカなしで見られます。";
