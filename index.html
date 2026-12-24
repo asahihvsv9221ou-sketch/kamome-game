@@ -11347,7 +11347,7 @@ function classicCardHTML(side,title,rows){
     '<div class="classic-grid">'+cells+"</div></section>";
 }
 function classicHTML(){
-  var history=classic.drawn.slice(-10);
+  var history=classic.drawn.slice(-1);
   var chips=history.length?history.map(function(n,i){
       var call=classicCallName(n);
       return '<span class="cl-chip'+
@@ -11392,7 +11392,7 @@ function classicHTML(){
     "</div></div>"+
     classicCardHTML("player","あなた",classic.player)+
     '<div class="classic-history" aria-label="引いた駒'+
-    (classic.drawn.length?"（直近）"+classic.drawn.slice(-10).map(
+    (classic.drawn.length?"（直近）"+classic.drawn.slice(-1).map(
       function(n){var c=classicCallName(n);
         return n+(c?"（"+c+"）":"");}).join("・"):"")+'">'+
     '<span class="classic-history-label">引いた駒</span>'+chips+"</div>"+
