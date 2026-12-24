@@ -4256,6 +4256,331 @@ button.cell.fillable{border-style:solid}
 .hand-grid .cell.blank{background:var(--cell-blank);
   border-color:transparent}
 
+/* ===== 紙の縁・切り口と印刷されたマス目（画像は増やさない） =====
+   チケットは角丸のない紙として扱う。縁は、表の紙面より少し暗い
+   切り口の層、下面に落ちる影、内側の縁際の陰影、端に残る細かな
+   繊維の粒で作る。マス目はUIの枠ではなく、紙に刷られた罫として
+   外枠を濃く、内側の線を細くし、セルの角も角丸なしにする。
+   数字や状態表示の色・形は変えず、読む部分の邪魔はしない */
+:root{
+  --paper-edge-hi:#fffdf1;
+  --paper-edge:#ece2c8;
+  --paper-edge-mid:#cfbf9c;
+  --paper-edge-low:#a89268;
+  --paper-cast:rgba(62,46,18,.30);
+  --paper-cast-soft:rgba(62,46,18,.16);
+  --print-ink:rgba(76,61,35,.58);
+  --print-ink-strong:rgba(57,45,25,.88);
+  --print-ink-faint:rgba(76,61,35,.30);
+  --print-paper:rgba(255,253,244,.48);
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --paper-edge-hi:#3a3d47;
+    --paper-edge:#2e303a;
+    --paper-edge-mid:#1e2028;
+    --paper-edge-low:#12131a;
+    --paper-cast:rgba(0,0,0,.52);
+    --paper-cast-soft:rgba(0,0,0,.30);
+    --print-ink:rgba(224,208,174,.48);
+    --print-ink-strong:rgba(232,218,188,.78);
+    --print-ink-faint:rgba(224,208,174,.25);
+    --print-paper:rgba(38,41,51,.42);
+  }
+}
+/* --- 紙の角: 角丸なし（ごく小さな1pxは印刷・描画の継ぎ目用） --- */
+.card,.card:not(.empty),.card.empty,.deal-big-card,.card-back,
+.classic-card,.home-panel,.refill-choice .card,.choice .card,
+button.card.mini-player{
+  border-radius:1px;
+}
+.card:not(.empty)::before,.deal-big-card::before{
+  border-radius:1px 1px 0 0;
+}
+.home-panel{border-radius:1px}
+/* --- 紙の厚みと切り口: 下と右に切り口の層、その下に落ちる影。
+   内側は上の受光、右下の切り口の陰影、縁際のわずかな暗さで作る --- */
+.card:not(.empty),.deal-big-card,.classic-card,.card-back{
+  border-color:var(--paper-edge-low);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.75),
+    inset 1px 0 0 rgba(255,255,255,.42),
+    inset 0 -2px 0 rgba(122,96,50,.16),
+    inset -2px 0 0 rgba(122,96,50,.10),
+    inset 0 0 8px rgba(112,88,42,.10),
+    0 1px 0 0 var(--paper-edge),
+    0 2px 0 0 var(--paper-edge-mid),
+    1px 3px 0 0 var(--paper-edge-low),
+    0 5px 7px var(--paper-cast-soft),
+    2px 9px 16px var(--paper-cast);
+}
+@media (prefers-color-scheme:dark){
+  .card:not(.empty),.deal-big-card,.classic-card,.card-back{
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.16),
+      inset 1px 0 0 rgba(255,255,255,.08),
+      inset 0 -2px 0 rgba(0,0,0,.28),
+      inset -2px 0 0 rgba(0,0,0,.20),
+      inset 0 0 8px rgba(0,0,0,.22),
+      0 1px 0 0 var(--paper-edge),
+      0 2px 0 0 var(--paper-edge-mid),
+      1px 3px 0 0 var(--paper-edge-low),
+      0 5px 7px var(--paper-cast-soft),
+      2px 9px 16px var(--paper-cast);
+  }
+}
+/* 段階色は切り口の上に薄い色枠として残す（厚みの層は消さない） */
+.card.tier-r,.deal-big-card.tier-r{
+  box-shadow:
+    inset 0 0 0 1.5px rgba(91,116,132,.55),
+    inset 0 1px 0 rgba(255,255,255,.65),
+    inset 0 -2px 0 rgba(70,88,102,.18),
+    inset 0 0 8px rgba(91,116,132,.10),
+    0 1px 0 0 var(--paper-edge),
+    0 2px 0 0 var(--paper-edge-mid),
+    1px 3px 0 0 var(--paper-edge-low),
+    0 5px 7px var(--paper-cast-soft),
+    2px 9px 16px var(--paper-cast);
+}
+.card.tier-sr,.deal-big-card.tier-sr{
+  box-shadow:
+    inset 0 0 0 1.5px rgba(125,111,138,.58),
+    inset 0 1px 0 rgba(255,255,255,.65),
+    inset 0 -2px 0 rgba(92,78,108,.18),
+    inset 0 0 8px rgba(125,111,138,.10),
+    0 1px 0 0 var(--paper-edge),
+    0 2px 0 0 var(--paper-edge-mid),
+    1px 3px 0 0 var(--paper-edge-low),
+    0 5px 7px var(--paper-cast-soft),
+    2px 9px 16px var(--paper-cast);
+}
+.card.tier-ssr,.deal-big-card.tier-ssr{
+  box-shadow:
+    inset 0 0 0 1.5px rgba(176,138,62,.72),
+    inset 0 1px 0 rgba(255,255,255,.65),
+    inset 0 -2px 0 rgba(138,104,38,.20),
+    inset 0 0 8px rgba(176,138,62,.13),
+    0 1px 0 0 var(--paper-edge),
+    0 2px 0 0 var(--paper-edge-mid),
+    1px 3px 0 0 var(--paper-edge-low),
+    0 5px 7px var(--paper-cast-soft),
+    0 0 12px rgba(176,138,62,.35),
+    2px 9px 16px var(--paper-cast);
+}
+/* 縁の繊維・切り口の粒: 上端は受光、下端と右端は細かな粒を
+   紙テクスチャの上に重ねる。面全体には広げず縁だけに置く */
+.card:not(.empty),.deal-big-card,.classic-card{
+  background-image:
+    linear-gradient(to bottom,rgba(255,255,255,.72),rgba(255,255,255,0)),
+    linear-gradient(to top,rgba(112,86,40,.20),rgba(112,86,40,0)),
+    linear-gradient(to left,rgba(112,86,40,.13),rgba(112,86,40,0)),
+    radial-gradient(circle,rgba(105,82,42,.26) 0 .6px,transparent .95px),
+    radial-gradient(circle,rgba(255,252,236,.60) 0 .7px,transparent 1px),
+    radial-gradient(circle,rgba(105,82,42,.20) 0 .6px,transparent .95px),
+    linear-gradient(var(--veil-panel),var(--veil-panel)),
+    var(--tex-paper);
+  background-size:
+    100% 4px,100% 6px,5px 100%,
+    8px 3px,11px 3px,3px 9px,
+    auto,430px;
+  background-position:
+    0 0,0 100%,100% 0,
+    0 100%,4px 100%,100% 0,
+    0 0,22% 34%;
+  background-repeat:
+    no-repeat,no-repeat,no-repeat,
+    repeat-x,repeat-x,repeat-y,
+    no-repeat,repeat;
+}
+.deal-big-card{
+  background-image:
+    linear-gradient(to bottom,rgba(255,255,255,.72),rgba(255,255,255,0)),
+    linear-gradient(to top,rgba(112,86,40,.20),rgba(112,86,40,0)),
+    linear-gradient(to left,rgba(112,86,40,.13),rgba(112,86,40,0)),
+    radial-gradient(circle,rgba(105,82,42,.26) 0 .6px,transparent .95px),
+    radial-gradient(circle,rgba(255,252,236,.60) 0 .7px,transparent 1px),
+    radial-gradient(circle,rgba(105,82,42,.20) 0 .6px,transparent .95px),
+    linear-gradient(color-mix(in srgb,var(--cat,var(--line)) 14%,transparent),
+      color-mix(in srgb,var(--cat,var(--line)) 14%,transparent)),
+    linear-gradient(var(--veil-panel2),var(--veil-panel2)),
+    var(--tex-paper);
+  background-size:
+    100% 4px,100% 6px,5px 100%,
+    8px 3px,11px 3px,3px 9px,
+    auto,auto,520px;
+  background-position:
+    0 0,0 100%,100% 0,
+    0 100%,4px 100%,100% 0,
+    0 0,0 0,55% 25%;
+  background-repeat:
+    no-repeat,no-repeat,no-repeat,
+    repeat-x,repeat-x,repeat-y,
+    no-repeat,no-repeat,repeat;
+}
+.classic-card{
+  background-size:
+    100% 4px,100% 6px,5px 100%,
+    8px 3px,11px 3px,3px 9px,
+    auto,520px;
+  background-position:
+    0 0,0 100%,100% 0,
+    0 100%,4px 100%,100% 0,
+    0 0,38% 24%;
+}
+.cards.enemy .card:not(.empty){
+  background-size:
+    100% 3px,100% 5px,4px 100%,
+    8px 3px,11px 3px,3px 9px,
+    auto,270px;
+  background-position:
+    0 0,0 100%,100% 0,
+    0 100%,4px 100%,100% 0,
+    0 0,78% 62%;
+}
+/* 段階の色ベールは繊維の層の下に残す */
+.card.tier-r:not(.empty){
+  background-image:
+    linear-gradient(to bottom,rgba(255,255,255,.72),rgba(255,255,255,0)),
+    linear-gradient(to top,rgba(112,86,40,.20),rgba(112,86,40,0)),
+    linear-gradient(to left,rgba(112,86,40,.13),rgba(112,86,40,0)),
+    radial-gradient(circle,rgba(105,82,42,.26) 0 .6px,transparent .95px),
+    radial-gradient(circle,rgba(255,252,236,.60) 0 .7px,transparent 1px),
+    radial-gradient(circle,rgba(105,82,42,.20) 0 .6px,transparent .95px),
+    linear-gradient(rgba(91,116,132,.16),rgba(91,116,132,.16)),
+    linear-gradient(var(--veil-panel),var(--veil-panel)),
+    var(--tex-paper);
+  background-size:100% 4px,100% 6px,5px 100%,8px 3px,11px 3px,3px 9px,auto,auto,380px;
+  background-position:0 0,0 100%,100% 0,0 100%,4px 100%,100% 0,0 0,0 0,64% 18%;
+}
+.card.tier-sr:not(.empty){
+  background-image:
+    linear-gradient(to bottom,rgba(255,255,255,.72),rgba(255,255,255,0)),
+    linear-gradient(to top,rgba(112,86,40,.20),rgba(112,86,40,0)),
+    linear-gradient(to left,rgba(112,86,40,.13),rgba(112,86,40,0)),
+    radial-gradient(circle,rgba(105,82,42,.26) 0 .6px,transparent .95px),
+    radial-gradient(circle,rgba(255,252,236,.60) 0 .7px,transparent 1px),
+    radial-gradient(circle,rgba(105,82,42,.20) 0 .6px,transparent .95px),
+    linear-gradient(rgba(125,111,138,.16),rgba(125,111,138,.16)),
+    linear-gradient(var(--veil-panel),var(--veil-panel)),
+    var(--tex-paper);
+  background-size:100% 4px,100% 6px,5px 100%,8px 3px,11px 3px,3px 9px,auto,auto,470px;
+  background-position:0 0,0 100%,100% 0,0 100%,4px 100%,100% 0,0 0,0 0,12% 78%;
+}
+.card.tier-ssr:not(.empty){
+  background-image:
+    linear-gradient(to bottom,rgba(255,255,255,.72),rgba(255,255,255,0)),
+    linear-gradient(to top,rgba(112,86,40,.20),rgba(112,86,40,0)),
+    linear-gradient(to left,rgba(112,86,40,.13),rgba(112,86,40,0)),
+    radial-gradient(circle,rgba(105,82,42,.26) 0 .6px,transparent .95px),
+    radial-gradient(circle,rgba(255,252,236,.60) 0 .7px,transparent 1px),
+    radial-gradient(circle,rgba(105,82,42,.20) 0 .6px,transparent .95px),
+    linear-gradient(rgba(176,138,62,.18),rgba(125,111,138,.10)),
+    linear-gradient(var(--veil-panel),var(--veil-panel)),
+    var(--tex-paper);
+  background-size:100% 4px,100% 6px,5px 100%,8px 3px,11px 3px,3px 9px,auto,auto,540px;
+  background-position:0 0,0 100%,100% 0,0 100%,4px 100%,100% 0,0 0,0 0,42% 46%;
+}
+/* ホームの紙パネルも同じ切り口と影にする（布の帯の角もそろえる） */
+.home-panel{
+  border-color:var(--paper-edge-low);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.7),
+    inset 0 -2px 0 rgba(122,96,50,.16),
+    inset 0 0 10px rgba(112,88,42,.10),
+    0 1px 0 0 var(--paper-edge),
+    0 2px 0 0 var(--paper-edge-mid),
+    1px 3px 0 0 var(--paper-edge-low),
+    0 8px 12px var(--paper-cast-soft),
+    3px 14px 24px var(--paper-cast);
+}
+/* --- マス目: 印刷された罫線 ---
+   セル同士の隙間と角丸をなくし、線は隣同士で共有する。
+   外枠は印刷の外罫らしく濃く太く、内側は細く薄くする。
+   セルの地は紙を透かし、空白も塗りの箱ではなく空いた紙面にする */
+.grid,.classic-grid,.hand-grid{
+  gap:0;
+  border:1.5px solid var(--print-ink-strong);
+  border-radius:0;
+  box-shadow:
+    inset 0 0 0 1px rgba(255,255,255,.28),
+    inset 0 0 6px rgba(112,88,42,.08);
+}
+.cell,.cl-cell,.big-num-chip{
+  border-radius:0;
+}
+.cell,.cl-cell{
+  border:0;
+  background-color:var(--print-paper);
+  box-shadow:
+    inset -1px 0 0 var(--print-ink),
+    inset 0 -1px 0 var(--print-ink);
+}
+.cell.blank,.cl-cell.blank{
+  background-color:rgba(112,88,42,.10);
+  box-shadow:
+    inset -1px 0 0 var(--print-ink-faint),
+    inset 0 -1px 0 var(--print-ink-faint);
+}
+@media (prefers-color-scheme:dark){
+  .cell.blank,.cl-cell.blank{background-color:rgba(0,0,0,.20)}
+}
+/* 9列の右端と最終行の下端は外枠と二重にしない */
+.cards.player .grid .cell:nth-child(9n),
+.hand-grid .cell:nth-child(9n){
+  box-shadow:inset 0 -1px 0 var(--print-ink);
+}
+.cards.player .grid .cell:nth-child(n+19),
+.hand-grid .cell:nth-child(n+19){
+  box-shadow:inset -1px 0 0 var(--print-ink);
+}
+.cards.player .grid .cell:nth-child(27),
+.hand-grid .cell:nth-child(27){
+  box-shadow:none;
+}
+.classic-grid .cl-cell:nth-child(9n){
+  box-shadow:inset 0 -1px 0 var(--print-ink);
+}
+.classic-grid .cl-cell:nth-child(n+19){
+  box-shadow:inset -1px 0 0 var(--print-ink);
+}
+.classic-grid .cl-cell:nth-child(27){
+  box-shadow:none;
+}
+.classic-grid .cl-cell.blank:nth-child(9n){
+  box-shadow:inset 0 -1px 0 var(--print-ink-faint);
+}
+.classic-grid .cl-cell.blank:nth-child(n+19){
+  box-shadow:inset -1px 0 0 var(--print-ink-faint);
+}
+.classic-grid .cl-cell.blank:nth-child(27){
+  box-shadow:none;
+}
+/* 置ける・仮置き・直近などの操作表示は印刷の上に載る印として残す。
+   印刷罫より手前に出すため、枠はアウトライン側で示す */
+.cell.filled{
+  box-shadow:
+    inset -1px 0 0 var(--print-ink),
+    inset 0 -1px 0 var(--print-ink);
+}
+.cell.rowdone,.cl-cell.rowdone{
+  box-shadow:
+    inset 0 0 0 2px var(--gold),
+    inset -1px 0 0 var(--print-ink),
+    inset 0 -1px 0 var(--print-ink);
+}
+.big-num-row{
+  border:1.5px solid var(--print-ink-strong);
+  border-radius:0;
+  padding:0;
+  gap:0;
+}
+.big-num-chip{
+  border:0;
+  box-shadow:inset -1px 0 0 var(--print-ink);
+}
+.big-num-chip:last-child{box-shadow:none}
+.cell-badge{border-radius:0}
+
 </style>
 </head>
 <body>
