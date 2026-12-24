@@ -4581,6 +4581,35 @@ button.card.mini-player{
 .big-num-chip:last-child{box-shadow:none}
 .cell-badge{border-radius:0}
 
+/* ===== 角の最終統一: 紙・カード本体と、その下の枠・土台レイヤーも
+   すべて四角にそろえる =====
+   前の紙ブロックだけでは残っていた分:
+   ・カードの下に重なる土台レイヤー（山札の積み重ね・配布枠・
+     補充カードの包み）は別セレクタで角丸が付いたままだった
+   ・スマホ幅のメディアクエリ（.cards.enemy .cell 等）が詳細度で
+     紙ブロックの .cell に勝ち、マスの角が丸く戻っていた
+   ・ホームのボタンや中央帯・シート類など、紙テクスチャを貼った
+     面にも角丸が残っていた
+   影の段差レイヤー（box-shadowのオフセット層）は要素の角丸に
+   沿って描かれるので、本体を 0 にすれば段差・影の角も四角になる。
+   丸い札・ピル・円形の駒やボタン類（チップ、バッジ、駒そのもの）は
+   対象外で従来どおり */
+.card,.cards .card,.choice .card,.refill-choice .card,
+.deal-big-card,.card-back,.classic-card,.home-panel,
+.home-btn,.btn,.mini-btn,.menu-item,.focus-act,.piece-btn,
+.draft-piece,.draft-tray,.center,.sheet,.draw-sheet,.deal-sheet,
+.turnlog-score,.tutorial-coach,.item-row,.tut-opt,.omikuji-fortune,
+.unlock-note,.intent-strip,.forecast-strip,.hands-empty,
+.spec-pass-input,.spec-copy-text,.flip-choice.recommend,
+.deal-deck-stack i,.focusbar>.focus-pips{
+  border-radius:0;
+}
+.sheet .turnlog-next,.draw-btn,.deal-next-btn,.tut-foot .btn{border-radius:0}
+.card:not(.empty)::before,.deal-big-card::before{border-radius:0}
+.deal-anim .deal-slot::before{border-radius:0}
+.cards .cell,.hand-grid .cell,.mini-player .cell,
+.classic-grid .cl-cell,.big-num-row .big-num-chip{border-radius:0}
+
 </style>
 </head>
 <body>
