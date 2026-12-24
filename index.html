@@ -3578,10 +3578,17 @@ body{background-image:linear-gradient(var(--veil-bg),var(--veil-bg)),var(--tex-w
 /* ===== 普通のロト（魔改造前のもとのロシア式ロト） =====
    盤面と同じ木・紙・布のテクスチャで、相手カード（小）・袋と
    引いた駒・自分のカード（大）を縦に積む。動きは付けない */
-.classic-screen{height:100%;overflow-y:auto;display:flex;flex-direction:column;
+/* 画面全体はスクロールさせない。見出しと下の操作ボタン（袋から引く等）は
+   常に固定で、中身（.classic-scroll）だけがはみ出た分をスクロールする。
+   駒の説明文の行が増えてもボタンが画面外へ押し出されることはない */
+.classic-screen{height:100%;overflow:hidden;display:flex;flex-direction:column;
   gap:7px;width:min(560px,100%);margin:0 auto;
   padding:10px 10px calc(10px + var(--bottombar))}
-.classic-head{display:flex;align-items:center;gap:8px}
+.classic-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;
+  display:flex;flex-direction:column;gap:7px;
+  -webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.classic-scroll>*{flex:none}
+.classic-head{display:flex;align-items:center;gap:8px;flex:none}
 .classic-title{flex:1;text-align:center;margin:0;
   font-family:"Zen Maru Gothic",sans-serif;font-weight:900;font-size:22px}
 .classic-title small{display:block;font-family:Georgia,"Times New Roman",serif;
@@ -3643,6 +3650,18 @@ button.cl-cell:disabled{cursor:default}
   line-height:1.5;font-weight:700}
 .classic-counts{margin-top:2px;color:rgba(247,234,208,.78);font-size:11px;
   font-weight:700;font-variant-numeric:tabular-nums}
+/* 駒の説明文（通称・メッセージ）が増えて枠に収まらないときは、
+   描画後に fitClassicStage が段階クラスを付け、文字を小さくして
+   袋と駒の枠（.classic-stage）の中に収める */
+.classic-screen.fit-1 .classic-call-name{font-size:12.5px;line-height:1.35}
+.classic-screen.fit-1 .classic-message{font-size:12px;line-height:1.4}
+.classic-screen.fit-2 .classic-call-name{font-size:11.5px;line-height:1.3}
+.classic-screen.fit-2 .classic-message{font-size:11px;line-height:1.35}
+.classic-screen.fit-2 .classic-call-num{font-size:19px}
+.classic-screen.fit-3 .classic-call-name{font-size:10.5px;line-height:1.3}
+.classic-screen.fit-3 .classic-message{font-size:10px;line-height:1.3}
+.classic-screen.fit-3 .classic-call-num{font-size:17px}
+.classic-screen.fit-3 .classic-counts{font-size:10px}
 /* 引いた駒の表示は常に1行だけ。重要度が低い表示なので、折り返して
    2行に伸ばしたり場所を取ったりしない。直近の行は通称を省略表示で
    縮め、展開した過去分も1行のまま横スクロールで見る */
@@ -10266,12 +10285,16 @@ function drawOverlayHTML(){
        「サイコロへ」を押すまでこの画面に残る */
     var waiting=revealedAll&&(canReroll||G.enemyRerollNotice||
       G.playerRerollNotice);
-    /* リロールの判断材料として、開示中・開示後とも「手札を見る」で
-       自分のカードを確認できる（ドラフト中と同じ形。開いている間は
-       開示・自動進行のタイマーを止め、閉じたら続きから再開する）。
-       駒は自動で開くので、タップで進める旨の案内文は出さない */
-    var handsBtn='<button class="btn hands-btn" data-act="draft-hands-open" '+
-      'aria-label="自分の手札を見る（抽選はそのまま）">手札を見る</button>';
+    /* リロールの判断材料として、リロールを持っている時だけ、開示中・
+       開示後とも「手札を見る」で自分のカードを確認できる（ドラフト中と
+       同じ形。開いている間は開示・自動進行のタイマーを止め、閉じたら
+       続きから再開する）。リロールを持っていない時はボタンを出さず、
+       抽選は自動で次の画面へ進む。駒は自動で開くので、タップで進める
+       旨の案内文は出さない */
+    var handsBtn=actorHasItem(G.player,"reroll")
+      ?'<button class="btn hands-btn" data-act="draft-hands-open" '+
+       'aria-label="自分の手札を見る（抽選はそのまま）">手札を見る</button>'
+      :"";
     var foot;
     if(waiting){
       foot=(G.enemyRerollNotice
@@ -11637,6 +11660,7 @@ function classicHTML(){
     '<h1 class="classic-title">ロシアンロト<small>ЛОТО</small></h1>'+
     '<button class="btn classic-nav-btn" data-act="classic-restart">最初から</button>'+
     "</div>"+
+    '<div class="classic-scroll">'+
     '<p class="classic-intro">ロシアの伝統的な遊びで、魔改造前のもとのロトです。'+
     "お金もカード効果もなく、"+
     "1列そろうと小さな勝ち、15個全部そろうと勝ちです。</p>"+
@@ -11660,9 +11684,28 @@ function classicHTML(){
         return n+(c?"（"+c+"）":"");}).join("・"):"")+'">'+
     '<span class="classic-history-label">引いた駒</span>'+chips+historyToggle+"</div>"+
     olderBlock+
+    "</div>"+
     '<div class="classic-controls">'+controls+"</div>"+
     "</div>";
 }
+
+/* 駒の説明文（通称・メッセージ）の行が増えて中身が枠の高さに
+   収まらないとき、説明文の文字を段階的に小さくして収める。
+   下の操作ボタンは .classic-scroll の外に固定されているので、
+   ここで縮めきれない分があってもボタンは画面外へ行かない */
+function fitClassicStage(){
+  var scr=document.querySelector(".classic-screen");
+  var mid=document.querySelector(".classic-scroll");
+  if(!scr||!mid)return;
+  for(var step=0;step<=3;step++){
+    scr.classList.remove("fit-1","fit-2","fit-3");
+    if(step)scr.classList.add("fit-"+step);
+    if(mid.scrollHeight<=mid.clientHeight+1)break;
+  }
+}
+window.addEventListener("resize",function(){
+  if(classicOpen)fitClassicStage();
+});
 
 /* ===== おみくじ（おまけ） =====
    ロシアのロト占い（гадание на лото）を元にした形。袋から駒を
@@ -12030,6 +12073,7 @@ function render(){
       document.getElementById("boardLayer").innerHTML=classicBoard;
       lastBoardHTML=classicBoard;
     }
+    fitClassicStage();
     if(lastOverlayHTML!==""){
       document.getElementById("overlayLayer").innerHTML="";
       lastOverlayHTML="";
