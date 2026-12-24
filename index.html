@@ -5161,13 +5161,13 @@ button.cell.fillable.chosen{color:var(--ink)}
    以前は完全一致も他の置けるマスとほぼ同じ見た目（薄い金の地＋
    細い金枠、数字下の帯は文字なしの6pxの色帯）で、駒を選んでも
    どのマスが完全一致か分かりにくかった。アシスト系の表示は
-   目立たせてよいので、完全一致だけを以前の目立つ形に戻す:
-   マス全体を金のベタ塗りにし、濃い金の太枠＋金の光彩で囲み、
-   数字下の帯には「★300」などの文字を濃い金の地に明るい字で
-   復活させる。数字は金の地の上で読める濃い墨色のままにする
+   目立たせてよいので、完全一致だけを目立つ形にする:
+   マス全体を金のベタ塗りにし、濃い金の太枠＋金の光彩で囲む。
+   数字下の帯には「★300」のような文字は付けない（帯は色だけ）。
+   数字は金の地の上で読める濃い墨色のままにする
    （白文字にはしない）。他のマス（一の位・十の位・通常マス）の
    平らで隙間なしの形は変えない。高速点滅・震えは使わず、
-   静的な色・枠・文字だけで示す */
+   静的な色・枠だけで示す */
 button.cell.fillable.exact{
   background-color:var(--gold);
   background-image:linear-gradient(180deg,
@@ -5189,17 +5189,49 @@ button.cell.fillable.exact.chosen{
     0 0 0 2px var(--gold),
     0 0 16px rgba(201,138,18,.8);
   outline:3.5px solid #7a5205;outline-offset:-2px}
-/* 完全一致の帯だけ文字を復活させる（「★300」「効果」等）。
-   帯の文字は効果側の数字なので、飾り文字にはせず通常の書体の
-   まま太字で出す。他の帯は従来どおり文字なしの色帯のまま */
-button.cell.fillable .cell-badge.exact:not(:empty),
-button.cell.fillable.chosen .cell-badge.chosen:not(:empty){
-  height:auto !important;min-height:16px;
-  font-family:"Noto Sans JP",sans-serif;
-  font-size:10.5px !important;font-weight:900;
-  line-height:1.4 !important;padding:1px 2px 2px !important;
-  letter-spacing:0;white-space:nowrap;overflow:hidden;
-  background:#7a5205;color:#ffe9a8}
+/* 数字下の帯は全マスとも文字なし・色だけにする（「★300」の
+   ような文字は付けない）。帯は種類を示す色帯のままにし、
+   中に文字が入っても見えないよう文字サイズをゼロにする */
+.cell-badge,
+button.cell.fillable .cell-badge,
+button.cell.fillable .cell-badge.exact,
+button.cell.fillable.chosen .cell-badge.chosen{
+  height:6px !important;min-height:6px;
+  font-size:0 !important;line-height:0 !important;
+  padding:0 !important;color:transparent;overflow:hidden}
+/* ===== 割り当て済みマス: 文字なしで「割り当てた」ことが分かる形 =====
+   駒を割り当てたマス（.chosen）は、完全一致かどうかによらず
+   一律に金のベタ塗り＋濃い金の太枠＋内側の明るい縁＋下辺の
+   太い濃茶の帯で示す。まだ割り当てていない置けるマス（地は
+   紙色のまま、枠は細い色枠）とは色・枠・帯の太さがはっきり
+   違うので、文字がなくても割り当て済みだと一目で分かる。
+   数字は金の地の上で読める濃い墨色のままにする（白文字に
+   しない）。簡略表示の割り当て印（.chosen-mark）も同じ
+   金＋濃い金の太枠にそろえる。点滅・震えは使わない */
+button.cell.fillable.chosen{
+  background-color:var(--gold);
+  background-image:linear-gradient(180deg,
+    rgba(255,255,255,.38) 0,rgba(255,255,255,0) 52%,
+    rgba(90,58,0,.20) 100%);
+  border:3px solid #7a5205;
+  box-shadow:
+    inset 0 0 0 2px #ffe9a8,
+    inset 0 -5px 0 rgba(122,82,5,.55),
+    0 0 0 2px var(--gold),
+    0 0 14px rgba(201,138,18,.75);
+  color:#2e2000;
+  outline:3px solid #7a5205;outline-offset:-2px;
+  z-index:3}
+button.cell.fillable.chosen .cell-num{font-weight:900;color:#2e2000}
+button.cell.fillable.chosen .cell-badge.chosen{
+  height:9px !important;min-height:9px;background:#7a5205}
+.mini-player .cell.chosen-mark{
+  background-color:var(--gold);color:#2e2000;
+  border:2.5px solid #7a5205;
+  box-shadow:inset 0 0 0 1.5px #ffe9a8,
+    inset 0 -3px 0 rgba(122,82,5,.6);
+  outline:3px solid #7a5205;outline-offset:-1px;
+  font-weight:900;opacity:1}
 /* 簡略表示・相手カード・手札確認の完全一致印も同じ金のベタ塗りに
    そろえる（従来は白文字で金の地に溶けていたので墨色にする） */
 .mini-player .cell.match-exact,.cards.enemy .cell.match-exact,
@@ -10738,7 +10770,7 @@ function cardHTML(card,ci,actor,activeNumber,extraClass){
              :"駒"+srcNum+"で")+
            cell.num+'を埋める選択済み'+(recommended?'（ヒント）':'')+(cbadge.roleText?'（'+cbadge.roleText+'）':cbadge.text?'（'+cbadge.text+'）':'')+
            '。もう一度タップすると割り当てが外れる">'+(recommended?'<span class="rec-mark" aria-hidden="true">ヒント</span>':'')+'<span class="cell-num">'+cell.num+'</span>'+
-           '<span class="cell-badge chosen" aria-hidden="true">'+(cbadge.exact&&cbadge.text?esc(cbadge.text):"")+'</span></button>';
+           '<span class="cell-badge chosen" aria-hidden="true"></span></button>';
       }else if(fillable){
         var otherFills=otherChoiceFills({piece:G.selectedPiece});
         var selfOrder=(G.choice.pieces[G.selectedPiece]
@@ -10752,7 +10784,7 @@ function cardHTML(card,ci,actor,activeNumber,extraClass){
            (badge.miniCount>0?'（ミニ役+'+rub(badge.miniCount*CFG.miniRoleScore)+'）':"")+
            (badge.roleText?'（'+badge.roleText+'）':badge.text?'（'+badge.text+'）':'')+
            '">'+(recommended?'<span class="rec-mark" aria-hidden="true">ヒント</span>':"")+'<span class="cell-num">'+cell.num+'</span>'+
-           (badge.text?'<span class="cell-badge '+badge.cls+(badge.dim?" dim":"")+'" aria-hidden="true">'+(badge.exact?esc(badge.text):"")+'</span>':"")+'</button>';
+           (badge.text?'<span class="cell-badge '+badge.cls+(badge.dim?" dim":"")+'" aria-hidden="true"></span>':"")+'</button>';
       }else{
         h+='<div class="'+cls+'" data-cell="'+actor.key+"-"+ci+"-"+r+"-"+c+'"'+style+'>'+
            (isPending&&isPlayer?'<span class="cell-num">'+cell.num+'</span><span class="cell-badge exact" aria-hidden="true"></span>'
