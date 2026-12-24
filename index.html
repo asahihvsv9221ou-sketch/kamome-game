@@ -2935,7 +2935,7 @@ button.cell.fillable.exact{border:2.5px solid var(--gold)}
 /* ===== 3枚時の潰れ解消（相手の予定欄の分を幅の組み直しで返す） =====
    相手の予定チップ列が増えた分、縦を食っていた所を横に組み直す:
    (1) 稼ぎゲージは見出し行をなくし、「相手」「あなた」と金額と
-       課税札をゲージの中に入れる。差額はラウンド表示の行へ。
+       課税札をゲージの中に入れる。差額チップは置かない。
    (2) 相手の予定は折り返さず1行に収める（チップは省略表示、
        合計は常に見える）。
    (3) 操作行は駒トレイと破棄／決定を1行に並べる。
@@ -2955,10 +2955,7 @@ button.cell.fillable.exact{border:2.5px solid var(--gold)}
 .race-actor.foe{left:4px}
 .race-actor.me{right:4px;margin-left:0}
 .race-id{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;
-  background:color-mix(in srgb,var(--panel2) 90%,transparent);
-  border:1px solid color-mix(in srgb,var(--line) 70%,transparent);
-  border-radius:999px;padding:1px 8px;line-height:1.45;
-  box-shadow:0 1px 3px rgba(0,0,0,.18)}
+  padding:1px 8px;line-height:1.45}
 .race-actor .actor-name{font-size:12.5px}
 .race-actor .scorenum{font-size:14.5px}
 .race .badge-shield{font-size:10.5px;line-height:1.55;
@@ -4105,23 +4102,16 @@ button.cell.fillable{border-style:solid}
   border-top:8px solid #3d2f22;
   filter:drop-shadow(0 1px 0 rgba(255,240,210,.5))}
 .race-center{background:rgba(255,248,225,.65);width:2px}
-/* 名前と金額は計器の銘板（角ばった札）。色ではなく文字と位置で読む */
-.race-id{border-radius:4px;border:1.5px solid #3d2f22;
-  background:linear-gradient(180deg,var(--panel2),var(--panel));
-  box-shadow:0 1px 3px rgba(40,28,14,.35)}
+/* 名前と金額は札に載せず、メーターに直接書き込む（地・枠・影なし）。
+   名前の横の三角マーク（◀／▶）も付けない */
 .race-actor .actor-name{color:var(--ink)}
 .race-actor .scorenum{color:var(--ink);
   font-variant-numeric:tabular-nums}
-.race-actor.foe .actor-name::before{content:"◀ ";color:#6b4a2f}
-.race-actor.me .actor-name::after{content:" ▶";color:#8a6a34}
 .race .focus-pips{border-radius:4px;
   background:color-mix(in srgb,var(--panel2) 90%,transparent);
   border:1px solid #3d2f22}
 @media (prefers-color-scheme:dark){
   .race-track{border-color:#6b5638}
-  .race-id{border-color:#6b5638}
-  .race-actor.foe .actor-name::before{color:#c8a878}
-  .race-actor.me .actor-name::after{color:#e8c98a}
   .race .focus-pips{border-color:#6b5638}
 }
 
@@ -4238,13 +4228,10 @@ button.cell.fillable{border-style:solid}
   radial-gradient(circle at 35% 30%,#4cc987,#0e7a3c 75%)}
 .race-actor.foe .actor-name,.race-actor.foe .scorenum{color:var(--accent)}
 .race-actor.me .actor-name,.race-actor.me .scorenum{color:var(--good)}
-.race-actor.foe .actor-name::before{color:var(--accent)}
-.race-actor.me .actor-name::after{color:var(--good)}
-/* ゲージに載る表示（名前・金額の銘板、課税札、増減チップ）は
+/* ゲージに載る表示のうち課税札と増減チップは
    地を半透明にして、後ろのゲージ本体が透けて見えるようにする。
-   文字自体は不透明のままにして読みやすさは保つ */
-.race .race-id{background:color-mix(in srgb,var(--panel2) 62%,transparent);
-  border-color:color-mix(in srgb,var(--line) 55%,transparent)}
+   文字自体は不透明のままにして読みやすさは保つ。
+   名前・金額は札を使わず、メーターに直接書き込む */
 .race .badge-shield{background:color-mix(in srgb,var(--shield) 68%,transparent)}
 .race .badge-shield.zero{opacity:1;color:var(--sub-strong);
   background:color-mix(in srgb,var(--cell-blank) 68%,transparent)}
@@ -4898,9 +4885,10 @@ button.cl-cell.pending:active{transform:none}
    中央帯（.center）は紙のチケットと素材を分けるため、木目・紙の
    テクスチャをやめ、当時の計器の素材で作る。台は鋳鉄（黒く
    重い鉄、細かい鋳肌の凹凸＋四隅の真鍮ネジ）、ゲージは鋳鉄の
-   溝に真鍮のリムで留めたもの、名前・金額の銘板（.race-id）と
-   差額札はアイボリーのエナメル文字盤（ダーク時は黒エナメル）に
-   真鍮の縁を付けたものにする。現代的なブラッシュドメタルや
+   溝に真鍮のリムで留めたもの、差額札・ラウンド札はアイボリーの
+   エナメル文字盤（ダーク時は黒エナメル）に真鍮の縁を付けたものに
+   する。名前・金額は札に載せず、ゲージの塗りに直接書き込む。
+   現代的なブラッシュドメタルや
    デジタル計器の光沢は使わない。ゲージの色分けは従来どおり
    （相手=赤／あなた=緑）で、エナメル塗料らしい深い色に
    上面のツヤだけを足し、明暗の差は変えない。文字色
@@ -5063,19 +5051,7 @@ button.cl-cell.pending:active{transform:none}
   inset 0 0 0 2px rgba(255,255,255,.5),
   inset 0 -3px 4px rgba(0,0,0,.35),
   0 0 0 2px var(--gold),0 1px 5px rgba(0,0,0,.45)}
-/* --- 銘板・差額札・ラウンド札: 真鍮縁のエナメル文字盤 --- */
-.race-id{
-  background-color:var(--enamel-1);
-  background-image:linear-gradient(180deg,
-    var(--enamel-hi) 0,var(--enamel-1) 52%,var(--enamel-2) 100%);
-  border:1px solid var(--enamel-edge);
-  box-shadow:
-    inset 0 1px 0 rgba(255,255,255,.75),
-    inset 0 -1px 0 rgba(77,63,34,.25),
-    0 1px 2px rgba(0,0,0,.4);
-}
-.race .race-id{background:color-mix(in srgb,var(--enamel-1) 88%,transparent);
-  border-color:var(--enamel-edge)}
+/* --- 差額札・ラウンド札: 真鍮縁のエナメル文字盤 --- */
 .race-diff,.round-left{
   background-color:var(--enamel-1);
   background-image:linear-gradient(180deg,
@@ -5087,7 +5063,7 @@ button.cl-cell.pending:active{transform:none}
     0 1px 2px rgba(0,0,0,.35);
 }
 @media (prefers-color-scheme:dark){
-  .race-id,.race-diff,.round-left{
+  .race-diff,.round-left{
     box-shadow:
       inset 0 1px 0 rgba(255,255,255,.14),
       inset 0 -1px 0 rgba(0,0,0,.4),
@@ -5100,6 +5076,21 @@ button.cl-cell.pending:active{transform:none}
 .race .badge-shield{
   background-image:linear-gradient(180deg,rgba(255,255,255,.25),rgba(0,0,0,.14));
   box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 1px 2px rgba(0,0,0,.3)}
+/* --- 名前・金額: メーターに直接書き込む ---
+   名前と金額だけは札（地・枠・影）を付けず、メーターの塗りの上に
+   白文字で直接書く。課税札は上のとおり札のまま。
+   0対0のときだけ地が明るいエナメル色になるので、その間は墨色にして
+   読みやすさを保つ（金額が入り始めれば赤／緑の塗りが全面に出る） */
+.race-id,.race .race-id{background:none;background-color:transparent;
+  border:none;box-shadow:none;border-radius:0}
+.race-actor.foe .actor-name,.race-actor.foe .scorenum,
+.race-actor.me .actor-name,.race-actor.me .scorenum{color:#fff;
+  text-shadow:0 1px 2px rgba(0,0,0,.6),0 0 4px rgba(0,0,0,.3)}
+.race-track.zero .race-actor.foe .actor-name,
+.race-track.zero .race-actor.foe .scorenum,
+.race-track.zero .race-actor.me .actor-name,
+.race-track.zero .race-actor.me .scorenum{color:#26231c;
+  text-shadow:0 1px 0 rgba(255,255,255,.55)}
 /* --- 中央帯の中の操作部品も計器の素材にそろえる --- */
 .turn-pill{
   background-image:linear-gradient(180deg,rgba(255,255,255,.30),rgba(0,0,0,.16));
@@ -8600,7 +8591,7 @@ function setBarFx(before,chain,afterState){
   G.barFx=any?{fromState:before,agg:agg,ts:Date.now()}:null;
   return any;
 }
-/* 金額表示を変化前の値から数え上げる（差額チップも追従する）。
+/* 金額表示を変化前の値から数え上げる。
    盤面が作り直されたら、その時点で最終値の表示に戻る */
 function animateAmounts(fromState,toStateOverride){
   if(reducedMotion()||G.fxSkip||!fromState)return;
@@ -8610,7 +8601,6 @@ function animateAmounts(fromState,toStateOverride){
   var els={};
   document.querySelectorAll("[data-amount]").forEach(function(el){
     els[el.getAttribute("data-amount")]=el;});
-  var diffEl=document.querySelector("[data-diff]");
   if(!els.player&&!els.enemy)return;
   var startTs=null, dur=FX_SLIDE_MS;
   function frame(ts){
@@ -8625,13 +8615,6 @@ function animateAmounts(fromState,toStateOverride){
       if(els[key]&&els[key].isConnected)
         els[key].textContent=rub(vals[key]);
     });
-    if(diffEl&&diffEl.isConnected){
-      var d=vals.player-vals.enemy;
-      /* 同額の印は出さない */
-      diffEl.textContent=d===0?"":
-        (d>0?"あなた +":"相手 +")+rub(Math.abs(d));
-      diffEl.classList.toggle("tie-hidden",d===0);
-    }
     if(t<1)requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
@@ -10373,9 +10356,9 @@ function focusPipsHTML(actor,opts){
 }
 /* お金メーター（ナワバリ形式）: 1本のバーを両者の金額の割合で
    分け合う。左=相手（赤）、右=自分（緑）で、境目が割合で動く。
-   表示は%ではなく両者の金額（₽）と差額。0対0は真ん中で分け、
+   表示は%ではなく両者の金額（₽）。0対0は真ん中で分け、
    両側とも薄い斜線にする。「相手」「あなた」と金額・課税札はバーの中に入れ、
-   差額はラウンド表示の行に出す。
+   差額チップはラウンド表示の行には出さない。
    効果が発生した瞬間は G.barFx（変化前の値と増減）を見て、境目が
    ゆっくり動き、増えた部分が光り、「+いくら」のチップがバーの上に
    出る。結果のポップアップは出さず、内訳はメニューのログで見られる */
@@ -10442,17 +10425,8 @@ function deltaChipHTML(ownAgg,shieldAgg,elapsed,hideFocus){
       ?focusMarkHTML("コペイカ"+(ownAgg.focus>0?"+":"")+ownAgg.focus):"")+
     esc(parts.join("・"))+"</span>";
 }
-/* 差額チップはゲージの外（ラウンド表示の行）に置く。ゲージ内は
-   「相手／あなた」と金額と課税札で埋まるため、中央に重ねない */
-function diffChipHTML(){
-  var diff=displayStat(G.player,"score")-displayStat(G.enemy,"score");
-  if(diff===0)return "";
-  var fx=(G.barFx&&Date.now()-G.barFx.ts<2850)?G.barFx:null;
-  var pop=fx&&(fx.agg.player.score||fx.agg.enemy.score)?" fx-pop":"";
-  return '<span class="race-diff turn-diff'+(diff>0?" me":" foe")+pop+
-    '" data-diff="1" aria-hidden="true">'+
-    (diff>0?"あなた +":"相手 +")+rub(Math.abs(diff))+"</span>";
-}
+/* 差額チップ（「相手 +400₽」のような表示）は出さない。ラウンド表示の
+   横は空けておき、差はゲージ内の両者の金額から読み取る形にする */
 function raceHTML(){
   var fx=(G.barFx&&Date.now()-G.barFx.ts<2850)?G.barFx:null;
   var elapsed=fx?Math.max(0,Date.now()-fx.ts):0;
@@ -11636,7 +11610,7 @@ function centerHTML(){
     (roundsLeftLabel()?"・"+roundsLeftLabel():"")+
     "・"+esc(info.pill)+'">'+
     pillInner+'</span>'+
-    (G.over?"":G.resolveSide?sideChip:roundLeftHTML()+diffChipHTML())+
+    (G.over?"":G.resolveSide?sideChip:roundLeftHTML())+
     penaltyChipHTML(G.player)+'</div>'+
     raceHTML()+'</div>';
   /* コペイカ関係（表示＋ヒント等のボタン一式）は中央のメーターには
@@ -12973,7 +12947,7 @@ function specOverlayHTML(fromHome){
       '<tr><th>延長ラウンド</th><td>同額の間は繰り返す。補充（上限'+CFG.maxCards+'枚）・逆転補正・コペイカ（持ち越し）・課税（上限'+rub(CFG.shieldMax)+'、ラウンド終了で消滅）・ヒント（コペイカ'+CFG.focusRecommendCost+'枚、ラウンドごとに払い直し）は通常のラウンドと同じ。差がついたラウンドの終了時点で決着</td></tr>'+
       '</tbody></table>'+
       '<h3>勝敗とラウンドの流れ</h3>'+
-      '<p><b>全'+CFG.maxRounds+'ラウンド</b>で、終了時点で多く稼いだ方の勝ちです。同額なら決着がつくまで延長ラウンドを続けます（延長中も補充・逆転補正・コペイカ・課税は通常のラウンドと同じ扱いです）。完全一致で'+rub(CFG.exactScore)+'、<b>列完成で'+rub(CFG.rowScore)+'</b>が基礎の儲けで、列完成時には役の上乗せも入り、カード効果でも儲けが増えます。列完成1回は最終的な儲けの4割前後にあたるので、どちらが列をそろえるかが勝負の中心です。お金メーターは1本のバーを両者の金額の割合で分け合い（左=相手・右=あなた）、表示は%ではなく金額（₽）と差額です。開始時は配布で候補3枚が同時にめくれて表示され、1枚選んで対戦開始（相手も候補3枚から1枚選びます）。手札は1枚から始まり、上限はラウンド2で2枚、ラウンド3以降3枚に増えます。進行は自動保存されます。</p>'+
+      '<p><b>全'+CFG.maxRounds+'ラウンド</b>で、終了時点で多く稼いだ方の勝ちです。同額なら決着がつくまで延長ラウンドを続けます（延長中も補充・逆転補正・コペイカ・課税は通常のラウンドと同じ扱いです）。完全一致で'+rub(CFG.exactScore)+'、<b>列完成で'+rub(CFG.rowScore)+'</b>が基礎の儲けで、列完成時には役の上乗せも入り、カード効果でも儲けが増えます。列完成1回は最終的な儲けの4割前後にあたるので、どちらが列をそろえるかが勝負の中心です。お金メーターは1本のバーを両者の金額の割合で分け合い（左=相手・右=あなた）、表示は%ではなく金額（₽）です。開始時は配布で候補3枚が同時にめくれて表示され、1枚選んで対戦開始（相手も候補3枚から1枚選びます）。手札は1枚から始まり、上限はラウンド2で2枚、ラウンド3以降3枚に増えます。進行は自動保存されます。</p>'+
        '<p><b>ラウンドの流れ</b>：毎ラウンド効果 → 5個抽選 → サイコロ（大きい目が先に選ぶ）→ 交互に駒を2個ずつ選ぶ（残り1個は通常使わない）→ <b>相手の予定が表示される</b> → あなたが選んだ2個の行き先を決めて「決定」を押す → 相手が予定どおりに動く → 効果発生。サイコロが決めるのは駒を選ぶ順番だけで、置く順番は毎ラウンドこの形です。</p>'+
       '<p><b>駒とドラフト</b>：袋には1〜'+CFG.poolMax+'の駒が各'+CFG.poolCopies+'個（計'+(CFG.poolMax*CFG.poolCopies)+'個）入っていて、毎ラウンド'+CFG.drawsPerRound+'個を引いて袋には戻しません。サイコロは各自1〜6で、補正込みの大きい方が先に選び、同点は振り直しです。先攻から交互に1個ずつ、各'+CFG.draftPicksEach+'個取ります。残り1個は通常使わず、コペイカ'+CFG.focusCost+'枚で取った側だけが3個目として使えます。</p>'+
       '<p><b>カードの作り</b>：1枚に1〜'+CFG.poolMax+'から重複なしで15個の数字があり、横の列3つ（各列は9マスで、数字5個と空白4マス）に小さい順に並びます。列は横の並びで、縦・斜めは列完成にはなりません（ミニ役だけ縦・斜めも対象です）。</p>'+
