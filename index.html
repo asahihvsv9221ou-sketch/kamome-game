@@ -5403,7 +5403,26 @@ button.cell.fillable.chosen .cell-badge.chosen{
 <script>
 "use strict";
 var IS_SIM = (typeof __LOTO_SIM__ !== "undefined" && __LOTO_SIM__ === true);
-/* ===== 設定（v0.22.1: 見づらさの修正。文字の明度は落とさず
+/* ===== 設定（v0.23.0: 金額表示とカードバランスの見直し。
+   (1) カード効果文の金額は「儲け+」「課税 −」の文字を外して
+   数字だけにした（+300₽／相手 −300₽）。区別は系統の色と、
+   非課税分だけ「非課税+」の形で付ける。
+   (2) 分類名「臨時収入」を「非課税」に改名（課税で引かれない
+   お金だと名前で分かるように）。
+   (3) %系を2種採用した。AI同士400戦×条件別の検証で、固定式の
+   旧・増税の実効寄与（1試合あたり約4.1点の引き）が %課税では
+   50〜60%で同水準になり、ただし小さいラウンドではほぼ0、
+   大きいラウンドでは上限まで引く分布になることを確認。
+   比例課税（SR・完全一致・相手の儲けの50%）として採用。
+   %儲けは40%で固定300₽と産出が同程度で、自分の大きい
+   ラウンドで跳ねるため、出来高払い（SR・完全一致・自分の
+   儲けの40%）として採用。どちらも段階の金額上乗せは付けない。
+   (4) 非課税は額面を儲けより小さくして完全上位互換を解消
+   （棚ぼた 700₽→400₽）。コペイカ商売は小銭稼ぎ（廃止）と
+   同額＋コペイカで完全上位互換だったため 300₽→200₽。
+   見切りは完全一致 200₽→100₽にし、ヒント無料は毎ラウンド
+   ではなくラウンドごと半分の確率で無料になる形に弱めた。
+   v0.22.1: 見づらさの修正。文字の明度は落とさず
    （カード名は墨色、数字は太いゴシック、セル枠は実線）、相手の
    「効果」ボタンを小さい札にして役最大は効果ポップアップの中へ
    移した。メーターは相手側／あなた側のゾーンを線で囲った。
@@ -5412,7 +5431,7 @@ var IS_SIM = (typeof __LOTO_SIM__ !== "undefined" && __LOTO_SIM__ === true);
    リロール（抽選で開示した駒の↻マークを押すと、その駒だけ
    袋から引き直す）、トリック（選択していない自分の駒1個を
    相手の駒1個とランダムに交換する）、二重取り（このターンの
-   儲けと臨時収入が1.5倍）。開始時に自分と相手がランダムで
+   儲けと非課税が1.5倍）。開始時に自分と相手がランダムで
    1個ずつ持ち、列完成したときにもう1個もらえる（上限2個）。
    相手も同じ条件で持ち、相手が使うときは予定表示に出る
    （トリックと二重取りは予定のチップ、リロールは抽選画面で
@@ -5561,7 +5580,7 @@ var IS_SIM = (typeof __LOTO_SIM__ !== "undefined" && __LOTO_SIM__ === true);
    v0.16.2: 自分の番に「あなたの見込み」を追加した。
    今の選択（駒の行き先とコペイカの使い方）でこのラウンド実際に入る
    金額を、相手の課税で引かれたあとの金額で操作行の上に1行出し、
-   内訳（儲け・臨時収入・課税・コペイカ）と、相手が予定どおり動いた
+   内訳（儲け・非課税・課税・コペイカ）と、相手が予定どおり動いた
    ときのラウンド終了時の差額を添える。未定の駒は0として数える。
    v0.16.1: 駒を選ぶ間は相手の手札を通常は見せない形にした。
    「手札を見る」はまず自分のカードだけを出し、相手の手札は画面内の
@@ -5644,9 +5663,9 @@ var IS_SIM = (typeof __LOTO_SIM__ !== "undefined" && __LOTO_SIM__ === true);
    1000₽差がついた側がそのまま勝つ割合は約78%
    （逆転は約22%）で、先に列完成した側が負ける逆転も約32%起きる。
    儲け系カードの追加の儲けは相手の課税で引かれる。旧・回復系は
-   課税で引かれない臨時収入になり、課税系は相手に課税をかけて相手の儲けを
+   課税で引かれない非課税になり、課税系は相手に課税をかけて相手の儲けを
    引く（ラウンド終了で消える）。妨害系は相手の稼ぐ機会を潰す形のまま。
-   効果は課税・臨時収入・コペイカ→儲け→妨害の順で、儲けは先攻側から
+   効果は課税・非課税・コペイカ→儲け→妨害の順で、儲けは先攻側から
    1つずつ交互に発生する。最終ラウンドでも効果は全部発生させてから、
    ラウンド終了時点の金額で判定する。同額なら延長ラウンドを
    決着がつくまで続ける。
@@ -5682,7 +5701,7 @@ var ITEM_DEFS=[
   {id:"trick",name:"トリック",mark:"⇄",
    desc:"選択していない自分の駒1個を、相手の駒1個とランダムに交換する"},
   {id:"double",name:"二重取り",mark:"×1.5",
-   desc:"このターンの儲けと臨時収入が1.5倍になる（課税で引かれる分は儲け側だけ）"}
+   desc:"このターンの儲けと非課税が1.5倍になる（課税で引かれる分は儲け側だけ）"}
 ];
 function itemDef(id){
   for(var i=0;i<ITEM_DEFS.length;i++)
@@ -5770,25 +5789,31 @@ function roundLeftHTML(){
    copies = 山札に入る枚数（N8／R5／SR2／SSR1、計48枚。
    割合はN50%／R約31%／SR約13%／SSR約6%）。
    割り当てはAI同士のシミュレーションで測った1ラウンドあたりの
-   実効量（儲け・臨時収入・課税・コペイカなどの換算値）の順で、
+   実効量（儲け・非課税・課税・コペイカなどの換算値）の順で、
    SSRほど1枚あたり強い代わりに出にくい。自分の配布・補充候補で
    SSRを目にするのは1試合で出るか出ないか程度（約54%）。
-   系統の色は旧仕様のまま（儲け=赤／課税=青／臨時収入=緑／妨害=紫／
+   系統の色は旧仕様のまま（儲け=赤／課税=青／非課税=緑／妨害=紫／
    複合=橙）。kind: score=儲け（相手の課税で引かれる）/
-   bonus=臨時収入（課税で引かれない）/ shield=相手にかける課税。
+   bonus=非課税（課税で引かれない）/ shield=相手にかける課税/
+   shieldPct=相手のそのラウンドの儲けの pct% を引く課税/
+   scorePct=自分のそのラウンドの儲けの pct% が追加で入る儲け。
+   %系は割合そのものが強さなので段階の金額上乗せは付けない
+   （tierBonus が 0 を返す）。強さの検証は設定冒頭の v0.23.0 参照。
+   非課税は課税で引かれない代わりに、同条件の儲けより額面を
+   小さくしてある（完全上位互換にしないため）。
    trigger: exact=完全一致で閉じる度 / fill=数字を閉じる度 /
    rowProg=同じ列で数字を2個閉じる度 / cardProg=数字を3個閉じる度 ===== */
 var CARD_DEFS = [
-  {id:"atk1", name:"小銭稼ぎ",   cat:"atk",  catLabel:"儲け",     trigger:"exact",   kind:"score",         value:2, tier:"SR",  copies:2},
+  {id:"atk1", name:"出来高払い", cat:"atk",  catLabel:"儲け",     trigger:"exact",   kind:"scorePct",      pct:40, value:0, tier:"SR",  copies:2},
   {id:"atk2", name:"列の商売",   cat:"atk",  catLabel:"儲け",     trigger:"rowProg", kind:"score",         value:3, tier:"N",   copies:8},
   {id:"atk3", name:"大口取引",   cat:"atk",  catLabel:"儲け",     trigger:"cardProg",kind:"score",         value:5, tier:"R",   copies:5},
   {id:"def1", name:"小口課税",   cat:"def",  catLabel:"課税",     trigger:"fill",    kind:"shield",        value:1, tier:"SSR", copies:1,
    round:{kind:"shield", value:1}},
   {id:"def2", name:"列の課税",   cat:"def",  catLabel:"課税",     trigger:"rowProg", kind:"shield",        value:3, tier:"N",   copies:8},
-  {id:"def3", name:"増税",       cat:"def",  catLabel:"課税",     trigger:"exact",   kind:"shield",        value:4, tier:"SR",  copies:2},
-  {id:"heal1",name:"副収入",     cat:"heal", catLabel:"臨時収入", trigger:"rowProg", kind:"bonus",         value:2, tier:"SSR", copies:1,
+  {id:"def3", name:"比例課税",   cat:"def",  catLabel:"課税",     trigger:"exact",   kind:"shieldPct",     pct:50, value:0, tier:"SR",  copies:2},
+  {id:"heal1",name:"副収入",     cat:"heal", catLabel:"非課税", trigger:"rowProg", kind:"bonus",         value:2, tier:"SSR", copies:1,
    round:{kind:"bonus", value:1}},
-  {id:"heal2",name:"棚ぼた",     cat:"heal", catLabel:"臨時収入", trigger:"cardProg",kind:"bonus",         value:6, tier:"SR",  copies:2},
+  {id:"heal2",name:"棚ぼた",     cat:"heal", catLabel:"非課税",   trigger:"cardProg",kind:"bonus",         value:3, tier:"SR",  copies:2},
   {id:"dis1", name:"数字泥棒",   cat:"dis",  catLabel:"妨害",     trigger:"exact",   kind:"disFocusShield",value:2, value2:1, tier:"R",   copies:5},
   {id:"dis2", name:"取引停止",   cat:"dis",  catLabel:"妨害",     trigger:"rowProg", kind:"disDice",       value:1, tier:"R",   copies:5,
    round:{kind:"focusDrain", value:1}},
@@ -5799,19 +5824,19 @@ var CARD_DEFS = [
      従来の12種だけの対戦は変わらない）。新しい発動条件:
      adjacent=埋まったマスの隣を閉じる度 / exactOdd=奇数で完全一致 /
      discard=駒を破棄する度 / rowDone=列が完成したとき。
-     毎ラウンド効果の新しい種類: focusInterest=コペイカ3枚以上で臨時収入が
-     増える / diceBonus=サイコロ+1 / recFree=置き場のヒントが無料 */
+     毎ラウンド効果の新しい種類: focusInterest=コペイカ3枚以上で非課税が
+     増える / diceBonus=サイコロ+1 / recFree=ヒントが無料になることがある */
   {id:"proto1",name:"隣の商売",  cat:"atk",  catLabel:"儲け",     trigger:"adjacent",kind:"score",         value:3, tier:"R",   copies:3, proto:true},
-  {id:"proto2",name:"奇数商売",  cat:"heal", catLabel:"臨時収入", trigger:"exactOdd",kind:"bonus",         value:4, tier:"SR",  copies:2, proto:true},
-  {id:"proto3",name:"捨て値",    cat:"heal", catLabel:"臨時収入", trigger:"discard", kind:"bonus",         value:4, tier:"R",   copies:3, proto:true},
+  {id:"proto2",name:"奇数商売",  cat:"heal", catLabel:"非課税", trigger:"exactOdd",kind:"bonus",         value:4, tier:"SR",  copies:2, proto:true},
+  {id:"proto3",name:"捨て値",    cat:"heal", catLabel:"非課税", trigger:"discard", kind:"bonus",         value:4, tier:"R",   copies:3, proto:true},
   {id:"proto4",name:"列の祝い",  cat:"comp", catLabel:"複合",     trigger:"rowDoneAny",kind:"scoreBonus",  value:3, value2:2, tier:"SR",  copies:2, proto:true},
-  {id:"proto5",name:"コペイカの利子",cat:"heal", catLabel:"臨時収入", trigger:"cardProg",kind:"bonus",         value:3, tier:"R",   copies:3, proto:true,
+  {id:"proto5",name:"コペイカの利子",cat:"heal", catLabel:"非課税", trigger:"cardProg",kind:"bonus",         value:3, tier:"R",   copies:3, proto:true,
    round:{kind:"focusInterest", value:1}},
   {id:"proto6",name:"サイコロ細工",cat:"def",catLabel:"課税",     trigger:"rowProg", kind:"shield",        value:2, tier:"R",   copies:3, proto:true,
    round:{kind:"diceBonus", value:1}},
-  {id:"proto7",name:"見切り",    cat:"comp", catLabel:"複合",     trigger:"exact",   kind:"score",         value:2, tier:"R",   copies:3, proto:true,
+  {id:"proto7",name:"見切り",    cat:"comp", catLabel:"複合",     trigger:"exact",   kind:"score",         value:1, tier:"R",   copies:3, proto:true,
    round:{kind:"recFree", value:1}},
-  {id:"proto8",name:"コペイカ商売",  cat:"comp", catLabel:"複合",     trigger:"exact",   kind:"scoreFocus",    value:3, value2:1, tier:"N",   copies:4, proto:true}
+  {id:"proto8",name:"コペイカ商売",  cat:"comp", catLabel:"複合",     trigger:"exact",   kind:"scoreFocus",    value:2, value2:1, tier:"N",   copies:4, proto:true}
 ];
 /* 試作カードの切替（初期状態OFF。この端末に残る） */
 var PROTO_KEY="loto-card-proto-cards-v1";
@@ -6096,7 +6121,11 @@ function unlockNoteHTML(){
 /* 段階: 強さと出にくさを1つで表す。山札の枚数で出にくさが決まり、
    SR・SSRは効果の金額（1つ目の数値）に上乗せが最初から乗っている。
    2つ目の数値と毎ラウンド効果には乗らない */
-function tierBonus(def){return def.tier==="SSR"?2:def.tier==="SR"?1:0;}
+function tierBonus(def){
+  /* %系の効果は割合そのものが強さなので、段階の金額上乗せは付けない */
+  if(def.kind==="shieldPct"||def.kind==="scorePct")return 0;
+  return def.tier==="SSR"?2:def.tier==="SR"?1:0;
+}
 function tierLabel(def){return def.tier;}
 function tierClass(def){return "tier-"+def.tier.toLowerCase();}
 function tierChipHTML(def){
@@ -6142,7 +6171,7 @@ function rowDoneAnyAmounts(actor,entry){
     if(card.def.trigger==="rowDoneAny")planEffectAmounts(actor,card,entry);
   });
 }
-/* 破棄で発動する試作カード（捨て値）の臨時収入の合計 */
+/* 破棄で発動する試作カード（捨て値）の非課税の合計 */
 function discardBonusTotal(actor){
   var total=0;
   actor.cards.forEach(function(card){
@@ -6177,6 +6206,10 @@ function diceModifier(actor){
 function shieldAmount(actor,amount){
   return amount>0&&comebackActive(actor)?amount+1:amount;
 }
+/* %系効果の見込み（点）: 1ラウンドの平均の儲けは約6.5点（650₽。
+   AI同士400戦の実測）なので、その割合で見積もる。相手の予定表示や
+   AIの評価・補充候補の比較はこの見積もりを使う */
+function pctEstimate(pct){return Math.round(6.5*(pct||0)/100);}
 /* 効果の金額: 段階の上乗せ（SR+1点=100₽／SSR+2点=200₽）は1つ目の
    数値だけに乗る。2つ目の数値と毎ラウンド効果は定義どおり */
 function effectValue(card){return card.def.value+tierBonus(card.def);}
@@ -6203,27 +6236,29 @@ function triggerLabel(t){return triggerPhrase(t).replace(/、$/,"");}
 function effectShort(card){
   var d=card.def,v=effectValue(card),v2=effectValue2(card),t=triggerLabel(d.trigger);
   switch(d.kind){
-    case "score": return t+"、儲け+"+rub(v);
-    case "shield": return t+"、相手に課税 −"+rub(v);
-    case "bonus": return t+"、臨時収入+"+rub(v);
-    case "disFocusShield": return t+"、相手のコペイカを"+v2+"枚奪い、相手に課税 −"+rub(v);
+    case "score": return t+"、+"+rub(v);
+    case "shield": return t+"、相手 −"+rub(v);
+    case "bonus": return t+"、+"+rub(v);
+    case "disFocusShield": return t+"、相手のコペイカを"+v2+"枚奪い、相手 −"+rub(v);
     case "disDice": return t+"、相手は次のラウンド、サイコロの出目1↓、自分のコペイカ+"+v;
-    case "scoreShield": return t+"、儲け+"+rub(v)+"、相手に課税 −"+rub(v2);
-    case "scoreBonus": return t+"、儲け+"+rub(v)+"、臨時収入+"+rub(v2);
-    case "scoreFocus": return t+"、儲け+"+rub(v)+"、コペイカ+"+v2;
+    case "scoreShield": return t+"、+"+rub(v)+"、相手 −"+rub(v2);
+    case "scoreBonus": return t+"、+"+rub(v)+"、非課税+"+rub(v2);
+    case "scoreFocus": return t+"、+"+rub(v)+"、コペイカ+"+v2;
+    case "shieldPct": return t+"、相手 −"+(d.pct||0)+"%";
+    case "scorePct": return t+"、+"+(d.pct||0)+"%";
   }
   return "";
 }
 function roundShort(card){
   var re=card.def.round,v=roundValue(card);
-  if(re.kind==="shield")return "毎ラウンド開始時、相手に課税 −"+rub(v);
-  if(re.kind==="bonus")return "毎ラウンド開始時、臨時収入+"+rub(v);
+  if(re.kind==="shield")return "毎ラウンド開始時、相手 −"+rub(v);
+  if(re.kind==="bonus")return "毎ラウンド開始時、+"+rub(v);
   if(re.kind==="focusGain")return "毎ラウンド開始時、自分のコペイカ+"+v;
   if(re.kind==="focusInterest")
-    return "毎ラウンド開始時、臨時収入+"+rub(v)+
+    return "毎ラウンド開始時、+"+rub(v)+
       "（コペイカ3枚以上なら+"+rub(v+1)+"）";
   if(re.kind==="diceBonus")return "サイコロの目+1";
-  if(re.kind==="recFree")return "置き場のヒントが無料";
+  if(re.kind==="recFree")return "ヒントが無料になることがある";
   return "毎ラウンド開始時、相手のコペイカ-"+v;
 }
 /* ポップアップ画面とログ用。余裕がある画面では略さず、文章として読める形にする
@@ -6232,35 +6267,40 @@ function effectDescFull(card){
   var d=card.def,v=effectValue(card),v2=effectValue2(card);
   var t=triggerPhrase(d.trigger);
   switch(d.kind){
-    case "score": return t+"儲けが"+rub(v)+"増えます（相手の課税で引かれます）。";
-    case "shield": return t+"相手に課税 −"+rub(v)+"をかけます（このラウンド、"+
+    case "score": return t+"+"+rub(v)+"入ります（相手に課税がかかっていると、その分引かれます）。";
+    case "shield": return t+"相手に −"+rub(v)+"の課税をかけます（このラウンド、"+
       "相手の儲けから最大"+rub(v)+"引かれます。残りはラウンド終了で消えます）。";
-    case "bonus": return t+"課税で引かれない臨時収入"+rub(v)+"が入ります。";
+    case "bonus": return t+"+"+rub(v)+"入ります（非課税：課税で引かれません）。";
     case "disFocusShield": return t+"相手のコペイカを"+v2+
-      "枚奪い（自分のコペイカになります）、相手に課税 −"+rub(v)+"をかけます。";
+      "枚奪い（自分のコペイカになります）、相手に −"+rub(v)+"の課税をかけます。";
     case "disDice": return t+"相手は次のラウンド、サイコロの出目1↓（重なっても1まで）。"+
       "自分のコペイカが"+v+"増えます。";
-    case "scoreShield": return t+"儲け"+rub(v)+"が増え、相手に課税 −"+rub(v2)+"をかけます。";
-    case "scoreBonus": return t+"儲け"+rub(v)+"と、課税で引かれない臨時収入"+rub(v2)+
-      "が入ります。";
-    case "scoreFocus": return t+"儲け"+rub(v)+"が増え、コペイカが"+v2+"増えます。";
+    case "scoreShield": return t+"+"+rub(v)+"入り、相手に −"+rub(v2)+"の課税をかけます。";
+    case "scoreBonus": return t+"+"+rub(v)+"と、非課税+"+rub(v2)+
+      "が入ります（非課税分は課税で引かれません）。";
+    case "scoreFocus": return t+"+"+rub(v)+"入り、コペイカが"+v2+"増えます。";
+    case "shieldPct": return t+"相手のそのラウンドの儲けの"+(d.pct||0)+
+      "%を引く課税をかけます（相手の儲けが多いラウンドほど大きくなります）。";
+    case "scorePct": return t+"自分のそのラウンドの儲けの"+(d.pct||0)+
+      "%が追加で入ります（自分の儲けが多いラウンドほど大きくなります）。";
   }
   return "";
 }
 function roundDescFull(card){
   var re=card.def.round,v=roundValue(card);
-  if(re.kind==="shield")return "毎ラウンドの開始時に、相手に課税 −"+rub(v)+
-    "をかけます（そのラウンド、相手の儲けから最大"+rub(v)+
+  if(re.kind==="shield")return "毎ラウンドの開始時に、相手に −"+rub(v)+
+    "の課税をかけます（そのラウンド、相手の儲けから最大"+rub(v)+
     "引かれます。残りはラウンド終了で消えます）。";
-  if(re.kind==="bonus")return "毎ラウンドの開始時に、課税で引かれない臨時収入"+rub(v)+
-    "が入ります。";
+  if(re.kind==="bonus")return "毎ラウンドの開始時に、+"+rub(v)+
+    "入ります（非課税：課税で引かれません）。";
   if(re.kind==="focusGain")return "毎ラウンドの開始時に、自分のコペイカが"+v+"増えます。";
   if(re.kind==="focusInterest")
-    return "毎ラウンドの開始時に、課税で引かれない臨時収入"+rub(v)+
-      "が入ります（コペイカが3枚以上なら"+rub(v+1)+"）。";
+    return "毎ラウンドの開始時に、+"+rub(v)+
+      "入ります（非課税：課税で引かれません。コペイカが3枚以上なら"+rub(v+1)+"）。";
   if(re.kind==="diceBonus")return "サイコロの目に+1が付きます。";
   if(re.kind==="recFree")
-    return "置き場のヒントをコペイカなしで見られます。";
+    return "ラウンドによっては、置き場のヒントをコペイカなしで見られます"+
+      "（無料になるかどうかはラウンド開始時に決まります）。";
   return "毎ラウンドの開始時に、相手のコペイカが"+v+"減ります。";
 }
 function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
@@ -6519,7 +6559,7 @@ var draftHandsFoeOpen=false;
 function makeActor(key,name){
   return {key:key,name:name,score:0,shield:0,focus:0,cards:[],
     items:[],doubleActive:false,
-    dicePenaltyActive:false,dicePenaltyNext:false,
+    dicePenaltyActive:false,dicePenaltyNext:false,recFreeRound:false,
     onesShieldGained:false,tensFocusGained:false,focusShieldUsedTurn:false};
 }
 function newGame(){
@@ -6795,6 +6835,7 @@ function serializeActor(a){
     cards:a.cards.map(serializeCard),
     items:actorItems(a).slice(),doubleActive:!!a.doubleActive,
     dicePenaltyActive:!!a.dicePenaltyActive,dicePenaltyNext:!!a.dicePenaltyNext,
+    recFreeRound:!!a.recFreeRound,
     onesShieldGained:!!a.onesShieldGained,tensFocusGained:!!a.tensFocusGained,focusShieldUsedTurn:!!a.focusShieldUsedTurn};
 }
 function deserializeActor(data){
@@ -6813,6 +6854,7 @@ function deserializeActor(data){
   /* v5保存のストック・保持不可は読み捨てる */
   a.dicePenaltyActive=!!data.dicePenaltyActive;
   a.dicePenaltyNext=!!data.dicePenaltyNext;
+  a.recFreeRound=!!data.recFreeRound;
   a.onesShieldGained=!!data.onesShieldGained;
   a.tensFocusGained=!!data.tensFocusGained;
   a.focusShieldUsedTurn=!!data.focusShieldUsedTurn;
@@ -6876,9 +6918,11 @@ function cleanWording(t){
     .replace(/CPU/g,"相手")
     /* 旧称「集中」で保存されたログも今の呼び名で出す */
     .replace(/集中/g,"コペイカ")
-    .replace(/赤い一撃/g,"小銭稼ぎ").replace(/列の砲撃/g,"列の商売")
+    .replace(/赤い一撃/g,"出来高払い").replace(/列の砲撃/g,"列の商売")
+    .replace(/小銭稼ぎ/g,"出来高払い")
     .replace(/湖畔の大砲/g,"大口取引").replace(/薄い壁/g,"小口課税")
-    .replace(/列の防壁/g,"列の課税").replace(/羽根の盾/g,"増税")
+    .replace(/列の防壁/g,"列の課税").replace(/羽根の盾/g,"比例課税")
+    .replace(/増税/g,"比例課税")
     .replace(/湖の水/g,"副収入").replace(/幕間の休息/g,"棚ぼた")
     .replace(/沈黙の列/g,"取引停止").replace(/棘の羽根/g,"商売上手")
     .replace(/反撃の列/g,"二重収入")
@@ -6899,8 +6943,8 @@ function cleanWording(t){
     .replace(/追加(\d+)ダメージ/g,money("追加の儲け"))
     .replace(/ダメージ0/g,"儲けなし")
     .replace(/ダメージなし/g,"儲けなし")
-    .replace(/HP回復 (\d+)/g,money("臨時収入+"))
-    .replace(/HP\+(\d+)回復/g,money("臨時収入+"))
+    .replace(/HP回復 (\d+)/g,money("非課税+"))
+    .replace(/HP\+(\d+)回復/g,money("非課税+"))
     .replace(/相手コペイカ/g,"相手のコペイカ")
     .replace(/相手のコペイカ0/g,"相手のコペイカは0")
     .replace(/得点は防がれた/g,"儲けは課税で引かれた")
@@ -6917,8 +6961,9 @@ function cleanWording(t){
     .replace(/シールド(\d+)が消滅/g,function(m,n){return "課税 −"+rub(+n)+"が消滅";})
     .replace(/シールド(\d+)消滅/g,function(m,n){return "課税 −"+rub(+n)+"が消滅";})
     .replace(/税金(\d+)が消滅/g,function(m,n){return "課税 −"+rub(+n)+"が消滅";})
-    .replace(/追加得点 ?\+?(\d+)/g,money("臨時収入+"))
-    .replace(/臨時収入\+(\d+)(?![\d₽])/g,money("臨時収入+"))
+    .replace(/追加得点 ?\+?(\d+)/g,money("非課税+"))
+    .replace(/臨時収入\+(\d+)(?![\d₽])/g,money("非課税+"))
+    .replace(/非課税\+(\d+)(?![\d₽])/g,money("非課税+"))
     .replace(/追加の得点 (\d+)/g,money("追加の儲け"))
     .replace(/追加の儲け (\d+)(?![\d₽])/g,money("追加の儲け"))
     .replace(/得点 (\d+)→(\d+)/g,
@@ -7247,6 +7292,9 @@ function startRound(){
     /* 取引停止のサイコロ-1は、かけられた次のラウンドだけ有効 */
     a.dicePenaltyActive=!!a.dicePenaltyNext; a.dicePenaltyNext=false;
     a.onesShieldGained=false; a.tensFocusGained=false; a.focusShieldUsedTurn=false;
+    /* 見切り: ヒントが無料になるのはラウンドごと半分だけ（開始時に決まる） */
+    a.recFreeRound=a.cards.some(function(c){
+      return c.def.round&&c.def.round.kind==="recFree";})&&Math.random()<0.5;
     /* 二重取りはそのターンだけ */
     a.doubleActive=false;
   });
@@ -7314,7 +7362,8 @@ function applyRoundEffects(){
   order.forEach(function(actor){
     actor.cards.forEach(function(card){
       var re=card.def.round; if(!re)return;
-      /* サイコロ+1・ヒント無料は常時効く形で、開始時の処理はない */
+      /* サイコロ+1は常時、ヒント無料はラウンド開始時に決まる
+         （recFreeRound）形で、開始時の処理はない */
       if(re.kind==="diceBonus"||re.kind==="recFree")return;
       G.glowUids.push(card.uid);
       G.chainSourceUid=card.uid;
@@ -7327,7 +7376,7 @@ function applyRoundEffects(){
       else if(re.kind==="bonus"||re.kind==="focusInterest")
         gainBonus(actor,
           re.kind==="focusInterest"&&actor.focus>=3?v+1:v,
-          label,{subject:"臨時収入"});
+          label,{subject:"非課税"});
       else if(re.kind==="focusGain")
         gainFocus(actor,v,label,{subject:"コペイカ"});
       else if(re.kind==="focusDrain")
@@ -7655,7 +7704,7 @@ function finishDraft(){
    トリック: 選択していない自分の駒1個を相手の駒1個とランダムに
    交換する。相手が使う場合は、あなたの番が始まる前に交換して、
    予定表示のチップで知らせる（交換後の駒で予定が決まる）。
-   二重取り: このターンの儲けと臨時収入が1.5倍。相手が使う場合は
+   二重取り: このターンの儲けと非課税が1.5倍。相手が使う場合は
    予定表示のチップと合計金額に最初から入る */
 function playerCanReroll(){
   return !!G&&G.phase==="draw"&&G.drawAnim==="revealed"&&
@@ -7735,7 +7784,7 @@ function useRerollPiece(index){
   render();
 }
 /* 二重取りを使う判断（相手AIとシミュレーションのあなた側AI共通）。
-   儲けと臨時収入の見込み合計が大きいターンに使い、最終ラウンドは
+   儲けと非課税の見込み合計が大きいターンに使い、最終ラウンドは
    残しても意味がないので小さくても使う */
 function decideDoubleUse(score,bonus){
   var total=(score||0)+(bonus||0);
@@ -7982,7 +8031,7 @@ function applyQueuedEffect(entry){
   G.currentOutcome={chain:[],changes:[],scores:[],effectNames:[],notes:[]};
   G.chainSourceUid=entry.sourceUid||null;
   G.chainWho=entry.who||"sys";
-  /* 儲け・臨時収入の金額は、キューに入れた時点で二重取りの
+  /* 儲け・非課税の金額は、キューに入れた時点で二重取りの
      1.5倍が既に掛かっている。解決時に gainScore/gainBonus が
      もう一度掛けないよう、その間だけ doubleActive を外す */
   if(entry.kind==="score"||entry.kind==="bonus"){
@@ -7994,6 +8043,53 @@ function applyQueuedEffect(entry){
     actor.doubleActive=savedDouble;
   }
   else if(entry.kind==="shield")gainShield(actor,entry.amount,entry.label,entry.clause);
+  else if(entry.kind==="shieldPct"){
+    /* %課税: 相手のそのラウンドの儲け（キューに残っている得点効果の
+       合計）の pct% を、そのまま課税の点数に換算してかける。
+       得点効果は category 1 で %課税（category 0）より後に発生するので、
+       この時点では全額がキューに残っている。相手の儲けが大きい
+       ラウンドほど課税も大きく、小さいラウンドでは空振りになる */
+    var foeGross=0;
+    G.effectQueue.forEach(function(e){
+      if(e.kind==="score"&&e.actorKey===target.key)foeGross+=e.amount;
+    });
+    var taxPts=Math.round(foeGross*(entry.pct||0)/100);
+    G.pctTaxPts=(G.pctTaxPts||0)+taxPts;
+    if(taxPts>0){
+      var pctClause=Object.assign({},entry.clause||{},
+        {boosted:true,subject:"課税 −"});
+      gainShield(actor,taxPts,entry.label,pctClause);
+    }else{
+      if(!appendClause(entry.clause,"課税なし"))
+        addLog(entry.who,entry.label+" → 相手の儲けがなく課税なし");
+      pushChain({cause:entry.label,result:"相手の儲けがなく、課税なし",
+        delta:"0",targetKey:actor.key,targetKind:"shield",kind:"info",
+        noToken:true,who:entry.who});
+    }
+  }
+  else if(entry.kind==="scorePct"){
+    /* %儲け: 自分のそのラウンドの儲け（キューに残っている自分の
+       得点効果の合計）の pct% を追加の儲けとして得る。追加分も
+       通常の儲けと同じく相手の課税で引かれる */
+    var ownGross=0;
+    G.effectQueue.forEach(function(e){
+      if(e.kind==="score"&&e.actorKey===actor.key)ownGross+=e.amount;
+    });
+    var pctGain=Math.round(ownGross*(entry.pct||0)/100);
+    G.pctScorePts=(G.pctScorePts||0)+pctGain;
+    if(pctGain>0){
+      var savedDouble2=actor.doubleActive;
+      actor.doubleActive=false;
+      gainScore(actor,pctGain,entry.label,"+"+rub(pctGain),entry.clause);
+      actor.doubleActive=savedDouble2;
+    }else{
+      if(!appendClause(entry.clause,"儲けなし"))
+        addLog(entry.who,entry.label+" → 儲けなし");
+      pushChain({cause:entry.label,result:"儲けなし",
+        delta:"0",targetKey:actor.key,targetKind:"score",kind:"info",
+        noToken:true,who:entry.who});
+    }
+  }
   else if(entry.kind==="focus")gainFocus(actor,entry.amount,entry.label,entry.clause);
   else if(entry.kind==="focusDrain"){
     var before=target.focus;
@@ -8079,7 +8175,7 @@ function resolveQueueSync(){
    見せ方は側ごとにまとめる: あなたの効果を全部見せてから、
    相手の効果を全部見せる（中央に「あなたの効果／相手の効果」の
    ラベルを出し、反対側のカードは静かに落とす）。
-   ただし効果の計算そのものは従来の順序（課税・臨時収入・コペイカ→
+   ただし効果の計算そのものは従来の順序（課税・非課税・コペイカ→
    儲け→妨害）で先に確定させる。先にあなたの分だけ計算すると、
    相手がかけた課税があなたの儲けから引かれなくなるなど、
    結果そのものが変わってしまうため。計算で確定した増減を
@@ -8491,7 +8587,7 @@ function chooseDealCard(idx){
 }
 
 /* ===== 儲け・効果（操作中はキューに積み、解決フェーズでまとめて適用） =====
-   儲け（gainScore）は相手がかけた課税で引かれる。臨時収入（gainBonus）は
+   儲け（gainScore）は相手がかけた課税で引かれる。非課税（gainBonus）は
    旧・回復系の換算で、課税で引かれない代わりに課税・コペイカと同じ
    category 0 で先に発生する。課税（gainShield）は自分の行に表示され、
    相手の儲けからその分を引く（引いた分だけ減り、残りはラウンド終了で消える） */
@@ -8587,7 +8683,7 @@ function gainShield(actor,amount,label,clause){
 }
 function gainBonus(actor,amount,label,clause){
   if(amount<=0)return 0;
-  /* 二重取り: 臨時収入も1.5倍（課税で引かれないのはそのまま） */
+  /* 二重取り: 非課税も1.5倍（課税で引かれないのはそのまま） */
   if(actor.doubleActive)amount*=CFG.doubleRate;
   if(G.deferring){
     queueEffect({kind:"bonus",category:0,actorKey:actor.key,targetKey:actor.key,
@@ -8600,14 +8696,14 @@ function gainBonus(actor,amount,label,clause){
   if(typeof G.stats[actor.key].bonusPoints==="number")
     G.stats[actor.key].bonusPoints+=amount;
   G.scoreShake={actorKey:actor.key,ts:Date.now()};
-  var subject=(clause&&clause.subject)||"臨時収入";
+  var subject=(clause&&clause.subject)||"非課税";
   pushChain({cause:label,
-    result:"臨時収入+"+rub(amount),
+    result:"非課税+"+rub(amount),
     delta:"+"+rub(amount),targetKey:actor.key,targetKind:"score",kind:"good",
     noToken:false,who:actor.key==="player"?"me":"foe"});
   if(!appendClause(clause,subject+"+"+rub(amount)))
     addLog(actor.key==="player"?"me":"foe",
-      label+" → "+actor.name+"の臨時収入+"+rub(amount));
+      label+" → "+actor.name+"の非課税+"+rub(amount));
   return amount;
 }
 function gainFocus(actor,amount,label,clause){
@@ -8653,8 +8749,16 @@ function applyEffect(actor,card){
     case "score":
       gainScore(actor,v,label,"+"+rub(v),{lead:eff+" 追加の儲け"+rub(v)});
       break;
+    case "shieldPct":
+      queueEffect({kind:"shieldPct",category:0,actorKey:actor.key,
+        targetKey:target.key,pct:d.pct||0,label:label,clause:{lead:eff}});
+      break;
+    case "scorePct":
+      queueEffect({kind:"scorePct",category:0,actorKey:actor.key,
+        targetKey:actor.key,pct:d.pct||0,label:label,clause:{lead:eff}});
+      break;
     case "shield": gainShield(actor,v,label,{subject:eff+" 課税 −"}); break;
-    case "bonus": gainBonus(actor,v,label,{subject:eff+" 臨時収入"}); break;
+    case "bonus": gainBonus(actor,v,label,{subject:eff+" 非課税"}); break;
     case "disFocusShield":
       /* 数字泥棒: 相手のコペイカを奪う＋課税。コペイカが0でも課税分は残る */
       queueEffect({kind:"focusSteal",category:2,actorKey:actor.key,targetKey:target.key,
@@ -8673,7 +8777,7 @@ function applyEffect(actor,card){
       break;
     case "scoreBonus":
       gainScore(actor,v,label,"+"+rub(v),{lead:eff+" 儲け"+rub(v)});
-      gainBonus(actor,v2,label,{subject:"臨時収入"});
+      gainBonus(actor,v2,label,{subject:"非課税"});
       break;
     case "scoreFocus":
       gainScore(actor,v,label,"+"+rub(v),{lead:eff+" 儲け"+rub(v)});
@@ -9082,9 +9186,9 @@ function applyAction(actor,action){
       {subject:"課税 −"});
   }
   else if(action.type==="itemDouble"){
-    /* 二重取り: このターンの儲けと臨時収入が1.5倍になる */
+    /* 二重取り: このターンの儲けと非課税が1.5倍になる */
     if(consumeItem(actor,"double"))actor.doubleActive=true;
-    beginSentence(who,null,"二重取り このターンの儲けと臨時収入が"+
+    beginSentence(who,null,"二重取り このターンの儲けと非課税が"+
       CFG.doubleRate+"倍");
   }
   else if(action.type==="focusWild"){
@@ -9337,7 +9441,7 @@ function decideNextPiece(actor,remaining){
    ドラフト直後に、相手のこのラウンドの行動を全部先に決める。
    決め方は今までの相手AI（decideFocus／decideNextPiece）そのままで、
    盤面を変えないよう複製の上で試してから、行動の列と
-   入る金額の見込み（儲け・臨時収入・課税・コペイカ・列完成・役）を
+   入る金額の見込み（儲け・非課税・課税・コペイカ・列完成・役）を
    覚えておく。あなたの操作で相手の予定が成り立たなくなることは
    ない: 効果は両者の操作が終わってからまとめて発生するので、
    あなたの課税やコペイカ奪取で相手の置き場所が変わることはなく、
@@ -9367,6 +9471,8 @@ function planEffectAmounts(actor,card,entry){
   var d=card.def, v=effectValue(card), v2=effectValue2(card);
   switch(d.kind){
     case "score": entry.score+=v; break;
+    case "shieldPct": entry.shield+=shieldAmount(actor,pctEstimate(d.pct)); break;
+    case "scorePct": entry.score+=pctEstimate(d.pct); break;
     case "shield": entry.shield+=shieldAmount(actor,v); break;
     case "bonus": entry.bonus+=v; break;
     case "disFocusShield":
@@ -10231,9 +10337,12 @@ function focusBarHTML(){
     '" data-act="buy-recommend" '+(recReady?"":"disabled")+
     ' aria-pressed="'+recPaid+'" aria-label="'+
     (recPaid?"置き場のヒントを表示中（このラウンドの置き場判断の間）"
-      :recReady?"コペイカ"+CFG.focusRecommendCost+
+      :recReady?(recommendCost()===0
+        ?"見切りで無料：置き場のヒントを見る（このラウンドの置き場判断の間、"+
+          "置くマスと破棄に「ヒント」マークが付く）"
+        :"コペイカ"+CFG.focusRecommendCost+
         "枚消費で置き場のヒントを見る（このラウンドの置き場判断の間、"+
-        "置くマスと破棄に「ヒント」マークが付く）"
+        "置くマスと破棄に「ヒント」マークが付く）")
       :myTurn?"コペイカが足りないため置き場のヒントを見られません（コペイカ"+
         p.focus+"枚、必要"+CFG.focusRecommendCost+"枚"+
         (pendingFocusCost()?"。選択中のコペイカの使い道と合わせると足りません":"")+"）"
@@ -10408,7 +10517,7 @@ function penaltyChipHTML(actor){
 }
 /* 相手の予定の短い表示。駒ごとの行き先（行動）だけをチップで並べ、
    駒ごとの金額はチップには書かない。相手の収入見込みは右端の
-   合計（儲け＋臨時収入、課税で引かれる前の金額）にだけまとめ、
+   合計（儲け＋非課税、課税で引かれる前の金額）にだけまとめ、
    あなたの見込み側には書かない。あなたの課税がかかっていれば、
    その分だけ実際に引かれる。
    実行が終わった手は薄く✓付きになる */
@@ -10417,10 +10526,10 @@ function intentChipText(e){
   if(e.type==="itemTrick")
     return "トリック：相手の駒"+e.trickMine+"⇄あなたの駒"+e.trickYours;
   if(e.type==="itemDouble")
-    return "二重取り：儲け・臨時収入"+CFG.doubleRate+"倍";
+    return "二重取り：儲け・非課税"+CFG.doubleRate+"倍";
   if(e.type==="focus")return "コペイカ"+CFG.focusCost+"→残り駒"+e.number;
   if(e.type==="focusShield")
-    return "コペイカ"+CFG.focusShieldCost+"→課税 −"+rub(e.shield);
+    return "コペイカ"+CFG.focusShieldCost+"→ −"+rub(e.shield);
   if(e.type==="focusWild")
     return "コペイカ"+CFG.focusWildCost+"→強制割当"+e.number;
   if(e.type==="discard")return e.number+"→破棄 コペイカ+1";
@@ -10429,9 +10538,9 @@ function intentChipText(e){
   if(e.rowDone)parts.push("列完成"+(e.roleTotal>0?"・役":""));
   else if(e.exact)parts.push("完全一致");
   if(e.mini>0)parts.push("ミニ役"+(e.mini>1?"×"+e.mini:""));
-  /* 駒ごとの儲け・臨時収入（+金額）はここには書かない。
+  /* 駒ごとの儲け・非課税（+金額）はここには書かない。
      相手の収入は予定エリア右端の合計にだけまとめる */
-  if(e.shield>0)parts.push("課税 −"+rub(e.shield));
+  if(e.shield>0)parts.push("−"+rub(e.shield));
   if(e.steal>0)parts.push("コペイカを奪う");
   if(e.dice)parts.push("出目1↓");
   if(e.focus>0)parts.push("コペイカ+"+e.focus);
@@ -10451,12 +10560,12 @@ function intentHTML(){
   }).join("");
   var total="合計 "+
     (plan.totalScore>0
-      ?"儲け +"+rub(plan.totalScore)
-      :"儲けなし");
-  if(plan.totalBonus>0)total+="・臨時+"+rub(plan.totalBonus);
+      ?"+"+rub(plan.totalScore)
+      :"0₽");
+  if(plan.totalBonus>0)total+="・非課税+"+rub(plan.totalBonus);
   var label="相手の予定："+plan.actions.map(intentChipText).join("、")+
     "。合計の見込みは儲け"+(plan.totalScore>0?rub(plan.totalScore):"なし")+
-    (plan.totalBonus>0?"、臨時収入"+rub(plan.totalBonus):"")+
+    (plan.totalBonus>0?"、非課税"+rub(plan.totalBonus):"")+
     "（課税で引かれる前）"+
     (plan.rowCount?"。列完成"+plan.rowCount+"回"+
       (plan.roleTotal>0?"、役+"+rub(plan.roleTotal):""):"");
@@ -10469,7 +10578,7 @@ function intentHTML(){
    上で選んだ順に試して、このラウンド実際に入る金額を出す。
    儲けは相手がかけている課税（毎ラウンド効果の分＋相手の予定で
    かける分、上限まで）で引かれたあとの金額に、課税で引かれない
-   臨時収入を足したもの。表示は自分の数字（自分の儲け・臨時収入・
+   非課税を足したもの。表示は自分の数字（自分の儲け・非課税・
    自分が引かれる課税・自分がかける課税・自分のコペイカ）だけにし、
    相手の合計収入見込みやラウンド終了時の差額はここには書かない
    （相手の収入は相手の予定エリアの合計にだけ出す。差額などの
@@ -10477,7 +10586,7 @@ function intentHTML(){
    未定の駒は0として数える。
    コペイカは消費・獲得・奪い合いまで入れた増減。相手の予定は
    予定どおりに動く前提で、計算は効果発生の順序
-   （課税・臨時収入・コペイカ→儲け→妨害）に合わせる */
+   （課税・非課税・コペイカ→儲け→妨害）に合わせる */
 function forecastPlayerChoice(choiceOverride){
   /* 確定直後（選択は適用済みで空になっている間）は出さない。
      choiceOverride はヒント評価用の仮の選択 */
@@ -10545,14 +10654,14 @@ function forecastPlayerChoice(choiceOverride){
     cell.filled=true;
   });
   f.remaining=Math.max(0,ownPickIndices("player").length-f.assigned);
-  /* 二重取りを選んでいたら、儲けと臨時収入の見込みは1.5倍 */
+  /* 二重取りを選んでいたら、儲けと非課税の見込みは1.5倍 */
   f.doubleItem=!!choice.doubleItem;
   if(f.doubleItem){
     f.score*=CFG.doubleRate;
     f.bonus*=CFG.doubleRate;
   }
   /* 相手の予定と課税の相殺。課税はかけた側に上限までたまり、
-     相手の儲けからその分だけ引かれる（臨時収入は引かれない） */
+     相手の儲けからその分だけ引かれる（非課税は引かれない） */
   var plan=G.enemyPlan;
   var foeScore=plan?plan.totalScore:0;
   var foeBonus=plan?plan.totalBonus:0;
@@ -10598,12 +10707,12 @@ function forecastHTML(){
     chips.push({text:"二重取り ×"+CFG.doubleRate,cls:" item"});
   if(f.rowCount>0)
     chips.push({text:"列完成"+(f.rowCount>1?"×"+f.rowCount:""),cls:" row"});
-  if(f.score>0)chips.push({text:"儲け+"+rub(f.score),cls:""});
-  if(f.bonus>0)chips.push({text:"臨時+"+rub(f.bonus),cls:""});
+  if(f.score>0)chips.push({text:"+"+rub(f.score),cls:""});
+  if(f.bonus>0)chips.push({text:"非課税+"+rub(f.bonus),cls:""});
   if(f.taxDeducted>0)
-    chips.push({text:"課税で−"+rub(f.taxDeducted),cls:" tax"});
+    chips.push({text:"−"+rub(f.taxDeducted),cls:" tax"});
   if(f.shieldEffective>0)
-    chips.push({text:"相手に課税 −"+rub(f.shieldEffective),cls:" tax"});
+    chips.push({text:"相手 −"+rub(f.shieldEffective),cls:" tax"});
   if(f.focusDelta!==0)
     /* 手元では名前を文字で出さず、硬貨アイコン＋増減の数字だけにする */
     chips.push({html:focusMarkHTML("コペイカ"+
@@ -10615,7 +10724,7 @@ function forecastHTML(){
   var label="あなたの見込み：今の選択でこのラウンド入るのは+"+rub(f.net)+
     (f.rowCount>0?"（列完成"+f.rowCount+"回を含む）":"")+
     "（儲け"+rub(f.score)+
-    (f.bonus>0?"、臨時収入"+rub(f.bonus):"")+
+    (f.bonus>0?"、非課税"+rub(f.bonus):"")+
     (f.taxDeducted>0?"、相手の課税で"+rub(f.taxDeducted)+"引かれる":"")+
     "）"+
     (f.shieldEffective>0?"。相手に課税 −"+rub(f.shieldEffective)+"をかける":"")+
@@ -10662,7 +10771,8 @@ function pendingFocusCost(){
   return 0;
 }
 function recommendCost(){
-  return G&&G.player.cards.some(function(card){
+  /* 見切りを持っていても無料になるのはそのラウンドだけのことがある */
+  return G&&G.player.recFreeRound&&G.player.cards.some(function(card){
     return card.def.round&&card.def.round.kind==="recFree";
   })?0:CFG.focusRecommendCost;
 }
@@ -10882,6 +10992,8 @@ function refillCardRecommendValue(card){
   var effectPts=0;
   switch(d.kind){
     case "score": effectPts=v; break;
+    case "shieldPct": effectPts=pctEstimate(d.pct); break;
+    case "scorePct": effectPts=pctEstimate(d.pct); break;
     case "shield": effectPts=v; break;
     case "bonus": effectPts=v; break;
     case "disFocusShield": effectPts=v+0.7; break;
@@ -10896,7 +11008,7 @@ function refillCardRecommendValue(card){
   if(d.round){
     var roundPts=d.round.kind==="focusDrain"?0.8:
       d.round.kind==="diceBonus"?1.2:
-      d.round.kind==="recFree"?0.8:
+      d.round.kind==="recFree"?0.4:
       d.round.kind==="focusInterest"?roundValue(card)+0.4:
       roundValue(card);
     value+=roundPts*life;
@@ -11585,7 +11697,7 @@ function resultStatsHTML(){
     ["儲け（課税で引かれる前）","scoreGross","₽"],
     ["課税で引かれた儲け","scoreBlocked","₽"],
     ["課税で引いた儲け","shieldBlocked","₽"],
-    ["臨時収入","bonusPoints","₽"],
+    ["非課税","bonusPoints","₽"],
     ["破棄","discard","回"],
     ["コペイカの増加","focusGain",""],["コペイカの消費","focusSpend","回"],
     ["アイテム使用","itemUse","回"]
@@ -11606,11 +11718,11 @@ function resultStatsHTML(){
 }
 /* ログ文の重要な語句に色を付ける。
    色の意味はメイン画面とそろえる: 儲け=赤、列完成=赤地、
-   完全一致=金、臨時収入=緑、課税=青、コペイカ=金茶、十の位一致・妨害=紫、
+   完全一致=金、非課税=緑、課税=青、コペイカ=金茶、十の位一致・妨害=紫、
    一の位一致=青緑、「起きなかった」系=灰。
    カード名は太字で目立たせる */
 function highlightLogText(text){
-  var re=/『[^』]+』|役 [^ ]+ \+\d+₽|下の位そろい|十の位そろい|下の位の連番|連番|ぞろ目|列完成|カード終了|完全一致|十の位一致|一の位一致|儲けなし|追加の儲け\d+₽|臨時収入[+\-]?\d+₽|臨時収入|儲け ?\+?\d+₽→\d+₽|儲け ?\+?\d+₽|儲けは課税で引かれた|課税で全て引かれた|課税で\d+₽引かれた|同点|課税 −\d+₽が消滅|課税 −\d+₽解除|課税 −\d+₽|課税は上限|課税|コペイカは上限|コペイカ[+\-]\d+|コペイカは0|コペイカ|サイコロの出目1↓|出目1↓|相手は次ラウンドのサイコロ-1|サイコロ-1|\d+個を破棄|破棄|空振り|効果は発動しない|リロール|トリック|二重取り|アイテム|延長ラウンド|最終結果|延長戦の結果|毎ラウンド効果|勝利|敗北|引き分け|SSR|SR|補充/g;
+  var re=/『[^』]+』|役 [^ ]+ \+\d+₽|下の位そろい|十の位そろい|下の位の連番|連番|ぞろ目|列完成|カード終了|完全一致|十の位一致|一の位一致|儲けなし|追加の儲け\d+₽|非課税[+\-]?\d+₽|非課税|臨時収入[+\-]?\d+₽|臨時収入|儲け ?\+?\d+₽→\d+₽|儲け ?\+?\d+₽|儲けは課税で引かれた|課税で全て引かれた|課税で\d+₽引かれた|同点|課税 −\d+₽が消滅|課税 −\d+₽解除|課税 −\d+₽|課税は上限|課税|コペイカは上限|コペイカ[+\-]\d+|コペイカは0|コペイカ|サイコロの出目1↓|出目1↓|相手は次ラウンドのサイコロ-1|サイコロ-1|\d+個を破棄|破棄|空振り|効果は発動しない|リロール|トリック|二重取り|アイテム|延長ラウンド|最終結果|延長戦の結果|毎ラウンド効果|勝利|敗北|引き分け|SSR|SR|補充/g;
   return esc(text).replace(re,function(m){
     var cls;
     if(m.charAt(0)==="『")cls="kw-card";
@@ -11625,7 +11737,7 @@ function highlightLogText(text){
       cls="kw-purple";
     else if(m==="一の位一致"||/毎ラウンド効果/.test(m))
       cls="kw-teal";
-    else if(/臨時収入/.test(m))cls="kw-bonus";
+    else if(/非課税|臨時収入/.test(m))cls="kw-bonus";
     else if(/儲け/.test(m)||m==="同点")cls="kw-score";
     else if(/課税/.test(m))cls="kw-shield";
     else if(/コペイカ/.test(m))cls="kw-focus";
@@ -12343,7 +12455,7 @@ function tutorialSteps(){
        "（上限"+CFG.itemMax+"個）。手元の<b>「アイテム」</b>グループのボタンから使います。"+
        "<b>リロール</b>は抽選で開示した駒の↻マークを押すと、その駒だけ引き直せます。"+
        "<b>トリック</b>は選択していない自分の駒を相手の駒とランダムに交換し、"+
-       "<b>二重取り</b>はこのターンの儲けと臨時収入が"+CFG.doubleRate+"倍になります。"+
+       "<b>二重取り</b>はこのターンの儲けと非課税が"+CFG.doubleRate+"倍になります。"+
        "相手も同じ条件で持ち、使うときは<b>相手の予定</b>に出ます。",
      visual:'<div class="tut-facts"><span>↻ リロール</span>'+
        '<span>⇄ トリック</span><span>×'+CFG.doubleRate+' 二重取り</span></div>'},
@@ -12399,7 +12511,7 @@ function tutorialSteps(){
        "引かれる分です。あなたの金額の横にあるのが相手にかけられた分、"+
        "相手の金額の横にあるのがあなたがかけた分です。"+
        "相手が大きく稼ぐラウンドに合わせると、差を大きく動かせます。",
-     visual:'<div class="tut-facts"><span>緑の臨時収入は引かれない</span></div>'},
+     visual:'<div class="tut-facts"><span>緑の非課税は引かれない</span></div>'},
     {target:"race",pos:"bottom",title:"逆転補正",
      body:"大きく負けている側には<b>逆転補正</b>が付くので、差が開いても"+
        "終わりではありません。列完成1回でも大きく縮まります。"+
@@ -12588,7 +12700,7 @@ function publicRulesOverlayHTML(){
       '<span class="lg"><b>ぞろ目</b>：11・22のような数字が2つで+'+rub(3)+'、3つ以上で+'+rub(5)+'</span></div>'+
       '<p><b>ミニ役</b>は、横・縦・斜めに隣り合う3マス（数字のあるマス）が全部埋まった時点で、1つにつき+'+rub(CFG.miniRoleScore)+'がその場で入ります。あと1マスでそろうマスには◆の印が付きます。</p>'+
       '<h3>課税</h3>'+
-      '<p>課税は、かけられた側がそのラウンドに稼ぐ儲けからその分だけ引かれます。引かれた分だけ課税も減り、残りはラウンド終了で消えます。上限は'+rub(CFG.shieldMax)+'で、超えた分はその場で消えます。緑の<b>臨時収入</b>だけは課税で引かれません。</p>'+
+      '<p>課税は、かけられた側がそのラウンドに稼ぐ儲けからその分だけ引かれます。引かれた分だけ課税も減り、残りはラウンド終了で消えます。上限は'+rub(CFG.shieldMax)+'で、超えた分はその場で消えます。緑の<b>非課税</b>だけは課税で引かれません。カードには%で決まるものもあります（比例課税は相手のそのラウンドの儲けの50%、出来高払いは自分のそのラウンドの儲けの40%が追加）。</p>'+
       '<h3>コペイカ</h3>'+
       '<p>破棄1個ごとにコペイカ+1、十の位一致でコペイカ+1（1ラウンド1回まで）、カード効果でも増えます（上限'+CFG.focusMax+'枚）。円と数字が今の枚数です。使い道は1ラウンドに1つまでで、'+CFG.focusShieldCost+'枚で課税 −'+rub(CFG.focusShieldValue)+'、'+CFG.focusCost+'枚でドラフトの残り駒を取って3個目として使え、'+CFG.focusWildCost+'枚で選択中の駒を好きなマスへ強制割当して、完全一致で置けます。</p>'+
       '<p>これとは別枠で、コペイカ'+CFG.focusRecommendCost+'枚をその場で払うと、そのラウンドの置き場のヒントが見られます。ドラフトで取る駒と補充カードのおすすめは無料で、強い候補に青緑の「おすすめ」マークが付き、置き場のヒントは同じ青緑の「ヒント」マークで出ます。表示はメニューの「おすすめ・ヒント表示」で消せます。</p>'+
@@ -12597,11 +12709,11 @@ function publicRulesOverlayHTML(){
       '<ul>'+
       '<li><b>リロール</b>：抽選で5個が開示されたあと、駒の↻マークを押すと、その駒だけ袋から引き直します（元の駒は袋に戻ります）。相手が使うときは抽選画面で知らせが出ます。</li>'+
       '<li><b>トリック</b>：選択していない自分の駒1個を、相手の駒1個とランダムに交換します。交換したら相手の予定は新しい駒で決め直され、その場で表示が変わります。</li>'+
-      '<li><b>二重取り</b>：このターンの儲けと臨時収入が'+CFG.doubleRate+'倍になります。課税で引かれるのは儲け側だけで、「決定」を押すまでは選び直せます。</li>'+
+      '<li><b>二重取り</b>：このターンの儲けと非課税が'+CFG.doubleRate+'倍になります。課税で引かれるのは儲け側だけで、「決定」を押すまでは選び直せます。</li>'+
       '</ul>'+
       '<h3>カードの段階</h3>'+
       '<p>段階は<b>N＜R＜SR＜SSR</b>の1つだけで、強さと出にくさの両方を表します。枠の色とカード名の横のチップが段階で、N=灰／R=青／SR=紫／SSR=金です。SRは効果の金額に+'+rub(1)+'、SSRは+'+rub(2)+'が乗っています。強いカードは最初から山札に入っておらず、最初の対戦はN・Rだけです。<b>1戦終えるとSR</b>、<b>2戦終えるとSSR</b>が次の対戦から追加されます（勝敗どちらでも数えます）。</p>'+
-      '<p>背景と上辺の色は系統です（儲け=赤／課税=青／臨時収入=緑／妨害=紫／複合=橙）。メニューの「試作カード」をONにすると、次の対戦から試作カードが山札に加わります（「試作」の印が付きます）。</p>'+
+      '<p>背景と上辺の色は系統です（儲け=赤／課税=青／非課税=緑／妨害=紫／複合=橙）。メニューの「試作カード」をONにすると、次の対戦から試作カードが山札に加わります（「試作」の印が付きます）。</p>'+
       '<h3>逆転補正</h3>'+
       '<p>'+rub(CFG.comebackGap)+'以上差が開くと、負けている側に補正が付きます。サイコロの目+1（'+rub(CFG.comebackGap*2)+'以上差では+2）、かける課税が増える、補充候補で強い段階（SR・SSR）が出やすくなる、の3つです。</p>'+
       '<h3>カード一覧</h3><ul>'+
@@ -12668,7 +12780,7 @@ function specOverlayHTML(fromHome){
       '<tr><th>駒</th><td>1〜'+CFG.poolMax+'が各'+CFG.poolCopies+'個（計'+(CFG.poolMax*CFG.poolCopies)+'個）。毎ラウンド'+CFG.drawsPerRound+'個抽選し、戻さない</td></tr>'+
       '<tr><th>ドラフト</th><td>サイコロの大きい方が先。交互に1個ずつ、各'+CFG.draftPicksEach+'個。残り1個は通常使わない</td></tr>'+
       '<tr><th>コペイカ</th><td>上限'+CFG.focusMax+'枚。'+CFG.focusRecommendCost+'枚＝置き場のヒント（即時消費・別枠）／'+CFG.focusShieldCost+'枚＝課税 −'+rub(CFG.focusShieldValue)+'／'+CFG.focusCost+'枚＝残り駒／'+CFG.focusWildCost+'枚＝駒の強制割当（課税・残り駒・強制割当は1ラウンドに1つまで）</td></tr>'+
-      '<tr><th>アイテム</th><td>リロール／トリック／二重取りの3種。開始時に両者ランダムで1個ずつ、列完成でもう1個（上限'+CFG.itemMax+'個）。二重取りはこのターンの儲けと臨時収入が'+CFG.doubleRate+'倍</td></tr>'+
+      '<tr><th>アイテム</th><td>リロール／トリック／二重取りの3種。開始時に両者ランダムで1個ずつ、列完成でもう1個（上限'+CFG.itemMax+'個）。二重取りはこのターンの儲けと非課税が'+CFG.doubleRate+'倍</td></tr>'+
       '<tr><th>課税</th><td>上限 '+rub(CFG.shieldMax)+'（かける側ごとに1つ＝かけられる側への合計）。そのラウンドの儲けから引き、残りはラウンド終了で消える。すでに'+rub(5)+'かかっているところへ'+rub(3)+'追加されても増えるのは上限までの'+rub(1)+'だけで、超えた分は消える（持ち越さない）。上限に達したあとの追加は増えない。逆転補正の+'+rub(1)+'も上限の内側で数える</td></tr>'+
       '<tr><th>手札上限</th><td>ラウンド1＝1枚／ラウンド2＝2枚／ラウンド3以降＝'+CFG.maxCards+'枚</td></tr>'+
       '<tr><th>カードの段階</th><td>N＜R＜SR＜SSR。上の段階ほど強い代わりに出にくい（山札は各3種でN8枚／R5枚／SR2枚／SSR1枚）。SRは効果+'+rub(1)+'、SSRは効果+'+rub(2)+'。強いカードは最初から出ず、最初の対戦の山札はN・Rだけ。魔改造版を1戦終えるとSR、2戦終えるとSSRが次の対戦から追加される（試作カードも同じ。終わった対戦数はこの端末に残る）</td></tr>'+
@@ -12682,10 +12794,10 @@ function specOverlayHTML(fromHome){
        '<p><b>ラウンドの流れ</b>：毎ラウンド効果 → 5個抽選 → サイコロ（大きい目が先に選ぶ）→ 交互に駒を2個ずつ選ぶ（残り1個は通常使わない）→ <b>相手の予定が表示される</b> → あなたが選んだ2個の行き先を決めて「決定」を押す → 相手が予定どおりに動く → 効果発生。サイコロが決めるのは駒を選ぶ順番だけで、置く順番は毎ラウンドこの形です。</p>'+
       '<p><b>駒とドラフト</b>：袋には1〜'+CFG.poolMax+'の駒が各'+CFG.poolCopies+'個（計'+(CFG.poolMax*CFG.poolCopies)+'個）入っていて、毎ラウンド'+CFG.drawsPerRound+'個を引いて袋には戻しません。サイコロは各自1〜6で、補正込みの大きい方が先に選び、同点は振り直しです。先攻から交互に1個ずつ、各'+CFG.draftPicksEach+'個取ります。残り1個は通常使わず、コペイカ'+CFG.focusCost+'枚で取った側だけが3個目として使えます。</p>'+
       '<p><b>カードの作り</b>：1枚に1〜'+CFG.poolMax+'から重複なしで15個の数字があり、横の列3つ（各列は9マスで、数字5個と空白4マス）に小さい順に並びます。列は横の並びで、縦・斜めは列完成にはなりません（ミニ役だけ縦・斜めも対象です）。</p>'+
-      '<p><b>相手の予定</b>：駒を取り終わると、相手がどの駒をどこに置くか（破棄・コペイカの使い方も含む）と、入る金額の見込みが先に表示されます。置くマスは相手のカードに赤い破線の印（列完成は実線＋金地）、駒ごとの行き先は相手カードの下のチップ列で（駒ごとの金額はチップには出さず）、右端が儲けと臨時収入の見込み合計です（課税で引かれる前の金額）。列完成・役・ミニ役や、コペイカで駒を強制割当するかどうかも表示されます。あなたはそれを見て、置き場所・課税・コペイカの使い方を決めてください。相手は予定どおりに動きます。残り駒が相手の予定に入っていたら、あなたはコペイカで取ることはできません。課税は従来どおり、そのラウンドの儲け全体にかかります。</p>'+
-      '<p><b>あなたの見込み</b>：あなたの番では、操作行の上に「あなたの見込み」が1行出ます。今の選択（駒の行き先とコペイカの使い方）でこのラウンド実際に入る金額を、相手の課税で引かれたあとの金額で出し、内訳（儲け・臨時収入・課税で引かれる分・相手にかける課税・コペイカの増減）も自分の数字だけを添えます。相手の合計収入見込みはここには出さず、相手の予定の合計で見ます。未定の駒は0として計算するので、選ぶたびにその場で変わります。</p>'+
-      '<p><b>アイテム</b>：リロール／トリック／二重取りの3種です。開始時にあなたと相手がランダムで1個ずつ持ち、列完成したときにもう1個もらえます（上限'+CFG.itemMax+'個。同じものを重ねて持てます）。リロールは抽選で5個が開示されたあと、駒の↻マークを押すとその駒だけ袋から引き直します（元の駒は袋に戻ります。相手が使うときは抽選画面で知らせが出て、自動では進みません）。トリックは選択していない自分の駒1個（残り駒を除く）を相手の駒1個とランダムに交換します。あなたが使うと相手の予定は新しい駒で決め直され、相手が使う場合はあなたの番が始まる前に交換して予定表示の先頭チップで知らせます。二重取りはこのターンの儲けと臨時収入が'+CFG.doubleRate+'倍になります（課税で引かれるのは儲け側だけ。50₽単位の端数が出ます）。あなたは「決定」まで選び直せて、相手が使う場合は予定表示のチップと合計金額に最初から入ります。相手の判断は、リロールはあなたの完全一致・列完成の駒を止めるとき（自分の駒が全部弱いときは中盤以降）、トリックは相手の駒の平均の価値が自分の交換候補より十分高いとき、二重取りは儲けと臨時収入の見込み合計が大きいとき（最終ラウンドは小さくても）です。</p>'+
-      '<p><b>おすすめ・ヒント表示</b>：ドラフトで取る駒と補充カードには、通常どおり無料で、予測値と同じ計算で強い候補に青緑の「おすすめ」マークが付きます。置くマス（破棄が良いときは破棄ボタン）のヒントだけは通常見えず、自分の番にコペイカバーの「コペイカ'+CFG.focusRecommendCost+'枚・ヒント」を押してコペイカ'+CFG.focusRecommendCost+'枚を払うと、そのラウンドの置き場判断の間（駒2個とも、選択を変えても）マークが出ます。コペイカは押したその場で減り、「1ラウンドに1つまで」のコペイカの使い道（課税・残り駒・強制割当）とは別枠です。選択中の使い道と合わせてコペイカが足りないときはボタンが押せなくなり、見られません。計算は完全一致・列完成・役・ミニ役・カード効果・課税・コペイカを金額に換算して合わせ、置く場所は仮に置いたときの見込みの変化に列の進み具合などの将来分を少し足して比べます。評価は選択中の駒1個について行い、もう1個の駒の選択は今のまま固定します（2個の組み合わせを全部は比べません）。もう1個の行き先を変えると、その前提で計算し直すので、ヒントの印も変わります。一番強い候補から100₽分以内の候補は複数に付き（最大3つ）、弱い候補しかないときは付きません。ドラフトのおすすめは自分の盤面だけで判断し、相手の手札の情報は使いません。配布の候補には付きません。表示はメニューの「おすすめ・ヒント表示」で消せます。OFFの間は置き場を見るボタンも出ず、コストもかかりません（払ったあとOFF→ONに戻しても、そのラウンドは払い直しになりません）。</p>'+
+      '<p><b>相手の予定</b>：駒を取り終わると、相手がどの駒をどこに置くか（破棄・コペイカの使い方も含む）と、入る金額の見込みが先に表示されます。置くマスは相手のカードに赤い破線の印（列完成は実線＋金地）、駒ごとの行き先は相手カードの下のチップ列で（駒ごとの金額はチップには出さず）、右端が儲けと非課税の見込み合計です（課税で引かれる前の金額）。列完成・役・ミニ役や、コペイカで駒を強制割当するかどうかも表示されます。あなたはそれを見て、置き場所・課税・コペイカの使い方を決めてください。相手は予定どおりに動きます。残り駒が相手の予定に入っていたら、あなたはコペイカで取ることはできません。課税は従来どおり、そのラウンドの儲け全体にかかります。</p>'+
+      '<p><b>あなたの見込み</b>：あなたの番では、操作行の上に「あなたの見込み」が1行出ます。今の選択（駒の行き先とコペイカの使い方）でこのラウンド実際に入る金額を、相手の課税で引かれたあとの金額で出し、内訳（儲け・非課税・課税で引かれる分・相手にかける課税・コペイカの増減）も自分の数字だけを添えます。相手の合計収入見込みはここには出さず、相手の予定の合計で見ます。未定の駒は0として計算するので、選ぶたびにその場で変わります。</p>'+
+      '<p><b>アイテム</b>：リロール／トリック／二重取りの3種です。開始時にあなたと相手がランダムで1個ずつ持ち、列完成したときにもう1個もらえます（上限'+CFG.itemMax+'個。同じものを重ねて持てます）。リロールは抽選で5個が開示されたあと、駒の↻マークを押すとその駒だけ袋から引き直します（元の駒は袋に戻ります。相手が使うときは抽選画面で知らせが出て、自動では進みません）。トリックは選択していない自分の駒1個（残り駒を除く）を相手の駒1個とランダムに交換します。あなたが使うと相手の予定は新しい駒で決め直され、相手が使う場合はあなたの番が始まる前に交換して予定表示の先頭チップで知らせます。二重取りはこのターンの儲けと非課税が'+CFG.doubleRate+'倍になります（課税で引かれるのは儲け側だけ。50₽単位の端数が出ます）。あなたは「決定」まで選び直せて、相手が使う場合は予定表示のチップと合計金額に最初から入ります。相手の判断は、リロールはあなたの完全一致・列完成の駒を止めるとき（自分の駒が全部弱いときは中盤以降）、トリックは相手の駒の平均の価値が自分の交換候補より十分高いとき、二重取りは儲けと非課税の見込み合計が大きいとき（最終ラウンドは小さくても）です。</p>'+
+      '<p><b>おすすめ・ヒント表示</b>：ドラフトで取る駒と補充カードには、通常どおり無料で、予測値と同じ計算で強い候補に青緑の「おすすめ」マークが付きます。置くマス（破棄が良いときは破棄ボタン）のヒントだけは通常見えず、自分の番にコペイカバーの「コペイカ'+CFG.focusRecommendCost+'枚・ヒント」を押してコペイカ'+CFG.focusRecommendCost+'枚を払うと、そのラウンドの置き場判断の間（駒2個とも、選択を変えても）マークが出ます。コペイカは押したその場で減り、「1ラウンドに1つまで」のコペイカの使い道（課税・残り駒・強制割当）とは別枠です。選択中の使い道と合わせてコペイカが足りないときはボタンが押せなくなり、見られません。計算は完全一致・列完成・役・ミニ役・カード効果・課税・コペイカを金額に換算して合わせ、置く場所は仮に置いたときの見込みの変化に列の進み具合などの将来分を少し足して比べます。評価は選択中の駒1個について行い、もう1個の駒の選択は今のまま固定します（2個の組み合わせを全部は比べません）。もう1個の行き先を変えると、その前提で計算し直すので、ヒントの印も変わります。一番強い候補から100₽分以内の候補は複数に付き（最大3つ）、弱い候補しかないときは付きません。ドラフトのおすすめは自分の盤面だけで判断し、相手の手札の情報は使いません。配布の候補には付きません。表示はメニューの「おすすめ・ヒント表示」で消せます。OFFの間は置き場を見るボタンも出ず、コストもかかりません（払ったあとOFF→ONに戻しても、そのラウンドは払い直しになりません）。試作カードの<b>見切り</b>を持っていると、ラウンドによっては（開始時に決まり、約半分のラウンド）コペイカなしでヒントが見られます。</p>'+
       '<p><b>結果の見方</b>：ターン結果のポップアップはありません。効果は側ごとにまとめて見せます。まず「あなたの効果」を全部、次に「相手の効果」を全部表示し、反対側のカードは少し落として表示します。効果が1つ発生するたび、お金メーターの境目がゆっくりスライドして動き、金額も同じ速さで数え上がり、増えた部分が金色に光って、バーの上に「+300₽」のような増減チップが出ます。課税も「課税 −200₽／課税 −200₽解除」で出て、引かれた分・消滅した分も同じように分かります。詳しい内訳はログボタンからだけ見られます。ラウンドの始まりには、ラウンド番号だけが短くポップアップして自動で消えます（タップでも進めます）。</p>'+
       '<h3>置き方・列完成・役</h3><ul>'+
       '<li><b>置く・破棄</b>：駒の行き先は、カードに<b>置く（埋める）</b>か<b>破棄</b>の2つだけです。置けるのは次の3つだけ。それ以外は破棄します。'+
@@ -12704,11 +12816,12 @@ function specOverlayHTML(fromHome){
       '<span class="lg"><b>下の位の連番</b>：3・14・25のように下の位が3つ続き十の位が全部違うと+'+rub(1)+'、4つで+'+rub(2)+'、5つで+'+rub(3)+'</span>'+
       '<span class="lg"><b>ぞろ目</b>：11・22のような数字が2つで+'+rub(3)+'、3つ以上で+'+rub(5)+'</span></div></li>'+
       '<li><b>逆転補正</b>：'+rub(CFG.comebackGap)+'以上差が開くと、負けている側に補正が付きます。判定はラウンド開始時に固定せず、補正が効く各時点でそのときの金額差を見ます（サイコロは結果を出す時点、課税の上乗せは課税が発生した時点、補充の重みは候補を引く時点）。ラウンドの途中で差が縮んで'+rub(CFG.comebackGap)+'を切れば、その後に発生する課税には上乗せが付きません。サイコロの目+1（'+rub(CFG.comebackGap*2)+'以上差では+2）、かける課税が1回ごとに100₽分増える（上限'+rub(CFG.shieldMax)+'は同じ）、補充候補で強い段階（SR・SSR）が出やすくなります（候補の割合はおおよそN31%／R29%／SR24%／SSR16%）。列完成の'+rub(CFG.rowScore)+'自体も大きな逆転手段です。</li>'+
-      '<li><b>効果の順番</b>：計算は課税・臨時収入・コペイカ → 儲け → 妨害の順で、課税はそのラウンドの儲けから引かれます。表示だけ、あなたの効果を全部見せてから相手の効果を見せる形にまとめます。最終ラウンドでも効果は全部発生してから、その時点の金額で判定します。同額なら延長ラウンドへ進み、補充も通常通り行います。</li>'+
+      '<li><b>効果の順番</b>：計算は課税・非課税・コペイカ → 儲け → 妨害の順で、課税はそのラウンドの儲けから引かれます。表示だけ、あなたの効果を全部見せてから相手の効果を見せる形にまとめます。最終ラウンドでも効果は全部発生してから、その時点の金額で判定します。同額なら延長ラウンドへ進み、補充も通常通り行います。</li>'+
       '<li><b>妨害</b>：数字泥棒は相手のコペイカを奪い、取引停止は相手の次のラウンド、サイコロの出目1↓（重なっても1まで）。</li>'+
       '<li><b>破棄とコペイカ</b>：破棄1個ごとにコペイカ+1、十の位一致でコペイカ+1（1ラウンド1回まで）、カード効果でも増えます（上限'+CFG.focusMax+'枚）。コペイカはコペイカ（ルーブルの小銭。100コペイカ＝1₽）の円と数字で表示し、欠片の数と数字が枚数です。使い道は1ラウンドに1つまでで、'+CFG.focusShieldCost+'枚で課税 −'+rub(CFG.focusShieldValue)+'（相手の儲けから引く。課税が上限'+rub(CFG.shieldMax)+'のときは選べません）、'+CFG.focusCost+'枚でドラフトの残り駒を取って3個目として使え（先に取った側だけ。相手の予定に入っている残り駒は取れません）、'+CFG.focusWildCost+'枚で選択中の駒（ドラフトで自分が取った駒だけ）を好きなマスへ強制割当して、完全一致で置けます（完全一致の儲けとカード効果も通常どおり発生します）。これとは別枠で、コペイカ'+CFG.focusRecommendCost+'枚をその場で払うと、そのラウンドの置き場のヒントが見られます。</li>'+
-      '<li><b>課税</b>：かけられた側に表示され（自分がかけた課税は相手側、相手がかけた課税は自分側）、その側がこのラウンド稼ぐ儲けからその分だけ引かれます。引かれた分だけ課税も減り、残りはラウンド終了で消えます。上限'+rub(CFG.shieldMax)+'はかける側ごとに1つで、すでに'+rub(5)+'かかっているところへ'+rub(3)+'追加されても増えるのは上限までの'+rub(1)+'だけです。超えた分はその場で消え、次のラウンドへは持ち越しません（逆転補正の+100₽も上限の内側で数えます）。緑の臨時収入だけは課税で引かれません。</li>'+
-      '<li><b>カードの段階と色</b>：段階は<b>N＜R＜SR＜SSR</b>の1つだけで、強さと出にくさの両方を表します。強いカードは最初から山札に入っておらず、最初の対戦はN・Rだけです。魔改造版を<b>1戦終えるとSR</b>、<b>2戦終えるとSSR</b>が次の対戦から山札に追加され、結果画面で知らせます（勝敗どちらでも数えます。普通のロトは数えません。終わった対戦数はこの端末に残ります）。全部そろった山札は各3種でN8枚／R5枚／SR2枚／SSR1枚（計48枚。候補に出る割合はN50%／R約31%／SR約13%／SSR約6%）で、上の段階ほど1枚あたり強い代わりに出にくく、SSRは自分の配布・補充候補で1試合に目にするかしないかくらいです。SRは効果の金額に+'+rub(1)+'、SSRは+'+rub(2)+'が最初から乗っています（2つ目の数値と毎ラウンド効果には乗りません）。枠の色とカード名の横のチップが段階で、N=灰／R=青／SR=紫／SSR=金の枠と光です。背景と上辺の色は系統です（<span style="color:var(--cat-atk);font-weight:900">儲け=赤（課税で引かれる）</span>／<span style="color:var(--cat-def);font-weight:900">課税=青</span>／<span style="color:var(--cat-heal);font-weight:900">臨時収入=緑（課税で引かれない）</span>／<span style="color:var(--cat-dis);font-weight:900">妨害=紫</span>／<span style="color:var(--cat-comp);font-weight:900">複合=橙</span>）。選ばなかった候補と終了したカードは捨て札へ回り、山札が尽きたら捨て札をシャッフルして数字を引き直した新しいカードとして戻します。'+
+      '<li><b>課税</b>：かけられた側に表示され（自分がかけた課税は相手側、相手がかけた課税は自分側）、その側がこのラウンド稼ぐ儲けからその分だけ引かれます。引かれた分だけ課税も減り、残りはラウンド終了で消えます。上限'+rub(CFG.shieldMax)+'はかける側ごとに1つで、すでに'+rub(5)+'かかっているところへ'+rub(3)+'追加されても増えるのは上限までの'+rub(1)+'だけです。超えた分はその場で消え、次のラウンドへは持ち越しません（逆転補正の+100₽も上限の内側で数えます）。緑の非課税だけは課税で引かれません。<b>比例課税</b>（%の課税）は固定額ではなく、そのラウンドに相手が稼ぐ儲け全体（カード効果・列完成・役・ミニ役を含む、課税で引かれる前）の50%を100₽単位に四捨五入した額をかけます。相手の儲けが0のラウンドでは何も引けません。AIの予定表示・見込みでは、1ラウンドの平均の儲け約'+rub(6.5)+'に対する割合で見積もります。</li>'+
+      '<li><b>%の儲け（出来高払い）</b>：自分のそのラウンドの儲け全体の40%が追加で入ります（100₽単位に四捨五入。追加分も通常の儲けとして相手の課税で引かれます）。%系の2種には段階の金額上乗せ（SR+'+rub(1)+'／SSR+'+rub(2)+'）は付きません。バランス検証（AI同士400戦）：固定式の旧・増税（完全一致で'+rub(5)+'）の実効寄与は1試合あたり約4.1点の引きで、比例課税50%は約3.2点、60%で約4.3点と同水準。ただし分布は大きく違い、小さいラウンドではほぼ引けず、列完成級のラウンドでは上限まで届きます。出来高払い40%の産出は1試合あたり約3.6点で、固定'+rub(3)+'／完全一致と同程度でした。非課税は課税で引かれない代わりに同条件の儲けより額面を小さくし（棚ぼた'+rub(4)+'／大口取引'+rub(5)+'）、完全上位互換の組み合わせは残していません。</li>'+
+      '<li><b>カードの段階と色</b>：段階は<b>N＜R＜SR＜SSR</b>の1つだけで、強さと出にくさの両方を表します。強いカードは最初から山札に入っておらず、最初の対戦はN・Rだけです。魔改造版を<b>1戦終えるとSR</b>、<b>2戦終えるとSSR</b>が次の対戦から山札に追加され、結果画面で知らせます（勝敗どちらでも数えます。普通のロトは数えません。終わった対戦数はこの端末に残ります）。全部そろった山札は各3種でN8枚／R5枚／SR2枚／SSR1枚（計48枚。候補に出る割合はN50%／R約31%／SR約13%／SSR約6%）で、上の段階ほど1枚あたり強い代わりに出にくく、SSRは自分の配布・補充候補で1試合に目にするかしないかくらいです。SRは効果の金額に+'+rub(1)+'、SSRは+'+rub(2)+'が最初から乗っています（2つ目の数値と毎ラウンド効果には乗りません。%系の比例課税・出来高払いにも乗りません）。枠の色とカード名の横のチップが段階で、N=灰／R=青／SR=紫／SSR=金の枠と光です。背景と上辺の色は系統です（<span style="color:var(--cat-atk);font-weight:900">儲け=赤（課税で引かれる）</span>／<span style="color:var(--cat-def);font-weight:900">課税=青</span>／<span style="color:var(--cat-heal);font-weight:900">非課税=緑（課税で引かれない）</span>／<span style="color:var(--cat-dis);font-weight:900">妨害=紫</span>／<span style="color:var(--cat-comp);font-weight:900">複合=橙</span>）。選ばなかった候補と終了したカードは捨て札へ回り、山札が尽きたら捨て札をシャッフルして数字を引き直した新しいカードとして戻します。'+
       '<span class="tier-legend">'+
       CARD_DEFS.filter(function(d,i){return CARD_DEFS.findIndex(function(x){return x.tier===d.tier;})===i;})
         .sort(function(a,b){return tierBonus(a)-tierBonus(b)||b.copies-a.copies;})
@@ -13529,7 +13642,7 @@ function homeHTML(){
     "</nav>"+
     (standalone?"":'<p class="home-add-note">ホーム画面に追加できます'+
       '（Safariの共有ボタン →「ホーム画面に追加」）</p>')+
-    '<div class="home-version">v0.22.2</div>'+
+    '<div class="home-version">v0.23.0</div>'+
     "</main></div>";
   homeHTMLKey=key;
   return homeHTMLCache;
