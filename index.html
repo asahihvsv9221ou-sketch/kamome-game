@@ -4896,118 +4896,127 @@ h1,h2,
 button.cell.fillable:active,
 button.cl-cell.pending:active{transform:none}
 
-/* ===== 真ん中のお金メーター周辺: 金属の質感 =====
+/* ===== 真ん中のお金メーター周辺: 帝政ロシア期の計器 =====
    中央帯（.center）は紙のチケットと素材を分けるため、木目・紙の
-   テクスチャをやめて金属プレートにする。地は縦の光沢を持つ
-   ブラッシュドメタル（細い横目）とし、四隅にはネジ頭、
-   縁には受光と落影のベベルを付ける。ゲージ本体は金属の溝に
-   はめ込んだ計器として、枠を厚い金属リム＋内側の落影にする。
-   ゲージの色分けは従来どおり（相手=赤／あなた=緑）で、
-   塗りには金属塗装らしい上下の光沢だけを足し、色相と
-   明暗の差は変えない。名前・金額の銘板（.race-id）と差額札は
-   プレートに打ち付けた金属札にし、文字色（赤／緑・墨色）は
-   従来のまま読み取れる濃さを保つ */
+   テクスチャをやめ、当時の計器の素材で作る。台は鋳鉄（黒く
+   重い鉄、細かい鋳肌の凹凸＋四隅の真鍮ネジ）、ゲージは鋳鉄の
+   溝に真鍮のリムで留めたもの、名前・金額の銘板（.race-id）と
+   差額札はアイボリーのエナメル文字盤（ダーク時は黒エナメル）に
+   真鍮の縁を付けたものにする。現代的なブラッシュドメタルや
+   デジタル計器の光沢は使わない。ゲージの色分けは従来どおり
+   （相手=赤／あなた=緑）で、エナメル塗料らしい深い色に
+   上面のツヤだけを足し、明暗の差は変えない。文字色
+   （赤／緑・墨色）は従来のまま読み取れる濃さを保つ */
 :root{
-  --metal-hi:#f5f6f8;
-  --metal-1:#dde0e6;
-  --metal-2:#b4b9c4;
-  --metal-3:#9399a6;
-  --metal-edge:#6d7280;
-  --metal-deep:#3c414d;
-  --metal-plate-hi:#fbfbfc;
-  --metal-plate-1:#e3e6ec;
-  --metal-plate-2:#b9bec9;
+  --iron-hi:#6b6257;
+  --iron-1:#4a443c;
+  --iron-2:#37332d;
+  --iron-3:#2a2723;
+  --iron-edge:#17140f;
+  --brass-hi:#f6e2a0;
+  --brass-1:#cfa64f;
+  --brass-2:#96762f;
+  --brass-deep:#5f471a;
+  --enamel-hi:#fffdf2;
+  --enamel-1:#f7efdb;
+  --enamel-2:#e9dcba;
+  --enamel-edge:#4d3f22;
 }
 @media (prefers-color-scheme:dark){
   :root{
-    --metal-hi:#5b606c;
-    --metal-1:#434854;
-    --metal-2:#31353f;
-    --metal-3:#23262e;
-    --metal-edge:#101116;
-    --metal-deep:#0c0d10;
-    --metal-plate-hi:#6a707d;
-    --metal-plate-1:#4a4f5a;
-    --metal-plate-2:#2f333c;
+    --iron-hi:#4c463e;
+    --iron-1:#332f29;
+    --iron-2:#26231f;
+    --iron-3:#1a1815;
+    --iron-edge:#0a0908;
+    --brass-hi:#e8cd85;
+    --brass-1:#b28c3e;
+    --brass-2:#7d6127;
+    --brass-deep:#4a3812;
+    --enamel-hi:#3a3d33;
+    --enamel-1:#2e3026;
+    --enamel-2:#22241c;
+    --enamel-edge:#0f0e0a;
   }
 }
-/* --- 中央帯: ブラッシュドメタルのプレート（四隅ネジ付き） --- */
+/* --- 中央帯: 鋳鉄の台（四隅に真鍮ネジ、内側に真鍮の細線） --- */
 .center{
-  background-color:var(--metal-2);
+  background-color:var(--iron-2);
   background-image:
     radial-gradient(circle at 8px 8px,
-      var(--metal-hi) 0 1px,#8b9099 1px 3px,var(--metal-deep) 3px 4px,transparent 5px),
+      var(--brass-hi) 0 1px,var(--brass-1) 1px 3px,var(--brass-deep) 3px 4px,transparent 5px),
     radial-gradient(circle at calc(100% - 8px) 8px,
-      var(--metal-hi) 0 1px,#8b9099 1px 3px,var(--metal-deep) 3px 4px,transparent 5px),
+      var(--brass-hi) 0 1px,var(--brass-1) 1px 3px,var(--brass-deep) 3px 4px,transparent 5px),
     radial-gradient(circle at 8px calc(100% - 8px),
-      var(--metal-hi) 0 1px,#8b9099 1px 3px,var(--metal-deep) 3px 4px,transparent 5px),
+      var(--brass-hi) 0 1px,var(--brass-1) 1px 3px,var(--brass-deep) 3px 4px,transparent 5px),
     radial-gradient(circle at calc(100% - 8px) calc(100% - 8px),
-      var(--metal-hi) 0 1px,#8b9099 1px 3px,var(--metal-deep) 3px 4px,transparent 5px),
+      var(--brass-hi) 0 1px,var(--brass-1) 1px 3px,var(--brass-deep) 3px 4px,transparent 5px),
     repeating-linear-gradient(0deg,
-      rgba(255,255,255,.08) 0 1px,rgba(18,22,30,.055) 1px 2px,transparent 2px 3px),
-    linear-gradient(105deg,
-      rgba(255,255,255,.5) 0,transparent 30%,
-      rgba(255,255,255,.16) 54%,transparent 80%),
+      rgba(255,255,255,.035) 0 2px,rgba(0,0,0,.05) 2px 4px,transparent 4px 7px),
+    repeating-linear-gradient(90deg,
+      rgba(255,255,255,.025) 0 3px,rgba(0,0,0,.04) 3px 6px,transparent 6px 11px),
     linear-gradient(180deg,
-      var(--metal-hi) 0,var(--metal-1) 34%,var(--metal-2) 62%,var(--metal-1) 100%);
+      var(--iron-hi) 0,var(--iron-1) 30%,var(--iron-2) 68%,var(--iron-3) 100%);
   background-size:auto,auto,auto,auto,auto,auto,auto;
-  border:1px solid var(--metal-edge);
+  border:1px solid var(--iron-edge);
   box-shadow:
-    inset 0 1px 0 rgba(255,255,255,.85),
-    inset 0 -1px 0 rgba(18,22,30,.30),
-    inset 1px 0 0 rgba(255,255,255,.4),
-    inset -1px 0 0 rgba(18,22,30,.14),
-    0 2px 5px rgba(31,28,18,.28),
-    0 8px 18px rgba(31,28,18,.14);
+    inset 0 0 0 1px rgba(207,166,79,.32),
+    inset 0 1px 0 rgba(255,255,255,.16),
+    inset 0 -2px 4px rgba(0,0,0,.5),
+    0 2px 5px rgba(31,28,18,.3),
+    0 8px 18px rgba(31,28,18,.16);
 }
 @media (prefers-color-scheme:dark){
   .center{
     box-shadow:
-      inset 0 1px 0 rgba(255,255,255,.22),
-      inset 0 -1px 0 rgba(0,0,0,.55),
-      inset 1px 0 0 rgba(255,255,255,.08),
-      inset -1px 0 0 rgba(0,0,0,.3),
+      inset 0 0 0 1px rgba(178,140,62,.28),
+      inset 0 1px 0 rgba(255,255,255,.08),
+      inset 0 -2px 4px rgba(0,0,0,.65),
       0 2px 5px rgba(0,0,0,.5),
       0 8px 18px rgba(0,0,0,.35);
   }
 }
-/* ログ表示中の得点パネルも同じ金属プレートにそろえる */
+/* ログ表示中の得点パネルも同じ鋳鉄の台にそろえる */
 .turnlog-score{
-  background-color:var(--metal-2);
+  background-color:var(--iron-2);
   background-image:
     repeating-linear-gradient(0deg,
-      rgba(255,255,255,.07) 0 1px,rgba(18,22,30,.05) 1px 2px,transparent 2px 3px),
+      rgba(255,255,255,.03) 0 2px,rgba(0,0,0,.045) 2px 4px,transparent 4px 7px),
     linear-gradient(180deg,
-      var(--metal-hi) 0,var(--metal-1) 34%,var(--metal-2) 62%,var(--metal-1) 100%);
-  border:1px solid var(--metal-edge);
+      var(--iron-hi) 0,var(--iron-1) 34%,var(--iron-2) 70%,var(--iron-3) 100%);
+  border:1px solid var(--iron-edge);
   box-shadow:
-    inset 0 1px 0 rgba(255,255,255,.7),
-    inset 0 -1px 0 rgba(18,22,30,.24),
-    0 1px 3px rgba(31,28,18,.22);
+    inset 0 0 0 1px rgba(207,166,79,.25),
+    inset 0 1px 0 rgba(255,255,255,.12),
+    inset 0 -1px 0 rgba(0,0,0,.4),
+    0 1px 3px rgba(31,28,18,.25);
 }
-/* --- ゲージ本体: 金属の溝＋厚いリム。丸い形は従来どおり --- */
+/* 鋳鉄の台の上に直接乗る小さなラベルは、生成りの色で読ませる */
+.center .focusbar-label{color:#d9cdaa}
+.turnlog-score .focusbar-label{color:#d9cdaa}
+/* --- ゲージ本体: 鋳鉄の溝＋真鍮のリム。丸い形は従来どおり --- */
 .race-track,.screen .race-track,.screen.p3 .race-track,
 .center .race-track{
   border-radius:999px;
-  background:#22252c;
-  border:2px solid var(--metal-edge);
+  background:#191713;
+  border:2px solid var(--brass-2);
   box-shadow:
-    inset 0 3px 7px rgba(0,0,0,.68),
-    inset 0 -1px 0 rgba(255,255,255,.22),
-    0 1px 0 rgba(255,255,255,.65),
-    0 2px 5px rgba(20,22,28,.35);
+    inset 0 3px 7px rgba(0,0,0,.75),
+    inset 0 -1px 0 rgba(246,226,160,.18),
+    0 0 0 1px rgba(23,20,15,.85),
+    0 2px 5px rgba(20,18,12,.45);
 }
 @media (prefers-color-scheme:dark){
   .race-track,.screen .race-track,.screen.p3 .race-track,
   .center .race-track{
     box-shadow:
-      inset 0 3px 7px rgba(0,0,0,.8),
-      inset 0 -1px 0 rgba(255,255,255,.14),
-      0 1px 0 rgba(255,255,255,.14),
-      0 2px 5px rgba(0,0,0,.5);
+      inset 0 3px 7px rgba(0,0,0,.85),
+      inset 0 -1px 0 rgba(232,205,133,.12),
+      0 0 0 1px rgba(0,0,0,.9),
+      0 2px 5px rgba(0,0,0,.55);
   }
 }
-/* 目盛りは金属への刻みとして、白黒の細線のまま濃くする */
+/* 目盛りはエナメルへの刻みとして、白黒の細線のまま濃くする */
 .race-fillwrap::after{
   background-image:
     repeating-linear-gradient(90deg,
@@ -5017,131 +5026,136 @@ button.cl-cell.pending:active{transform:none}
       rgba(255,248,225,.6) 0 1px,rgba(10,10,14,.6) 1px 2px,
       transparent 2px 10%);
 }
-/* --- ゲージの塗り: 赤／緑はそのまま、金属塗装の光沢を足す --- */
+/* --- ゲージの塗り: 赤／緑はそのまま、エナメル塗料のツヤを足す --- */
 .race-fill{box-shadow:
-  inset 0 1px 0 rgba(255,255,255,.5),
-  inset 0 -3px 4px rgba(0,0,0,.30),
-  inset 0 0 0 1px rgba(255,255,255,.16)}
+  inset 0 1px 0 rgba(255,255,255,.45),
+  inset 0 -3px 4px rgba(0,0,0,.35),
+  inset 0 0 0 1px rgba(0,0,0,.18)}
 .race-fill.foe{background:
-  repeating-linear-gradient(90deg,rgba(255,255,255,.16) 0 2px,transparent 2px 15px),
-  linear-gradient(180deg,#ff8a7c 0,#e23a2b 34%,#b11d11 58%,#d92c1e 100%)}
+  repeating-linear-gradient(90deg,rgba(255,255,255,.13) 0 2px,transparent 2px 15px),
+  linear-gradient(180deg,#d2543f 0,#b23a2a 38%,#8c271b 62%,#a93324 100%)}
 .race-fill.me{background:
-  radial-gradient(rgba(255,255,255,.34) 1.3px,transparent 1.8px),
-  linear-gradient(180deg,#79dfa5 0,#28b765 34%,#0c7436 58%,#1aa854 100%);
-  background-size:10px 10px,auto}
-/* 0対0: 金属の地に赤／緑の薄い斜線で、左右の持ち分だけ示す */
+  linear-gradient(180deg,#4cb877 0,#238551 38%,#145c33 62%,#1c7343 100%)}
+/* 0対0: エナメルの地に赤／緑の薄い斜線で、左右の持ち分だけ示す */
 .race-track.zero .race-fill.foe{background:
-  repeating-linear-gradient(45deg,rgba(215,45,28,.42) 0 7px,
-    rgba(215,45,28,.15) 7px 14px),
-  linear-gradient(180deg,#e8e4da,#c7c0ae)}
+  repeating-linear-gradient(45deg,rgba(178,58,42,.42) 0 7px,
+    rgba(178,58,42,.15) 7px 14px),
+  linear-gradient(180deg,#efe6cb,#ddd0ab)}
 .race-track.zero .race-fill.me{background:
-  repeating-linear-gradient(-45deg,rgba(16,150,70,.42) 0 7px,
-    rgba(16,150,70,.15) 7px 14px),
-  linear-gradient(180deg,#e8e4da,#c7c0ae)}
+  repeating-linear-gradient(-45deg,rgba(20,110,60,.42) 0 7px,
+    rgba(20,110,60,.15) 7px 14px),
+  linear-gradient(180deg,#efe6cb,#ddd0ab)}
 /* 中央線は刻み線、境目は磨いた真鍮の針のまま太さと光沢を強める */
 .race-center{background:rgba(255,248,225,.6);
   box-shadow:1px 0 0 rgba(10,10,14,.35)}
 .race-boundary{width:4px;margin-left:-2px;
   background:linear-gradient(90deg,#6e5322,#f3d98b 42%,#fff3c4 50%,#caa64e 58%,#6e5322);
   box-shadow:0 0 0 1px rgba(40,28,10,.7),0 0 6px rgba(0,0,0,.4)}
-/* コイン印: 赤／緑の金属コインとして、縁の光と下の落影を強める */
+/* コイン印: 真鍮の縁に赤／緑のエナメルをはめた印として作る */
 .race-marker.foe .race-coin{background:
-  radial-gradient(circle at 32% 28%,#ffb3a6,#e24838 42%,#9e1d10 78%,#c22c1d 100%)}
+  radial-gradient(circle at 32% 28%,#e88a76,#c04534 42%,#8c271b 78%,#a93324 100%)}
 .race-marker.me .race-coin{background:
-  radial-gradient(circle at 32% 28%,#a9ecc2,#2fbb6c 42%,#0a6e35 78%,#15934a 100%)}
-.race-coin{border:2px solid #e9e2c8;
+  radial-gradient(circle at 32% 28%,#8fd0a6,#2f9663 42%,#145c33 78%,#1c7343 100%)}
+.race-coin{border:2px solid var(--brass-1);
   box-shadow:
-    inset 0 0 0 2px rgba(255,255,255,.45),
+    inset 0 0 0 2px rgba(246,226,160,.35),
     inset 0 -3px 4px rgba(0,0,0,.35),
     0 1px 3px rgba(0,0,0,.45)}
 .race-marker.lead .race-coin{box-shadow:
   inset 0 0 0 2px rgba(255,255,255,.5),
   inset 0 -3px 4px rgba(0,0,0,.35),
   0 0 0 2px var(--gold),0 1px 5px rgba(0,0,0,.45)}
-/* --- 銘板・差額札・ラウンド札: 打ち付けた金属札 --- */
+/* --- 銘板・差額札・ラウンド札: 真鍮縁のエナメル文字盤 --- */
 .race-id{
-  background-color:var(--metal-plate-1);
-  background-image:
-    repeating-linear-gradient(0deg,
-      rgba(255,255,255,.09) 0 1px,rgba(18,22,30,.05) 1px 2px,transparent 2px 3px),
-    linear-gradient(180deg,
-      var(--metal-plate-hi) 0,var(--metal-plate-1) 48%,
-      var(--metal-plate-2) 54%,var(--metal-plate-1) 100%);
-  border:1px solid var(--metal-edge);
+  background-color:var(--enamel-1);
+  background-image:linear-gradient(180deg,
+    var(--enamel-hi) 0,var(--enamel-1) 52%,var(--enamel-2) 100%);
+  border:1px solid var(--enamel-edge);
   box-shadow:
-    inset 0 1px 0 rgba(255,255,255,.9),
-    inset 0 -1px 0 rgba(18,22,30,.2),
+    inset 0 1px 0 rgba(255,255,255,.75),
+    inset 0 -1px 0 rgba(77,63,34,.25),
+    0 1px 2px rgba(0,0,0,.4);
+}
+.race .race-id{background:color-mix(in srgb,var(--enamel-1) 88%,transparent);
+  border-color:var(--enamel-edge)}
+.race-diff,.round-left{
+  background-color:var(--enamel-1);
+  background-image:linear-gradient(180deg,
+    var(--enamel-hi) 0,var(--enamel-1) 52%,var(--enamel-2) 100%);
+  border:1.5px solid var(--enamel-edge);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.7),
+    inset 0 -1px 0 rgba(77,63,34,.22),
     0 1px 2px rgba(0,0,0,.35);
 }
-.race .race-id{background:color-mix(in srgb,var(--metal-plate-1) 88%,transparent);
-  border-color:var(--metal-edge)}
-.race-diff,.round-left{
-  background-color:var(--metal-plate-1);
-  background-image:linear-gradient(180deg,
-    var(--metal-plate-hi) 0,var(--metal-plate-1) 48%,
-    var(--metal-plate-2) 54%,var(--metal-plate-1) 100%);
-  border:1.5px solid var(--metal-edge);
-  box-shadow:
-    inset 0 1px 0 rgba(255,255,255,.85),
-    inset 0 -1px 0 rgba(18,22,30,.18),
-    0 1px 2px rgba(0,0,0,.28);
+@media (prefers-color-scheme:dark){
+  .race-id,.race-diff,.round-left{
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.14),
+      inset 0 -1px 0 rgba(0,0,0,.4),
+      0 1px 2px rgba(0,0,0,.5);
+  }
 }
-.race-diff.me{background-color:color-mix(in srgb,var(--good) 16%,var(--metal-plate-1))}
-.race-diff.foe{background-color:color-mix(in srgb,var(--accent) 14%,var(--metal-plate-1))}
-/* 課税札も金属プレート上の札として、色は従来の青のまま光沢を足す */
+.race-diff.me{background-color:color-mix(in srgb,var(--good) 16%,var(--enamel-1))}
+.race-diff.foe{background-color:color-mix(in srgb,var(--accent) 14%,var(--enamel-1))}
+/* 課税札もエナメル盤の上の札として、色は従来の青のままツヤを足す */
 .race .badge-shield{
   background-image:linear-gradient(180deg,rgba(255,255,255,.25),rgba(0,0,0,.14));
   box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 1px 2px rgba(0,0,0,.3)}
-/* --- 中央帯の中の操作部品も金属にそろえる --- */
+/* --- 中央帯の中の操作部品も計器の素材にそろえる --- */
 .turn-pill{
   background-image:linear-gradient(180deg,rgba(255,255,255,.30),rgba(0,0,0,.16));
   box-shadow:
     inset 0 1px 0 rgba(255,255,255,.45),
     inset 0 -2px 3px rgba(0,0,0,.22),
     0 1px 2px rgba(0,0,0,.3);
-  border:1px solid rgba(18,22,30,.35)}
+  border:1px solid rgba(23,20,15,.45)}
 .center .focus-act{
-  background-color:var(--metal-plate-1);
-  background-image:
-    repeating-linear-gradient(0deg,
-      rgba(255,255,255,.08) 0 1px,rgba(18,22,30,.045) 1px 2px,transparent 2px 3px),
-    linear-gradient(180deg,
-      var(--metal-plate-hi) 0,var(--metal-plate-1) 52%,var(--metal-plate-2) 100%);
-  border:1.5px solid var(--metal-edge);
+  background-color:var(--enamel-1);
+  background-image:linear-gradient(180deg,
+    var(--enamel-hi) 0,var(--enamel-1) 55%,var(--enamel-2) 100%);
+  border:1.5px solid var(--brass-2);
   box-shadow:
-    inset 0 1px 0 rgba(255,255,255,.85),
-    inset 0 -2px 3px rgba(18,22,30,.16),
-    0 1px 2px rgba(0,0,0,.25);
+    inset 0 1px 0 rgba(255,255,255,.7),
+    inset 0 -2px 3px rgba(77,63,34,.18),
+    0 1px 2px rgba(0,0,0,.35);
 }
 .center .focus-act.ready{
   background-color:var(--gold-bg);
   background-image:
-    repeating-linear-gradient(0deg,
-      rgba(255,255,255,.1) 0 1px,rgba(90,60,5,.05) 1px 2px,transparent 2px 3px),
-    linear-gradient(180deg,#fff6da 0,var(--gold-bg) 52%,#ecd28e 100%);
-  border-color:#8a6a34;
+    linear-gradient(180deg,#fdf3d0 0,var(--gold-bg) 52%,#e8cb7f 100%);
+  border-color:var(--brass-deep);
 }
 .center .focus-act.selected{
   box-shadow:
-    inset 0 2px 4px rgba(18,22,30,.28),
-    inset 0 -1px 0 rgba(255,255,255,.5),
+    inset 0 2px 4px rgba(23,20,15,.3),
+    inset 0 -1px 0 rgba(255,255,255,.4),
     0 0 0 1.5px var(--gold);
 }
-.center .focusbar>.focus-pips,.center .focus-pips{
-  background-color:color-mix(in srgb,var(--metal-plate-1) 82%,transparent);
+.center .focusbar>.focus-pips,.center .focus-pips,
+.turnlog-score .focus-pips{
+  background-color:color-mix(in srgb,var(--enamel-1) 88%,transparent);
   background-image:linear-gradient(180deg,
-    var(--metal-plate-hi) 0,var(--metal-plate-1) 55%,var(--metal-plate-2) 100%);
-  border:1px solid var(--metal-edge);
+    var(--enamel-hi) 0,var(--enamel-1) 55%,var(--enamel-2) 100%);
+  border:1px solid var(--enamel-edge);
   box-shadow:
-    inset 0 1px 0 rgba(255,255,255,.8),
-    0 1px 2px rgba(0,0,0,.25);
+    inset 0 1px 0 rgba(255,255,255,.65),
+    0 1px 2px rgba(0,0,0,.35);
   border-radius:999px}
 .center .floater{
-  background-color:color-mix(in srgb,var(--metal-plate-1) 88%,transparent);
-  border:1px solid var(--metal-edge);
+  background-color:color-mix(in srgb,var(--enamel-1) 88%,transparent);
+  border:1px solid var(--enamel-edge);
   box-shadow:
-    inset 0 1px 0 rgba(255,255,255,.8),
-    0 2px 5px rgba(0,0,0,.3)}
+    inset 0 1px 0 rgba(255,255,255,.65),
+    0 2px 5px rgba(0,0,0,.35)}
+
+/* ===== 割り当て済みマスの数字: 白文字で消えないようにする =====
+   割り当て状態は金の枠で示し、数字の文字色は地の上で読める
+   濃い色のままにする（メイン表示の選択済みマスと、簡略表示の
+   選択済み印の両方）。以前は選択済みの指定で文字色が白になり、
+   平らなマスの明るい地に溶けて数字が見えなくなっていた */
+button.cell.fillable.chosen{color:var(--ink)}
+.mini-player .cell.chosen-mark{color:var(--ink)}
 
 </style>
 </head>
