@@ -4610,6 +4610,26 @@ button.card.mini-player{
 .cards .cell,.hand-grid .cell,.mini-player .cell,
 .classic-grid .cl-cell,.big-num-row .big-num-chip{border-radius:0}
 
+/* ===== 最終訂正: チケット=四角／メーター=丸／数字マス=四角 =====
+   チケット（カード本体）は角丸に戻さず四角のままにする。
+   数字のマスも四角のまま（ただのマス目）。
+   お金メーターだけは丸に戻す: ゲージ本体（.race-track）と
+   その内側のフィル包み、旧来のスコアバー（.scorebar）を
+   高さに対して十分大きい半径にして両端が丸くなる形にする。
+   メーター上の銘板やチップ類は対象外 */
+.card,.cards .card,.cards.enemy .card,.cards.player .card,
+.choice .card,.refill-choice .card,
+.deal-big-card,.card-back,.classic-card{border-radius:0}
+.card:not(.empty)::before,.deal-big-card::before{border-radius:0}
+.cell,.cards .cell,.cards.enemy .cell,.cards.player .cell,
+.hand-grid .cell,.mini-player .cell,
+.classic-grid .cl-cell,.big-num-row .big-num-chip,
+.big-num-chip,.cl-cell{border-radius:0}
+.race-track,.screen .race-track,.screen.p3 .race-track,
+.center .race-track{border-radius:999px}
+.race-fillwrap,.race-track .race-fillwrap{border-radius:999px}
+.scorebar,.scorerow .scorebar,.turnlog-score .scorebar{border-radius:999px}
+
 </style>
 </head>
 <body>
