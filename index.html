@@ -4075,6 +4075,38 @@ button.cell.fillable{border-style:solid}
   .race .focus-pips{border-color:#6b5638}
 }
 
+/* ===== 見づらさの修正（v0.22.1） =====
+   彩度を抑えるのはチケットの模様帯・枠・地色だけにして、文字の
+   明度は落とさない: カード名は系統色ではなく墨色、数字は明朝＋
+   インクのにじみをやめて太いゴシック、セルの点線枠は実線に戻す。
+   相手カードの見出しは効果文2行分の段が残っていて「効果」ボタンが
+   その段いっぱいに広がっていたので、名前・あと1・効果の1行に
+   固定し、ボタンは小さい札にする（役最大は効果の中に入れる）。
+   メーターは相手側／あなた側のゾーンそれぞれを線で囲い、
+   境界が分かるようにする */
+.card .card-name,.deal-big-card .big-card-name{color:var(--ink)}
+.cell,.big-num-chip,.hands-piece b{
+  font-family:"Zen Maru Gothic","Noto Sans JP",sans-serif;
+  font-weight:900;text-shadow:none}
+.cell{border:1px solid var(--line)}
+.cell.blank{border-color:transparent}
+.effect{color:var(--ink)}
+.cards.enemy .card-head{grid-template-columns:minmax(0,1fr) auto auto;
+  grid-template-areas:"name near effect"}
+.cards.enemy .row-near-chip{grid-area:near}
+.cards.enemy .effect-btn{grid-area:effect;justify-self:end;
+  font-size:9.5px;padding:0 6px;min-height:18px;line-height:1.5;
+  border-width:1px}
+.effect-btn{color:var(--ink);background:var(--panel2)}
+.race-fill{position:relative}
+.race-fill.foe{box-shadow:inset 0 0 0 2px rgba(255,240,210,.85)}
+.race-fill.me{box-shadow:inset 0 0 0 2px rgba(61,47,34,.85)}
+/* 見出しが1行になって空いた高さの分、相手の数字も少し大きく */
+@media (max-width:640px){
+  .cards.enemy .cell{font-size:12.5px}
+  .cards.enemy.count-3 .cell{font-size:12px}
+}
+
 </style>
 </head>
 <body>
@@ -4083,7 +4115,12 @@ button.cell.fillable{border-style:solid}
 <script>
 "use strict";
 var IS_SIM = (typeof __LOTO_SIM__ !== "undefined" && __LOTO_SIM__ === true);
-/* ===== 設定（v0.22.0: アイテム3種を実装した。
+/* ===== 設定（v0.22.1: 見づらさの修正。文字の明度は落とさず
+   （カード名は墨色、数字は太いゴシック、セル枠は実線）、相手の
+   「効果」ボタンを小さい札にして役最大は効果ポップアップの中へ
+   移した。メーターは相手側／あなた側のゾーンを線で囲った。
+   ルール・数値は変えていない。
+   v0.22.0: アイテム3種を実装した。
    リロール（抽選で開示した駒の↻マークを押すと、その駒だけ
    袋から引き直す）、トリック（選択していない自分の駒1個を
    相手の駒1個とランダムに交換する）、二重取り（このターンの
@@ -9357,7 +9394,7 @@ function cardHTML(card,ci,actor,activeNumber,extraClass){
        （補充候補 ci<0 は選ぶ場面なので効果文をそのまま出す） */
     '<div class="card-head"><span class="card-name">'+esc(d.name)+protoChipHTML(d)+'</span>'+
     (isPlayer?tierChipHTML(d):"")+
-    roleChipHTML(card)+rowNearChipHTML(nearRows)+
+    rowNearChipHTML(nearRows)+
     (ci<0
       ?'<span class="effect">'+esc(effectShort(card))+
         (d.round?'<span class="effect-round-inline">・'+
@@ -9366,7 +9403,9 @@ function cardHTML(card,ci,actor,activeNumber,extraClass){
         actor.key+'" data-ci="'+ci+'" aria-label="'+
         (isPlayer?"あなたの":"相手の")+'カード『'+esc(d.name)+
         '』の効果を見る。'+esc(effectShort(card))+
-        (d.round?"。"+esc(roundShort(card)):"")+'">効果</button>')+
+        (d.round?"。"+esc(roundShort(card)):"")+
+        (cardRoleMax(card)>0?"。役は最大で+"+rub(cardRoleMax(card)):"")+
+        '">効果</button>')+
     '</div><div class="grid'+rowNearGridClass(nearRows)+'">';
   /* 相手カードには、自分の駒との完全一致・一の位・十の位の
      強調は付けない。付けるのは相手の予定で置くマスの印と、
@@ -9550,7 +9589,7 @@ function miniCardHTML(card,ci){
       (card.pendingRoleTotal?' 役+'+rub(card.pendingRoleTotal):"")+'</span>':"")+
     /* 簡略表示も名前と数字だけ。効果はメイン表示の「効果」ボタンで開く */
     '<span class="card-head"><span class="card-name">'+esc(d.name)+protoChipHTML(d)+'</span>'+tierChipHTML(d)+
-    roleChipHTML(card)+rowNearChipHTML(nearRows)+badges+
+    rowNearChipHTML(nearRows)+badges+
     '</span><span class="grid mini-grid'+rowNearGridClass(nearRows)+'">';
   var miniRoleSets=[0,1,2].map(function(r){return roleCellNums(card,r);});
   var miniExtra={};
@@ -10801,7 +10840,7 @@ function specTextFromDOM(){
   if(!el)return specPlainText;
   var text=(el.innerText||el.textContent||"")
     .replace(/[ \t]+\n/g,"\n").replace(/\n{3,}/g,"\n\n").trim();
-  return "仕様書（v0.22.0）\n\n"+text;
+  return "仕様書（v0.22.1）\n\n"+text;
 }
 function copySpecText(){
   specPlainText=specTextFromDOM();
@@ -11587,7 +11626,7 @@ function homeHTML(){
     "</nav>"+
     (standalone?"":'<p class="home-add-note">ホーム画面に追加できます'+
       '（Safariの共有ボタン →「ホーム画面に追加」）</p>')+
-    '<div class="home-version">v0.22.0</div>'+
+    '<div class="home-version">v0.22.1</div>'+
     "</main></div>";
   homeHTMLKey=key;
   return homeHTMLCache;
@@ -11933,6 +11972,11 @@ if(!IS_SIM){
         ?G.player:G.enemy;
       var ecard=infoActor.cards[+el.getAttribute("data-ci")];
       if(ecard){
+        var roleMax=cardRoleMax(ecard);
+        var roleRows=[0,1,2].map(function(r){
+          return ecard.rowDone[r]?"列"+(r+1)+" 完成済み"
+            :"列"+(r+1)+" +"+rub(rowRoleTotal(ecard,r));
+        }).join("／");
         G.infoTitle=(infoActor.key==="player"?"あなたの":"相手の")+
           "カード『"+ecard.def.name+"』（"+tierLabel(ecard.def)+
           "／"+ecard.def.catLabel+"）";
@@ -11942,6 +11986,12 @@ if(!IS_SIM){
           "効果は、"+effectDescFull(ecard)+
           (ecard.def.round?roundDescFull(ecard)+
             "列が完成するとこのカードは終了し、毎ラウンド効果も失われます。":"")+
+          (roleMax>0
+            ?"役は列が完成したときに上乗せされます。このカードで一番高い列は最大+"+
+              rub(roleMax)+"です（"+roleRows+"）。"
+            :"役の上乗せはありません。")+
+          "隣り合う3マスがそろうミニ役は1つにつき+"+
+          rub(CFG.miniRoleScore)+"です。"+
           "現在、15マスのうち"+cardFilledCount(ecard)+"マスが埋まっています。";
         G.infoRows=null; G.overlay="info";render();
       }
