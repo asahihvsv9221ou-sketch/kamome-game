@@ -3522,14 +3522,14 @@ body{background-image:linear-gradient(var(--veil-bg),var(--veil-bg)),var(--tex-w
 .home-btn.bonus .home-beta{background:var(--panel2)}
 .home-bonus-story{margin:0;padding:0 10px;text-align:center;
   color:var(--sub-strong);font-size:12px;line-height:1.6;font-weight:700}
-.home-minor-row{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.home-minor-row{display:grid;grid-template-columns:1.1fr 1fr .9fr;gap:9px}
 .home-btn.minor{min-height:44px;font-size:13.5px;padding:7px 12px;
   background:transparent;color:var(--sub-strong)}
 .home-btn:active{transform:translateY(1px)}
 .home-btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .proto-chip{display:inline-block;vertical-align:2px;margin-left:5px;font-size:9px;font-weight:900;line-height:1.5;padding:0 5px;border-radius:6px;color:var(--purple);border:1.5px dashed var(--purple);white-space:nowrap}
 .home-btn .home-state{flex:none;font-weight:900;color:var(--sub)}
-.home-btn.proto-on .home-state{color:var(--teal)}
+.home-btn.proto-on .home-state,.home-btn.se-on .home-state{color:var(--teal)}
 .home-version{text-align:center;color:var(--sub);font-size:11px;
   font-weight:700;padding:8px 0 12px;font-variant-numeric:tabular-nums}
 .home-add-note{text-align:center;color:var(--sub);font-size:11px;
@@ -5743,6 +5743,177 @@ function setProtoOn(on){
 function protoChipHTML(d){
   return d.proto?'<span class="proto-chip" title="試作カード（仮実装）">試作</span>':"";
 }
+/* ===== 効果音（SE）: 音声ファイルは使わず、Web Audio で合成する。
+   木駒のコツン、袋のガサッ、サイコロのカラカラなど、場面に合う音だけの
+   最小構成。AudioContext は最初のタップ（pointerdown）で用意し、
+   タイマー駆動の場面でも鳴らせるようにする。ミュートは端末に残る ===== */
+var SE_KEY="loto-se-muted-v1";
+var seMuted=(function(){
+  try{return localStorage.getItem(SE_KEY)==="1";}
+  catch(e){return false;}
+})();
+function setSeMuted(muted){
+  seMuted=!!muted;
+  try{localStorage.setItem(SE_KEY,seMuted?"1":"0");}
+  catch(e){}
+}
+var seCtx=null,seMaster=null,seNoiseBuf=null;
+function seAudio(){
+  if(seMuted||IS_SIM)return null;
+  if(!seCtx){
+    var AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC)return null;
+    try{seCtx=new AC();}catch(e){return null;}
+    seMaster=seCtx.createGain();
+    seMaster.gain.value=0.45;
+    seMaster.connect(seCtx.destination);
+    /* ノイズバッファ（木の擦れ・袋の音のもと）を1回だけ作る */
+    var len=Math.floor(seCtx.sampleRate*0.5);
+    seNoiseBuf=seCtx.createBuffer(1,len,seCtx.sampleRate);
+    var d=seNoiseBuf.getChannelData(0);
+    for(var i=0;i<len;i++)d[i]=Math.random()*2-1;
+  }
+  if(seCtx.state==="suspended")seCtx.resume();
+  return seCtx;
+}
+/* タップのタイミングで AudioContext だけ用意・再開しておく */
+function seWarm(){
+  if(seMuted)return;
+  seAudio();
+}
+/* 木駒の「コツン」: 短いノイズの打撃＋低い胴鳴り */
+function seKnock(when,freq,vol,dur){
+  var ctx=seCtx,t=ctx.currentTime+when;
+  var src=ctx.createBufferSource(); src.buffer=seNoiseBuf;
+  src.playbackRate.value=0.9+Math.random()*0.2;
+  var bp=ctx.createBiquadFilter(); bp.type="bandpass";
+  bp.frequency.value=freq; bp.Q.value=1.1;
+  var g=ctx.createGain();
+  g.gain.setValueAtTime(vol,t);
+  g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+  src.connect(bp); bp.connect(g); g.connect(seMaster);
+  src.start(t); src.stop(t+dur+0.02);
+  var osc=ctx.createOscillator(); osc.type="sine";
+  osc.frequency.setValueAtTime(freq*0.32,t);
+  osc.frequency.exponentialRampToValueAtTime(freq*0.2,t+dur);
+  var og=ctx.createGain();
+  og.gain.setValueAtTime(vol*0.7,t);
+  og.gain.exponentialRampToValueAtTime(0.001,t+dur*0.9);
+  osc.connect(og); og.connect(seMaster);
+  osc.start(t); osc.stop(t+dur+0.02);
+}
+/* 袋の「ガサッ」: ノイズをローパスでゆっくり開閉させる */
+function seRustle(when,dur,vol){
+  var ctx=seCtx,t=ctx.currentTime+when;
+  var src=ctx.createBufferSource(); src.buffer=seNoiseBuf; src.loop=true;
+  src.playbackRate.value=0.7;
+  var lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.Q.value=0.6;
+  lp.frequency.setValueAtTime(500,t);
+  lp.frequency.linearRampToValueAtTime(1600,t+dur*0.4);
+  lp.frequency.linearRampToValueAtTime(600,t+dur);
+  var g=ctx.createGain();
+  g.gain.setValueAtTime(0.0001,t);
+  g.gain.exponentialRampToValueAtTime(vol,t+dur*0.25);
+  g.gain.setValueAtTime(vol,t+dur*0.6);
+  g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+  src.connect(lp); lp.connect(g); g.connect(seMaster);
+  src.start(t); src.stop(t+dur+0.05);
+}
+/* 小さなベルの余韻（列完成や勝敗の飾り） */
+function seTone(when,freq,vol,dur){
+  var ctx=seCtx,t=ctx.currentTime+when;
+  var osc=ctx.createOscillator(); osc.type="triangle";
+  osc.frequency.value=freq;
+  var g=ctx.createGain();
+  g.gain.setValueAtTime(vol,t);
+  g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+  osc.connect(g); g.connect(seMaster);
+  osc.start(t); osc.stop(t+dur+0.02);
+  var osc2=ctx.createOscillator(); osc2.type="sine";
+  osc2.frequency.value=freq*2;
+  var g2=ctx.createGain();
+  g2.gain.setValueAtTime(vol*0.35,t);
+  g2.gain.exponentialRampToValueAtTime(0.001,t+dur*0.5);
+  osc2.connect(g2); g2.connect(seMaster);
+  osc2.start(t); osc2.stop(t+dur+0.02);
+}
+/* 袋から駒を引く: ガサッと探って駒が1個出る */
+function seDraw(){
+  if(!seAudio())return;
+  seRustle(0,0.38,0.5);
+  seKnock(0.3,900,0.35,0.09);
+}
+/* 駒をめくる・取る */
+function seFlip(){
+  if(!seAudio())return;
+  seKnock(0,1100,0.4,0.07);
+}
+/* 駒を置く（割り当て・閉じる）: 木のコツン。完全一致は少し明るく */
+function sePlace(exact){
+  if(!seAudio())return;
+  seKnock(0,750,0.55,0.1);
+  if(exact){ seKnock(0.07,1250,0.35,0.08); seTone(0.07,1560,0.12,0.25); }
+}
+/* 割り当てを外す: 軽く持ち上げる音 */
+function seLift(){
+  if(!seAudio())return;
+  seKnock(0,1300,0.22,0.05);
+}
+/* 駒を破棄する: 鈍く低い音で脇へ */
+function seDiscard(){
+  if(!seAudio())return;
+  seKnock(0,380,0.5,0.13);
+  seRustle(0.02,0.16,0.18);
+}
+/* 決定の確定: 少し強めの二度打ち */
+function seConfirm(){
+  if(!seAudio())return;
+  seKnock(0,700,0.5,0.09);
+  seKnock(0.08,950,0.4,0.09);
+}
+/* サイコロを振る: カラカラと転がる小さい打撃の列 */
+function seDice(long){
+  if(!seAudio())return;
+  var n=long?11:4, t=0;
+  for(var i=0;i<n;i++){
+    seKnock(t,1400+Math.random()*700,0.20+Math.random()*0.12,0.045);
+    t+=0.07+Math.random()*0.09+(long?i*0.012:0);
+  }
+}
+/* サイコロが止まる */
+function seDiceStop(){
+  if(!seAudio())return;
+  seKnock(0,850,0.5,0.09);
+  seKnock(0.09,700,0.35,0.1);
+}
+/* 列完成: 駒の音が3つ昇って、小さなベルの飾り */
+function seRowDone(){
+  if(!seAudio())return;
+  seKnock(0,750,0.5,0.09);
+  seKnock(0.11,950,0.5,0.09);
+  seKnock(0.22,1200,0.55,0.11);
+  seTone(0.22,1318,0.16,0.5);
+  seTone(0.34,1760,0.13,0.6);
+}
+/* おみくじの開示 */
+function seReveal(){
+  if(!seAudio())return;
+  seKnock(0,900,0.5,0.09);
+  seTone(0.08,1174,0.12,0.4);
+}
+/* 勝敗: 短いフレーズ（勝ちは昇り、負けは下がり、引き分けは同じ音2つ） */
+function seGameEnd(kind){
+  if(!seAudio())return;
+  if(kind==="win"){
+    seTone(0,659,0.18,0.35); seTone(0.13,880,0.18,0.35);
+    seTone(0.26,1318,0.2,0.6); seKnock(0.26,1000,0.3,0.09);
+  }else if(kind==="lose"){
+    seTone(0,587,0.16,0.35); seTone(0.15,440,0.16,0.35);
+    seTone(0.3,330,0.17,0.6);
+  }else{
+    seTone(0,784,0.16,0.4); seTone(0.16,784,0.16,0.55);
+  }
+}
 /* 相手の名前: 『かもめ』最終場（第四幕の終わり、ロトのあとの
    場面）にいる人物から、対戦ごとにランダムで選ぶ。最終場にいるのは
    アルカージナ・ポリーナ・アンドレーエヴナ・ヤーコフ（瓶を持って
@@ -7165,6 +7336,7 @@ function scheduleDraw(fn,ms){
 function startDraw(){
   if(G.busy||G.phase!=="draw"||G.roundDraws.length||G.pool.length===0)return;
   G.toast=null;
+  seDraw();
   performDrawNumbers();
   G.busy=true; G.fxSkip=false; G.drawRevealCount=0;
   if(reducedMotion()){
@@ -7189,6 +7361,7 @@ function flipNextDraw(){
   if(G.phase!=="draw"||G.drawAnim!=="revealing"||!G.roundDraws.length)return;
   if((G.drawRevealCount||0)>=G.roundDraws.length){ markDrawRevealed(); return; }
   G.drawRevealCount=(G.drawRevealCount||0)+1;
+  seFlip();
   var node=document.querySelectorAll(".keg-flip")[G.drawRevealCount-1];
   if(node)node.classList.add("is-flipped");
   else render();
@@ -7294,6 +7467,7 @@ function rollDice(){
   G.draft.dicePlayer=1+Math.floor(Math.random()*6);
   G.draft.diceEnemy=1+Math.floor(Math.random()*6);
   G.draft.winner=null; G.draft.stage="rolling";
+  seDice(!reducedMotion());
   render(); /* 目はこの時点で確定して保存される */
   startDiceFaceCycle();
   /* 跳ねて転がる動き（1.4秒）が終わってから結果を出す */
@@ -7321,6 +7495,7 @@ function finishDiceRoll(){
       totalEnemy+"、先に選ぶのは"+(G.first==="player"?"あなた":"相手"));
   }
   G.busy=false;
+  seDiceStop();
   render();
 }
 function enterDraftPhase(){
@@ -7360,6 +7535,7 @@ function makeDraftPick(actorKey,index){
     G.draft.leftover=left;
     if(left!==null)addLog("sys","残り駒"+G.roundDraws[left]+"不使用");
   }
+  seFlip();
   return true;
 }
 function playerDraftPick(index){
@@ -7467,6 +7643,7 @@ function useRerollPiece(index){
   clearDrawTimer();
   var res=performReroll(G.player,index);
   if(!res)return;
+  seDraw();
   G.playerRerollNotice="リロール：駒"+res.old+"→"+res.drawn;
   G.toast=null;
   render();
@@ -8149,6 +8326,7 @@ function nextRound(){
 function chooseRefill(idx){
   if(G.phase!=="refill"||G.busy)return;
   var chosen=G.refillCards[idx]; if(!chosen)return;
+  seFlip();
   G.refillCards.forEach(function(c,i){ if(i!==idx)G.discard.push(c); });
   G.refillCards=[];
   G.player.cards.push(chosen);
@@ -8167,6 +8345,7 @@ function gameOver(winner,text){
   recordFinishedMatch();
   addLog("sys",text);
   addEvent("sys",text);
+  seGameEnd(winner==="player"?"win":winner==="enemy"?"lose":"draw");
   render();
 }
 function restartGame(){
@@ -8209,6 +8388,7 @@ function chooseDealCard(idx){
   /* 裏面の静止中・めくり中は選べない（表が見えてから選ぶ） */
   if(!IS_SIM&&!G.dealFlipReady)return;
   var chosen=(G.dealCards||[])[idx]; if(!chosen)return;
+  seFlip();
   G.dealCards.forEach(function(c,i){ if(i!==idx)G.discard.push(c); });
   G.dealCards=[];
   G.player.cards=[chosen];
@@ -8482,6 +8662,7 @@ function applyFill(actor,card,rowIdx,colIdx,number,action){
      不足分はラウンド終了時に補充で選ぶ */
   if(!card.rowDone[rowIdx] && rowFilledCount(card,rowIdx)===5){
     card.rowDone[rowIdx]=true; st.rowsDone++;
+    seRowDone();
     G.rowFlash={cardUid:card.uid,r:rowIdx,ts:Date.now()};
     gainScore(actor,CFG.rowScore,actor.name+"『"+card.def.name+"』の列完成",
       "+"+rub(CFG.rowScore),{lead:"列完成 儲け"+rub(CFG.rowScore)+" カード終了"});
@@ -9515,6 +9696,7 @@ function selectPiece(i){
     /* 割り当て済みの駒をもう一度押したら、割り当てを外して
        その駒を選んだ状態にする（置き直し・破棄し直しができる） */
     unassignPiece(i);
+    seLift();
     G.selectedPiece=i; G.drawn=G.roundDraws[i]; G.toast=null;
     render(); return;
   }
@@ -9531,6 +9713,7 @@ function playerFill(ci,r,c){
     /* 割り当て済みのマスをもう一度押したら、その駒の割り当てを
        外してその駒を選んだ状態にする（バツは出さない） */
     unassignPiece(pieceAt.index);
+    seLift();
     G.selectedPiece=pieceAt.index;
     G.drawn=G.roundDraws[pieceAt.index];
     G.toast=null;
@@ -9543,6 +9726,7 @@ function playerFill(ci,r,c){
   var assignment={type:"fill",ci:ci,r:r,c:c};
   if(wild)assignment.wild=true;
   assignPiece(G.selectedPiece,assignment);
+  sePlace(wild||cell.num===number);
   G.toast=null;
   advancePieceSelection(G.selectedPiece);
   render();
@@ -9552,12 +9736,14 @@ function playerDiscard(){
   var i=G.selectedPiece, cur=G.choice.pieces[i];
   if(cur&&cur.type==="discard"){
     unassignPiece(i);
+    seLift();
     G.toast=null;
     render(); return;
   }
   /* 強制割当するつもりだった駒を破棄したら、強制割当の選択も戻す */
   if(G.choice.focusWild===i)G.choice.focusWild=null;
   assignPiece(i,{type:"discard"});
+  seDiscard();
   G.toast=null;
   advancePieceSelection(i);
   render();
@@ -9649,6 +9835,7 @@ async function finishTurn(){
   G.displayOrder=choice.order.slice();
   G.choice=emptyChoice(); G.toast=null;
   G.confirming=true; G.busy=true;
+  seConfirm();
   if(choice.doubleItem)applyAction(G.player,{type:"itemDouble"});
   if(choice.focusShield)applyAction(G.player,{type:"focusShield"});
   if(choice.focusLeftover)applyAction(G.player,{type:"focus"});
@@ -12793,6 +12980,9 @@ function classicDraw(){
   if(!classic||classic.over||classic.pending||!classic.bag.length)return;
   /* 最初の駒を引いたら、初回訪問でも説明文はここで消す */
   classicShowIntro=false;
+  var rowsBefore=classic.rowDone.player.filter(Boolean).length+
+    classic.rowDone.enemy.filter(Boolean).length;
+  seDraw();
   var num=classic.bag.pop();
   classic.current=num;classic.drawn.push(num);
   classic.lastPlayer=null;classic.lastEnemy=null;
@@ -12826,6 +13016,11 @@ function classicDraw(){
        :"どちらのカードにもありません。")+
       (notes.length?" "+notes.join(" "):""));
   }
+  if(classic.over)
+    seGameEnd(classic.winner==="player"?"win":classic.winner==="enemy"?"lose":"draw");
+  else if(classic.rowDone.player.filter(Boolean).length+
+    classic.rowDone.enemy.filter(Boolean).length>rowsBefore)seRowDone();
+  else if(classic.lastPlayer||classic.lastEnemy)sePlace(false);
   render();
 }
 function classicCloseCell(r,c){
@@ -12837,6 +13032,10 @@ function classicCloseCell(r,c){
   classic.lastPlayer=[r,c];
   var notes=classicRowNote("player");
   var outcome=classicOutcome();
+  if(classic.over)
+    seGameEnd(classic.winner==="player"?"win":classic.winner==="enemy"?"lose":"draw");
+  else if(notes.length)seRowDone();
+  else sePlace(false);
   classic.message=outcome||(classic.current+"を閉じました。"+
     (notes.length?" "+notes.join(" "):""));
   render();
@@ -13056,12 +13255,14 @@ function drawOmikuji(){
   if(omikuji.phase==="shaking")return;
   omikuji.num=1+Math.floor(Math.random()*90);
   omikuji.phase="shaking";
+  seDraw();
   render();
   var reduced=window.matchMedia&&
     window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   omikujiTimer=setTimeout(function(){
     omikujiTimer=null;
     omikuji.phase="revealed";
+    seReveal();
     omikuji.history.push(omikuji.num);
     omikujiFocusPending=true;
     render();
@@ -13162,7 +13363,7 @@ function homeHTML(){
      window.matchMedia("(display-mode: standalone)").matches);
   var key=(save?[save.round,save.player,save.enemy,save.foeName,
       save.active].join("/"):"none")+
-    (protoOn?"/proto":"")+"/fin"+finishedMatches+
+    (protoOn?"/proto":"")+(seMuted?"/semute":"/seon")+"/fin"+finishedMatches+
     (standalone?"/standalone":"")+
     (classicDrawn!==null?"/classic"+classicDrawn:"");
   if(homeHTMLCache&&homeHTMLKey===key)return homeHTMLCache;
@@ -13213,6 +13414,10 @@ function homeHTML(){
     '" data-act="toggle-proto" aria-pressed="'+protoOn+'">'+
     '<span class="home-label">試作カード</span>'+
     '<span class="home-state">'+(protoOn?"ON":"OFF")+"</span></button>"+
+    '<button class="btn home-btn minor'+(seMuted?"":" se-on")+
+    '" data-act="toggle-se" aria-pressed="'+(!seMuted)+'">'+
+    '<span class="home-label">効果音</span>'+
+    '<span class="home-state">'+(seMuted?"OFF":"ON")+"</span></button>"+
     "</div>"+
     "</nav>"+
     (standalone?"":'<p class="home-add-note">ホーム画面に追加できます'+
@@ -13293,6 +13498,7 @@ function overlayHTML(){
       '<button class="menu-item" data-act="open-spec"><span class="menu-label">仕様書<small>パスワードが必要です</small></span><span class="menu-lock">要パスワード</span></button>'+
       '<button class="menu-item" data-act="toggle-proto" aria-pressed="'+protoOn+'"><span class="menu-label">試作カード<small>次の対戦から山札に加わる（仮実装・8種。SRはSR追加後）</small></span><span>'+(protoOn?"ON":"OFF")+'</span></button>'+
       '<button class="menu-item" data-act="toggle-recommend" aria-pressed="'+recommendOn+'"><span class="menu-label">おすすめ・ヒント表示<small>取る駒・補充カードのおすすめは無料、置くマスのヒントは集中'+CFG.focusRecommendCost+'枚で見る。OFFではボタンも出ずコストなし</small></span><span>'+(recommendOn?"ON":"OFF")+'</span></button>'+
+      '<button class="menu-item" data-act="toggle-se" aria-pressed="'+(!seMuted)+'"><span class="menu-label">効果音<small>木駒・袋・サイコロの音を、音声ファイルなしでブラウザが合成して鳴らす</small></span><span>'+(seMuted?"OFF":"ON")+'</span></button>'+
       '</div></div>'+
       '<div class="sheet-foot"><button class="btn" data-act="close-overlay" style="flex:none;padding:8px 26px">閉じる</button></div></div></div>';
   }
@@ -13440,6 +13646,7 @@ function render(){
 
 if(!IS_SIM){
   document.getElementById("app").addEventListener("pointerdown",function(e){
+    seWarm(); /* 効果音の AudioContext をタップのうちに用意・再開する */
     /* ログ・メニュー等のボタンを押したときは早送りにしない */
     if(e.target&&e.target.closest&&e.target.closest("button,[data-act]"))return;
     /* チュートリアル中のタップは説明の操作だけ。演出スキップ扱いにしない */
@@ -13563,6 +13770,10 @@ if(!IS_SIM){
     else if(act==="open-tutorial"){startTutorial(false);}
     else if(act==="toggle-recommend"){setRecommendOn(!recommendOn);render();}
     else if(act==="toggle-proto"){setProtoOn(!protoOn);render();}
+    else if(act==="toggle-se"){
+      setSeMuted(!seMuted); render();
+      if(!seMuted)sePlace(false); /* ONに戻したら確認で1回鳴らす */
+    }
     else if(act==="card-info"){
       var infoActor=el.getAttribute("data-side")==="player"
         ?G.player:G.enemy;
