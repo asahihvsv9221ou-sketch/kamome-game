@@ -5408,6 +5408,23 @@ button.cell.fillable.chosen .cell-badge.chosen{
 .big-card-effect,.effect,.hand-effect,.fx-text,.fx-li{
   font-feature-settings:"halt" 1}
 
+/* ===== 手元エリアの色味まとめ（最終指定） =====
+   自分の操作がある帯（.controls: コペイカ一式＋見込み＋駒トレイ＋
+   アイテム＋破棄/決定）は、画面下部の「自分の場所」として
+   ひとまとまりに見えるよう、地の色だけを少し変える。
+   ページ地（--bg）より木の色（--wood）を混ぜた温かい色味にし、
+   枠と角丸で帯として区切る。中身のボタン・グループの色は
+   変えない（地が濃くなる分、従来のパネル色のボタンが
+   そのまま浮いて見える）。ダークモードも同じ混ぜ方で追従する */
+.controls{
+  background:color-mix(in srgb,var(--wood) 15%,var(--bg));
+  border:1px solid color-mix(in srgb,var(--wood-dark) 32%,var(--line));
+  border-radius:14px;
+  padding:7px 8px;
+  box-shadow:var(--shadow)}
+@media (max-width:640px){
+  .controls{padding:6px 7px;border-radius:13px}
+}
 </style>
 </head>
 <body>
