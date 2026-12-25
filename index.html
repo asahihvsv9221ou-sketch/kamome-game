@@ -543,6 +543,23 @@ button.cell.fillable.tens{border:2px dashed var(--purple)}
 .menu-item small{display:block;font-size:11px;font-weight:500;color:var(--sub);
   margin-top:1px}
 .menu-item .menu-label{flex:1;min-width:0}
+/* サウンド設定パネル: 効果音とBGMを別々にオン・オフ＋音量調整 */
+.sound-sheet{max-width:420px}
+.sound-row{border:1.5px solid var(--line);background:var(--panel2);
+  border-radius:12px;padding:10px 12px;margin-bottom:10px}
+.sound-row-head{display:flex;align-items:center;gap:8px}
+.sound-name{flex:1;min-width:0;font-weight:700;font-size:15px}
+.sound-toggle{flex:none;min-width:64px;padding:6px 14px;font-weight:900}
+.sound-toggle.on{background:var(--teal);border-color:var(--teal);color:#fff}
+@media (prefers-color-scheme: dark){
+  .sound-toggle.on{color:#06231f}
+}
+.sound-vol{display:flex;align-items:center;gap:10px;margin-top:10px}
+.sound-vol label{flex:none;font-size:12.5px;font-weight:700;color:var(--sub)}
+.sound-slider{flex:1;min-width:0;accent-color:var(--teal);height:28px;margin:0}
+.sound-pct{flex:none;width:44px;text-align:right;font-size:13px;
+  font-weight:700;font-variant-numeric:tabular-nums}
+.sound-note{margin:2px 0 0;font-size:11.5px;color:var(--sub);line-height:1.6}
 .loglist{font-size:13px;line-height:1.65}
 .stats{font-size:12.5px;color:var(--sub);line-height:1.7;margin-bottom:10px}
 /* ターンログは実況のように1行ずつ出て、その行の事象（得点・追加得点・
@@ -6342,32 +6359,88 @@ function setSeMuted(muted){
   seMuted=!!muted;
   try{localStorage.setItem(SE_KEY,seMuted?"1":"0");}
   catch(e){}
-  /* BGMは効果音設定と連動する（OFFなら止め、ONならホームでのみ再開） */
+}
+/* ===== サウンド設定: 効果音とBGMは別々にオン・オフと音量を持つ。
+   設定は端末に保存して次回も維持する。パネルはホームの🔈ボタンと
+   対戦中のメニュー（サウンド設定）から開く ===== */
+var BGM_KEY="loto-bgm-muted-v1";
+var SE_VOL_KEY="loto-se-vol-v1";
+var BGM_VOL_KEY="loto-bgm-vol-v1";
+var bgmMuted=(function(){
+  try{return localStorage.getItem(BGM_KEY)==="1";}
+  catch(e){return false;}
+})();
+function loadSoundVol(key){
+  try{
+    var v=parseFloat(localStorage.getItem(key));
+    if(isFinite(v))return Math.min(1,Math.max(0,v));
+  }catch(e){}
+  return 1;
+}
+var seVolume=loadSoundVol(SE_VOL_KEY);
+var bgmVolume=loadSoundVol(BGM_VOL_KEY);
+/* 音量100%のときの基準値。効果音は従来どおりマスター0.45。
+   BGMは効果音と音量を切り分けるためマスターを通さず、
+   従来の聞こえ方（0.45×0.6）と同じ 0.27 を基準に直接つなぐ */
+var SE_MASTER_BASE=0.45, BGM_GAIN_BASE=0.27;
+function setBgmMuted(muted){
+  bgmMuted=!!muted;
+  try{localStorage.setItem(BGM_KEY,bgmMuted?"1":"0");}
+  catch(e){}
   if(typeof bgmSync==="function")bgmSync();
 }
+function setSeVolume(v){
+  seVolume=Math.min(1,Math.max(0,+v||0));
+  try{localStorage.setItem(SE_VOL_KEY,String(seVolume));}
+  catch(e){}
+  if(seMaster)seMaster.gain.value=SE_MASTER_BASE*seVolume;
+}
+function setBgmVolume(v){
+  bgmVolume=Math.min(1,Math.max(0,+v||0));
+  try{localStorage.setItem(BGM_VOL_KEY,String(bgmVolume));}
+  catch(e){}
+  if(typeof bgmGain!=="undefined"&&bgmGain)
+    bgmGain.gain.value=BGM_GAIN_BASE*bgmVolume;
+}
+var soundOpen=false;
 var seCtx=null,seMaster=null,seNoiseBuf=null;
+/* AudioContext と効果音マスターを用意する。効果音・BGMどちらの
+   再生にも使う土台なので、ミュート状態には依存しない */
+function audioCtxEnsure(){
+  if(seCtx)return seCtx;
+  var AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC)return null;
+  try{seCtx=new AC();}catch(e){return null;}
+  seMaster=seCtx.createGain();
+  seMaster.gain.value=SE_MASTER_BASE*seVolume;
+  seMaster.connect(seCtx.destination);
+  /* 保留が解けてコンテキストが動き出したら、その瞬間にBGM側へ
+     知らせる（最初のタップで resume が間に合わなくても、
+     解けた時点でスケジューラが追いつく） */
+  seCtx.onstatechange=function(){
+    if(seCtx&&seCtx.state==="running"&&typeof bgmSync==="function")
+      bgmSync();
+  };
+  /* ノイズバッファ（木の擦れ・袋の音のもと）を1回だけ作る */
+  var len=Math.floor(seCtx.sampleRate*0.5);
+  seNoiseBuf=seCtx.createBuffer(1,len,seCtx.sampleRate);
+  var d=seNoiseBuf.getChannelData(0);
+  for(var i=0;i<len;i++)d[i]=Math.random()*2-1;
+  return seCtx;
+}
 function seAudio(){
   if(seMuted||IS_SIM)return null;
-  if(!seCtx){
-    var AC=window.AudioContext||window.webkitAudioContext;
-    if(!AC)return null;
-    try{seCtx=new AC();}catch(e){return null;}
-    seMaster=seCtx.createGain();
-    seMaster.gain.value=0.45;
-    seMaster.connect(seCtx.destination);
-    /* ノイズバッファ（木の擦れ・袋の音のもと）を1回だけ作る */
-    var len=Math.floor(seCtx.sampleRate*0.5);
-    seNoiseBuf=seCtx.createBuffer(1,len,seCtx.sampleRate);
-    var d=seNoiseBuf.getChannelData(0);
-    for(var i=0;i<len;i++)d[i]=Math.random()*2-1;
-  }
+  if(!audioCtxEnsure())return null;
   if(seCtx.state==="suspended")seCtx.resume();
   return seCtx;
 }
-/* タップのタイミングで AudioContext だけ用意・再開しておく */
+/* タップのタイミングで AudioContext だけ用意・再開しておく。
+   効果音かBGMのどちらかがオンなら用意する */
 function seWarm(){
-  if(seMuted)return;
-  seAudio();
+  if(IS_SIM)return;
+  if(seMuted&&bgmMuted)return;
+  if(!audioCtxEnsure())return;
+  if(seCtx.state==="suspended")seCtx.resume();
 }
 /* 木駒の「コツン」: 短いノイズの打撃＋低い胴鳴り */
 function seKnock(when,freq,vol,dur){
@@ -6607,42 +6680,48 @@ function seGameEnd(kind){
    プロジェクト（.band）を解析して得た正確なデータをもとに、
    音源ファイルを使わず Web Audio で合成してループ再生する。
    110 BPM・Aマイナー・4/4拍子・8分音符32ステップ＝4小節。
-   コード進行は Am → Dm → E7 → Am（最後にD→Eのターンアラウンド）。
+   コード進行は Am → Dm → E7 → Am。
    楽器構成は Cheap Organ（和音）・Pipa＝琵琶（撥弦メロディ）・
    Upright（コントラバスの低音）・Coffee Shop（軽いパーカッション）。
-   再生はホーム画面だけ。効果音と同じ AudioContext／マスターを共有し、
-   効果音OFF（seMuted）なら鳴らさない。開始はブラウザの自動再生制限に
-   合わせて、最初のタップ（pointerdown）以降に限る ===== */
-/* 低音（Upright）: 4分音符で A2(45) と E2(40) を交互に。
-   最後の2ステップだけ D2(38) → E3(52) のターンアラウンド */
+   再生はホーム画面だけ。効果音と同じ AudioContext を共有するが、
+   オン・オフと音量は効果音とは別々に設定でき（サウンド設定）、
+   BGMがOFF（bgmMuted）なら鳴らさない。開始は読み込み時点で試み、
+   ブラウザの自動再生制限で保留された場合は最初の操作
+   （タップ／クリック／キー）でコンテキストを再開して鳴らす ===== */
+/* 低音（Upright）: ユーザーが送ったピアノロールどおり、全小節とも
+   拍1＝A2(45)、拍2＝E2(40)、拍3＝A2(45)、拍4＝E2(40) の4分音符
+   （1音＝8分音符2ステップで表す）。ターンアラウンドは無い */
 var BGM_BASS=[45,45,40,40,45,45,40,40,45,45,40,40,45,45,40,40,
-  45,45,40,40,45,45,40,40,45,45,40,40,45,45,38,52];
-/* 和音（Organ）: 各拍の頭（偶数ステップ）でコードを短く刻む。
-   小節1は Am と E を拍ごとに交互、小節2＝Dm、小節3＝E7、小節4＝Am */
+  45,45,40,40,45,45,40,40,45,45,40,40,45,45,40,40];
+/* 和音（Cheap Organ）: ユーザーが送ったピアノロールどおり、拍の頭
+   ではなく裏拍（8分音符の奇数ステップ）で短く刻む。ボイシングは
+   小節1＝Am(C2,E2,A2)、小節2＝Dm(F2,A2,D3)、
+   小節3＝E7(G#2,B2,D3,E3)、小節4＝Am(C2,E2,A2) */
 var BGM_CHORDS={
-  0:[57,60,64],2:[56,59,64],4:[57,60,64],6:[56,59,64],
-  8:[57,62,65],10:[57,62,65],12:[57,62,65],14:[57,62,65],
-  16:[56,59,62,64],18:[56,59,62,64],20:[56,59,62,64],22:[56,59,62,64],
-  24:[57,60,64],26:[57,60,64],28:[57,60,64],30:[57,60,64]};
+  1:[36,40,45],3:[36,40,45],5:[36,40,45],7:[36,40,45],
+  9:[41,45,50],11:[41,45,50],13:[41,45,50],15:[41,45,50],
+  17:[44,47,50,52],19:[44,47,50,52],21:[44,47,50,52],23:[44,47,50,52],
+  25:[36,40,45],27:[36,40,45],29:[36,40,45],31:[36,40,45]};
 /* 撥弦（Pipa風メロディ）: ユーザーが送った GarageBand の Pipa
-   トラックのピアノロールから読み取った正確な旋律（18音）。
+   トラックのピアノロールから読み取った正確な旋律（19音）。
    8分音符32ステップ中、指定ステップにだけ1音ずつ置く。
    ステップ8の F5 は少し長めに鳴らす */
 var BGM_MELODY={0:69,1:71,2:72,3:74,4:76,6:76,7:76,8:77,10:76,12:74,
-  16:76,18:74,19:72,20:74,22:72,23:71,24:72,26:71};
+  16:76,18:74,19:72,20:74,22:72,23:71,24:72,26:71,28:69};
 /* メロディの長さ倍率（通常1）。ステップ8だけ少し長く */
 var BGM_MELODY_DUR={8:1.8};
 var BGM_STEP_DUR=60/110/2; /* 8分音符1ステップの長さ（秒） */
 var bgmTimer=null,bgmStarted=false,bgmUnlocked=false;
 var bgmStep=0,bgmNextTime=0,bgmGain=null;
 function bgmFreq(midi){return 440*Math.pow(2,(midi-69)/12);}
-/* BGM専用の音量段。効果音マスター（0.45）の下にぶら下げ、控えめにする */
+/* BGM専用の音量段。効果音とは音量を別々に調整できるよう、
+   効果音マスターを通さず出力へ直接つなぐ */
 function bgmEnsureGain(){
-  if(!seCtx||!seMaster)return false;
+  if(!seCtx)return false;
   if(!bgmGain){
     bgmGain=seCtx.createGain();
-    bgmGain.gain.value=0.6;
-    bgmGain.connect(seMaster);
+    bgmGain.gain.value=BGM_GAIN_BASE*bgmVolume;
+    bgmGain.connect(seCtx.destination);
   }
   return true;
 }
@@ -6692,10 +6771,10 @@ function bgmPluck(midi,t,durScale){
   osc2.connect(g2); g2.connect(lp);
   osc2.start(t); osc2.stop(t+dur+0.02);
 }
-/* 和音（Organ）: オルガン風に少し持続する柔らかい音。拍の頭で
-   コードを短く刻むので、長さはほぼ1拍ぶんに抑える */
+/* 和音（Organ）: オルガン風の柔らかい音。裏拍で短く刻むので、
+   長さは8分音符1つぶんに抑える */
 function bgmOrgan(midi,t){
-  var ctx=seCtx,freq=bgmFreq(midi),dur=BGM_STEP_DUR*1.9;
+  var ctx=seCtx,freq=bgmFreq(midi),dur=BGM_STEP_DUR*0.92;
   var lp=ctx.createBiquadFilter(); lp.type="lowpass";
   lp.frequency.value=1400; lp.Q.value=0.3;
   lp.connect(bgmGain);
@@ -6747,9 +6826,27 @@ function bgmScheduleStep(step,t){
   if(mel)bgmPluck(mel,t,BGM_MELODY_DUR[step]);
   if(step%2===1)bgmPerc(t);
 }
-/* 先読みスケジューラ: 少し先まで予約し、32ステップでループする */
+/* AudioContext の再開を試みる（失敗しても投げない） */
+function bgmResume(){
+  if(!seCtx||seCtx.state==="running")return;
+  try{
+    var p=seCtx.resume();
+    if(p&&p.catch)p.catch(function(){});
+  }catch(e){}
+}
+/* 先読みスケジューラ: 少し先まで予約し、32ステップでループする。
+   コンテキストがまだ動いていない（自動再生制限で保留中など）間は、
+   止まったままの currentTime へ予約を積まず、再開を試みながら
+   開始点を「今＋少し先」に合わせ直して待つ。動き出した直後の
+   ティックから通常の先読み予約に入るので、最初のタップで
+   resume が間に合わなかった場合でも自動で鳴り始める */
 function bgmTick(){
   if(!bgmStarted||!seCtx)return;
+  if(seCtx.state!=="running"){
+    bgmResume();
+    bgmNextTime=seCtx.currentTime+0.06;
+    return;
+  }
   while(bgmNextTime<seCtx.currentTime+0.3){
     bgmScheduleStep(bgmStep,bgmNextTime);
     bgmNextTime+=BGM_STEP_DUR;
@@ -6757,9 +6854,12 @@ function bgmTick(){
   }
 }
 function bgmStart(){
-  if(bgmStarted||seMuted||IS_SIM)return;
-  if(!seAudio())return;
+  if(bgmMuted||IS_SIM)return;
+  if(!audioCtxEnsure())return;
   if(!bgmEnsureGain())return;
+  /* 開始済みでも、止まっているコンテキストの再開だけは毎回試す */
+  bgmResume();
+  if(bgmStarted)return;
   bgmStarted=true;
   bgmStep=0;
   bgmNextTime=seCtx.currentTime+0.06;
@@ -6772,10 +6872,10 @@ function bgmStop(){
   bgmStep=0;
   /* 鳴らす音はどれも0.3秒以内に減衰するので、止めれば自然に消える */
 }
-/* ホーム表示中・効果音ON・タップ済み・画面が見えている、の全部が
+/* ホーム表示中・BGM ON・タップ済み・画面が見えている、の全部が
    そろったときだけ鳴らす。画面遷移のたびに render から呼ばれる */
 function bgmSync(){
-  var want=(typeof homeOpen!=="undefined")&&homeOpen&&!seMuted&&
+  var want=(typeof homeOpen!=="undefined")&&homeOpen&&!bgmMuted&&
     bgmUnlocked&&document.visibilityState!=="hidden";
   if(want)bgmStart(); else bgmStop();
 }
@@ -15094,6 +15194,36 @@ function makaiOverlayHTML(){
     '<div class="sheet-foot"><button class="btn" data-act="makai-back" '+
     'style="flex:none;padding:8px 26px">戻る</button></div></div></div>';
 }
+/* サウンド設定パネル: ホームの🔈ボタンと対戦中のメニューから開く。
+   効果音とBGMを別々にオン・オフでき、音量もそれぞれスライダーで
+   調整する。設定の保存は setSeMuted／setBgmMuted／各音量セッター側 */
+function soundPanelHTML(){
+  function row(kind,name,muted,vol){
+    var pct=Math.round(vol*100);
+    return '<div class="sound-row">'+
+      '<div class="sound-row-head"><span class="sound-name">'+name+'</span>'+
+      '<button class="btn sound-toggle'+(muted?"":" on")+
+      '" data-act="sound-toggle-'+kind+'" aria-pressed="'+(!muted)+'">'+
+      (muted?"OFF":"ON")+"</button></div>"+
+      '<div class="sound-vol"><label for="vol-'+kind+'">音量</label>'+
+      '<input type="range" class="sound-slider" id="vol-'+kind+
+      '" data-vol="'+kind+'" min="0" max="100" step="1" value="'+pct+
+      '" aria-label="'+name+'の音量"'+(muted?" disabled":"")+'>'+
+      '<span class="sound-pct">'+pct+"%</span></div></div>";
+  }
+  return '<div class="overlay" data-act="sound-close" role="dialog" '+
+    'aria-modal="true" aria-label="サウンド設定">'+
+    '<div class="sheet menu-sheet sound-sheet"><div class="sheet-head">'+
+    "<h2>サウンド設定</h2>"+
+    '<button class="btn sheet-close" data-act="sound-close">閉じる</button></div>'+
+    '<div class="sheet-body">'+
+    row("se","効果音",seMuted,seVolume)+
+    row("bgm","BGM（ホーム）",bgmMuted,bgmVolume)+
+    '<p class="sound-note">設定はこの端末に保存され、次回も維持されます。</p>'+
+    "</div>"+
+    '<div class="sheet-foot"><button class="btn" data-act="sound-close" '+
+    'style="flex:none;padding:8px 26px">閉じる</button></div></div></div>';
+}
 function homeHTML(){
   var save=peekSave();
   /* 普通のロトの続き表示: メモリに状態がなければ自動保存から数える */
@@ -15149,10 +15279,9 @@ function homeHTML(){
     '<div class="home-minor-row">'+
     '<button class="btn home-btn minor" data-act="home-tutorial">'+
     '<span class="home-label">チュートリアル</span></button>'+
-    '<button class="btn home-btn minor'+(seMuted?"":" se-on")+
-    '" data-act="toggle-se" aria-pressed="'+(!seMuted)+'">'+
-    '<span class="home-label">効果音</span>'+
-    '<span class="home-state">'+(seMuted?"OFF":"ON")+"</span></button>"+
+    '<button class="btn home-btn minor" data-act="open-sound" '+
+    'aria-haspopup="dialog">'+
+    '<span class="home-label">🔈 サウンド</span></button>'+
     "</div>"+
     "</nav>"+
     (standalone?"":'<p class="home-add-note">ホーム画面に追加できます'+
@@ -15254,7 +15383,7 @@ function overlayHTML(){
       '<button class="menu-item" data-act="open-shop"><span class="menu-label">駒ショップ<small>ポイントで駒の見た目を買う・切り替える（残高 '+pointsBalance+'pt）</small></span></button>'+
       '<button class="menu-item" data-act="open-public-rules"><span class="menu-label">ルール<small>勝敗・ラウンドの流れ・置き方・コペイカ・課税・カード一覧</small></span></button>'+
       '<button class="menu-item" data-act="toggle-recommend" aria-pressed="'+recommendOn+'"><span class="menu-label">おすすめ・ヒント表示<small>取る駒・補充カードのおすすめは無料、置くマスのヒントはコペイカ'+CFG.focusRecommendCost+'枚で見る。OFFではボタンも出ずコストなし</small></span><span>'+(recommendOn?"ON":"OFF")+'</span></button>'+
-      '<button class="menu-item" data-act="toggle-se" aria-pressed="'+(!seMuted)+'"><span class="menu-label">効果音<small>木駒・袋・サイコロの音を、音声ファイルなしでブラウザが合成して鳴らす</small></span><span>'+(seMuted?"OFF":"ON")+'</span></button>'+
+      '<button class="menu-item" data-act="open-sound"><span class="menu-label">サウンド設定<small>効果音とBGMのオン・オフと音量を別々に設定する</small></span><span>›</span></button>'+
       '</div></div>'+
       '<div class="sheet-foot"><button class="btn" data-act="close-overlay" style="flex:none;padding:8px 26px">閉じる</button></div></div></div>';
   }
@@ -15331,10 +15460,11 @@ function render(){
   }
   if(homeOpen){
     var homeBoard=homeHTML();
-    var homeOver=homeConfirm?homeConfirmHTML()
+    var homeOver=soundOpen?soundPanelHTML()
+      :(homeConfirm?homeConfirmHTML()
       :(homeShop?shopOverlayHTML()
       :(homeOmikuji?omikujiOverlayHTML()
-      :(homeMakai?makaiOverlayHTML():"")));
+      :(homeMakai?makaiOverlayHTML():""))));
     var homeApp=document.getElementById("app");
     if(!document.getElementById("boardLayer"))
       homeApp.innerHTML='<div id="boardLayer"></div><div id="overlayLayer"></div>';
@@ -15378,7 +15508,7 @@ function render(){
       :G.toast&&G.toast.text
       ?'<div class="toast" role="status">'+esc(G.toast.text)+"</div>"
       :"")+
-    overlayHTML();
+    overlayHTML()+(soundOpen?soundPanelHTML():"");
   var app=document.getElementById("app");
   if(!document.getElementById("boardLayer"))
     app.innerHTML='<div id="boardLayer"></div><div id="overlayLayer"></div>';
@@ -15412,6 +15542,22 @@ if(!IS_SIM){
     if(tutorial||homeOpen)return;
     /* 抽選フェーズのタップはスキップ操作そのものなので、演出スキップ扱いにしない */
     if(G&&G.busy&&G.phase!=="turnbanner"&&G.phase!=="draw"&&G.phase!=="dice"&&G.phase!=="draft"){G.fxSkip=true;G.skipTapAt=Date.now();}
+  });
+  /* 最初の操作で保留中の AudioContext を確実に目覚めさせる。
+     pointerdown だけでは再開が認められない端末（iOS Safari 等）が
+     あるため、touchend / click / キー操作でも同じアンロックを行い、
+     resume が完了した時点でもう一度 bgmSync を呼ぶ。これにより
+     「設定を一度OFF→ONしないと鳴らない」状態を避ける */
+  ["pointerdown","touchend","click","keydown"].forEach(function(ev){
+    document.addEventListener(ev,function(){
+      bgmUnlocked=true;
+      if(seCtx&&seCtx.state!=="running"){
+        var p=null;
+        try{p=seCtx.resume();}catch(e){}
+        if(p&&p.then)p.then(function(){bgmSync();});
+      }
+      bgmSync();
+    },true);
   });
   document.getElementById("app").addEventListener("click",function(e){
     var el=e.target.closest("[data-act]");
@@ -15499,6 +15645,17 @@ if(!IS_SIM){
       saveGame(); render(); return;
     }
     if(act==="home-shop"){homeShop=true;render();return;}
+    if(act==="open-sound"){soundOpen=true;render();return;}
+    if(act==="sound-close"){
+      if(el.classList.contains("overlay")&&e.target!==el)return;
+      soundOpen=false;render();return;
+    }
+    if(act==="sound-toggle-se"){
+      setSeMuted(!seMuted);render();
+      if(!seMuted)sePlace(false); /* ONに戻したら確認で1回鳴らす */
+      return;
+    }
+    if(act==="sound-toggle-bgm"){setBgmMuted(!bgmMuted);render();return;}
     if(act==="shop-close"){
       if(homeShop){homeShop=false;render();return;}
       if(G){G.overlay="menu";render();}
@@ -15568,10 +15725,6 @@ if(!IS_SIM){
     else if(act==="open-public-rules"){G.overlay="public-rules";render();}
     else if(act==="open-tutorial"){startTutorial(false);}
     else if(act==="toggle-recommend"){setRecommendOn(!recommendOn);render();}
-    else if(act==="toggle-se"){
-      setSeMuted(!seMuted); render();
-      if(!seMuted)sePlace(false); /* ONに戻したら確認で1回鳴らす */
-    }
     else if(act==="card-info"){
       var infoActor=el.getAttribute("data-side")==="player"
         ?G.player:G.enemy;
@@ -15604,6 +15757,24 @@ if(!IS_SIM){
       G.overlay=null;render();
     }
   });
+  /* サウンド設定の音量スライダー: ドラッグ中は再描画せず、音量と
+     ％表示だけをその場で更新する（再描画するとツマミを掴み直す
+     ことになるため）。離したときは「change」で確定する */
+  document.getElementById("app").addEventListener("input",function(e){
+    var t=e.target;
+    if(!t||!t.classList||!t.classList.contains("sound-slider"))return;
+    var v=(+t.value)/100;
+    if(t.getAttribute("data-vol")==="se")setSeVolume(v);
+    else setBgmVolume(v);
+    var pct=t.parentNode?t.parentNode.querySelector(".sound-pct"):null;
+    if(pct)pct.textContent=Math.round(v*100)+"%";
+  });
+  /* 効果音のスライダーを離したら、確認で1回鳴らす */
+  document.getElementById("app").addEventListener("change",function(e){
+    var t=e.target;
+    if(!t||!t.classList||!t.classList.contains("sound-slider"))return;
+    if(t.getAttribute("data-vol")==="se"&&!seMuted)sePlace(false);
+  });
   document.addEventListener("visibilitychange",function(){
     bgmSync(); /* 隠れたらBGMを止め、戻ったらホームでのみ再開する */
     if(document.visibilityState==="hidden"){
@@ -15633,6 +15804,13 @@ if(!IS_SIM){
      初回のチュートリアルは配布で1枚選んで自分のカードが
      盤面に出てから出す（chooseDealCard） */
   render();
+  /* 開いたら再生: 読み込み時点でもBGMの開始を試みる。自動再生が
+     許可される環境ではそのまま鳴り始め、制限される環境では
+     コンテキストが保留のまま待機し、最初の操作（上のジェスチャ
+     監視）で確実に鳴り始める */
+  bgmUnlocked=true;
+  seWarm();
+  bgmSync();
 }
 </script>
 </body>
