@@ -3635,6 +3635,14 @@ body{background-image:linear-gradient(var(--veil-bg),var(--veil-bg)),var(--tex-w
   font-size:21px;line-height:1.3;letter-spacing:.02em;color:var(--ink)}
 .home-bonus-story{margin:0;padding:0 10px;text-align:center;
   color:var(--sub-strong);font-size:12px;line-height:1.6;font-weight:700}
+/* ホーム最上段: 2つの遊び方を左右に並べる */
+.home-modes{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.home-btn.mode{justify-content:center;text-align:center}
+.home-btn.mode .home-label{flex:none}
+/* 魔改造ロトのサブ画面（シート） */
+.makai-actions{display:grid;gap:9px;margin-top:10px}
+.makai-sheet .stage-switch{margin:10px 0 0}
+.makai-sheet .home-bonus-story{margin:2px 0 2px}
 .home-minor-row{display:grid;grid-template-columns:1.1fr 1fr .9fr;gap:9px}
 .home-btn.minor{min-height:44px;font-size:13.5px;padding:7px 12px;
   background:transparent;color:var(--sub-strong)}
@@ -6570,13 +6578,13 @@ function seMinusEffect(){
   osc.start(t); osc.stop(t+0.36);
 }
 /* 戻るボタン専用の音を鳴らす操作（「戻る」と書かれたボタン類） */
-var BACK_SE_ACTS=["home-confirm-back","menu-back",
+var BACK_SE_ACTS=["home-confirm-back","menu-back","makai-back",
   "spec-password-back","tut-back","draft-hands-close"];
 /* スタート専用の音を鳴らす操作（始める／再戦／はじめる） */
 var START_SE_ACTS=["home-start-confirm","newgame-confirm","restart",
   "home-classic","classic-restart","stage-next","stage-intro-close"];
 /* クリック音を鳴らす選択系の操作（専用の効果音がある操作は除く） */
-var CLICK_SE_ACTS=["home-continue","home-omikuji","home-tutorial",
+var CLICK_SE_ACTS=["home-continue","home-omikuji","home-tutorial","home-makai",
   "stage-prev","stage-next",
   "open-home","omikuji-close","classic-auto","classic-history",
   "classic-home","open-menu",
@@ -7393,7 +7401,7 @@ var G=null, gameSeq=0;
    「続きから」を選ぶまで読み込まない。対戦中はメニューから
    戻れ、戻っている間は相手の操作・効果発生・ラウンド表示を
    止める（homeOpen を各タイマー／再生ループで見る） */
-var homeOpen=!IS_SIM, homeConfirm=false, homeSpec=false, homeOmikuji=false, homeShop=false;
+var homeOpen=!IS_SIM, homeConfirm=false, homeSpec=false, homeOmikuji=false, homeShop=false, homeMakai=false;
 /* ホームで選んだステージ（開始確認を挟む場合に保持する） */
 var homeStagePending=null;
 var homeFocusPending=!IS_SIM, tutorialAfterDeal=false;
@@ -12924,7 +12932,9 @@ function logLineHTML(e,extraCls){
      落書き顔、かもめは白い円筒に殴り描き風の正面顔（頭の面）
    - アヒルは正面顔（裏は後ろ姿）、マトリョーシカは正面の
      顔と花柄・裏はリボン結び
-   - サモワールは金の蓋を真上から見た面（裏は脚と蛇口の模様）、
+   - サモワールは円い面の中にサモワールそのものの正面姿
+     （丸い胴体・蓋と煙突・蛇口・左右の取っ手・脚、数字は胴体の
+     中央）、裏は湯気の渦と胴体のシルエット（後ろ姿）、
      氷の結晶は雪の結晶模様の氷の面（裏は結晶模様のみ）
    数字はSVG内のテキストとして描き、実際の駒の数字がそのまま
    入る（サンプル数字は存在しないので二重表示も起きない）。
@@ -13039,21 +13049,43 @@ function skinFrontArt(skinId,label){
       b+=skinNum(label,30,42.5,18,15.5,"#fdf3d8",
         "stroke:#5f1f0c;stroke-width:1.7;paint-order:stroke;stroke-linejoin:round;");
   }else if(skinId==="samovar"){
-    /* サモワールの頭（表）: 金色の蓋を真上から見た円い面。
-       外周の縁と彫りの輪、左右の小さな持ち手の丸み、中央は
-       つまみの輪に囲んだ数字 */
-    b='<circle cx="30" cy="30" r="28.5" fill="#d9a441"/>'+
-      '<circle cx="30" cy="30" r="28.5" fill="none" stroke="#9a6b14" stroke-width="1.6"/>'+
-      '<circle cx="3.4" cy="30" r="2.6" fill="#c08c2a" stroke="#9a6b14" stroke-width="1.1"/>'+
-      '<circle cx="56.6" cy="30" r="2.6" fill="#c08c2a" stroke="#9a6b14" stroke-width="1.1"/>'+
-      '<circle cx="30" cy="30" r="24.6" fill="none" stroke="#b57e10" stroke-width="2.4" stroke-dasharray="0.1 4.83" stroke-linecap="round"/>'+
-      '<circle cx="30" cy="30" r="21.5" fill="#e3b354" stroke="#b57e10" stroke-width="1.2"/>'+
-      '<path d="M13.5 21.5 A19.5 19.5 0 0 1 30 10.6 M46.5 38.5 A19.5 19.5 0 0 1 30 49.4" stroke="#f2cd7e" stroke-width="1.6" fill="none" opacity=".8"/>'+
-      '<ellipse cx="22" cy="18" rx="9" ry="4.2" fill="#f7dc96" opacity=".45" transform="rotate(-28 22 18)"/>';
+    /* サモワールの表: 円い面の中にサモワールそのものの正面姿。
+       濃い赤茶の地に真鍮色の本体（丸い胴体、上に蓋と煙突、
+       左右に取っ手、下部中央に蛇口、脚と受け台）。数字は
+       胴体の中央に大きく、薄い光の輪郭で地から浮かせる */
+    b='<circle cx="30" cy="30" r="28.5" fill="#74382a"/>'+
+      '<circle cx="30" cy="30" r="28.5" fill="none" stroke="#4e2318" stroke-width="1.6"/>'+
+      '<circle cx="30" cy="30" r="25" fill="none" stroke="#caa050" stroke-width="1" opacity=".75"/>'+
+      /* 煙突と蓋 */
+      '<circle cx="30" cy="6.2" r="1.5" fill="#e3b354" stroke="#8a5a10" stroke-width=".9"/>'+
+      '<rect x="28.4" y="7" width="3.2" height="4.4" rx="1" fill="#c08c2a" stroke="#8a5a10" stroke-width=".9"/>'+
+      '<path d="M23.8 14.4 L36.2 14.4 L34.4 10.9 L25.6 10.9 Z" fill="#e3b354" stroke="#8a5a10" stroke-width="1" stroke-linejoin="round"/>'+
+      '<ellipse cx="28" cy="12.2" rx="3.4" ry="1" fill="#f7dc96" opacity=".6"/>'+
+      /* 取っ手（左右）: 外側の輪と付け根の丸 */
+      '<path d="M18.7 24.2 C13.9 24.6 12.5 28.2 13.3 31.2 C13.9 33.7 16 35 18.5 34.7" fill="none" stroke="#8a5a10" stroke-width="2.4" stroke-linecap="round"/>'+
+      '<path d="M18.7 24.2 C13.9 24.6 12.5 28.2 13.3 31.2 C13.9 33.7 16 35 18.5 34.7" fill="none" stroke="#e3b354" stroke-width="1.2" stroke-linecap="round"/>'+
+      '<path d="M41.3 24.2 C46.1 24.6 47.5 28.2 46.7 31.2 C46.1 33.7 44 35 41.5 34.7" fill="none" stroke="#8a5a10" stroke-width="2.4" stroke-linecap="round"/>'+
+      '<path d="M41.3 24.2 C46.1 24.6 47.5 28.2 46.7 31.2 C46.1 33.7 44 35 41.5 34.7" fill="none" stroke="#e3b354" stroke-width="1.2" stroke-linecap="round"/>'+
+      /* 胴体 */
+      '<path d="M24 14.4 C20.6 18.8 18.2 23.6 18.2 29.6 C18.2 37.6 21.4 43.7 25.2 46.9 L34.8 46.9 C38.6 43.7 41.8 37.6 41.8 29.6 C41.8 23.6 39.4 18.8 36 14.4 Z" fill="#d9a441" stroke="#8a5a10" stroke-width="1.2"/>'+
+      '<path d="M20.2 22.6 Q30 25.6 39.8 22.6" stroke="#b57e10" stroke-width="1" fill="none" opacity=".75"/>'+
+      '<ellipse cx="24.3" cy="27.5" rx="2.5" ry="7.2" fill="#f7dc96" opacity=".5" transform="rotate(-8 24.3 27.5)"/>'+
+      '<circle cx="18.6" cy="24.4" r="1.25" fill="#e3b354" stroke="#8a5a10" stroke-width=".8"/>'+
+      '<circle cx="41.4" cy="24.4" r="1.25" fill="#e3b354" stroke="#8a5a10" stroke-width=".8"/>'+
+      /* 蛇口（胴体下部中央）: ハンドルの横棒と注ぎ口 */
+      '<path d="M27.4 37.4 h5.2" stroke="#8a5a10" stroke-width="1.7" stroke-linecap="round"/>'+
+      '<circle cx="27.2" cy="37.4" r=".95" fill="#e3b354" stroke="#8a5a10" stroke-width=".7"/>'+
+      '<circle cx="32.8" cy="37.4" r=".95" fill="#e3b354" stroke="#8a5a10" stroke-width=".7"/>'+
+      '<path d="M30 37.4 v2.2" stroke="#8a5a10" stroke-width="1.6"/>'+
+      '<circle cx="30" cy="40.6" r="1.9" fill="#c08c2a" stroke="#8a5a10" stroke-width=".9"/>'+
+      '<path d="M28.9 42.2 L29.3 45.8 L30.7 45.8 L31.1 42.2 Z" fill="#c08c2a" stroke="#8a5a10" stroke-width=".8" stroke-linejoin="round"/>'+
+      /* 脚と受け台 */
+      '<path d="M24.6 46.9 l-.8 3.5 h3.1 l-.5 -3.5 Z" fill="#c08c2a" stroke="#8a5a10" stroke-width=".9" stroke-linejoin="round"/>'+
+      '<path d="M35.4 46.9 l-.8 3.5 h3.1 l-.5 -3.5 Z" fill="#c08c2a" stroke="#8a5a10" stroke-width=".9" stroke-linejoin="round"/>'+
+      '<path d="M20.5 52.2 h19" stroke="#caa050" stroke-width="1.7" stroke-linecap="round"/>';
     if(label!==null&&label!==undefined)
-      b+='<circle class="skin-plate" cx="30" cy="30" r="16.5" fill="#f6cd6b" stroke="#9a6b14"/>'+
-        '<circle cx="30" cy="30" r="13.4" fill="none" stroke="#b57e10" stroke-width="1"/>'+
-        skinNum(label,30,30.5,23,19,"#7c5200");
+      b+=skinNum(label,30,29.8,23,19,"#5d3a00",
+        "stroke:rgba(247,220,150,.6);stroke-width:2.8;paint-order:stroke;stroke-linejoin:round;");
   }else if(skinId==="ice"){
     /* 氷の結晶の頭（表）: 淡い水色の氷の円い面に雪の結晶模様、
        数字は濃い青で中央に（薄い光の輪郭で模様から浮かせる） */
@@ -13147,25 +13179,34 @@ function skinBackArt(skinId,label){
       b+=skinNum(label,30,36,18,15.5,"#fdf3d8",
         "stroke:#5f1f0c;stroke-width:1.7;paint-order:stroke;stroke-linejoin:round;");
   }else if(skinId==="samovar"){
-    /* サモワールの底（裏）: 脚と蛇口を思わせる模様の円い面。
-       中央に蛇口（栓の丸・注ぎ口・しずく）、下の縁に沿って
-       4つの小さな脚 */
-    b='<circle cx="30" cy="30" r="28.5" fill="#c08c2a"/>'+
-      '<circle cx="30" cy="30" r="28.5" fill="none" stroke="#8a5f10" stroke-width="1.6"/>'+
-      '<circle cx="30" cy="30" r="23.8" fill="#cf9a35" stroke="#a8741a" stroke-width="1.2"/>'+
-      '<g fill="#a8741a">'+
-      '<path d="M12.5 44.5 l4.6 -1.6 1.1 4.4 a26 26 0 0 1 -4.9 1.4 Z"/>'+
-      '<path d="M43 42.9 l4.6 1.6 -0.8 4.3 a26 26 0 0 1 -4.9 -1.4 Z"/>'+
-      '<path d="M22.5 49.6 l4.8 -.5 .5 4.4 a26 26 0 0 1 -5.3 -.3 Z"/>'+
-      '<path d="M32.7 49.1 l4.8 .5 -.2 4.2 a26 26 0 0 1 -5.3 -.3 Z"/></g>'+
-      '<circle cx="30" cy="17.5" r="3.4" fill="#a8741a"/>'+
-      '<circle cx="30" cy="17.5" r="1.7" fill="#e3b354"/>'+
-      '<path d="M27.2 20.5 h5.6 l-.9 5.2 h-3.8 Z" fill="#a8741a"/>'+
-      '<path d="M28.1 25.7 h3.8 l2.9 2.6 c.9.8.3 2.2 -.9 2.2 h-7.8 c-1.2 0-1.8-1.4-.9-2.2 Z" fill="#a8741a"/>'+
-      '<path d="M30 33.2 c1.9 2.6 2.8 4.3 2.8 5.9 a2.8 2.8 0 1 1 -5.6 0 c0-1.6.9-3.3 2.8-5.9 Z" fill="#8fc6de" stroke="#5f97b5" stroke-width=".9"/>';
+    /* サモワールの裏: 後ろ姿。表と同じ地に、煙突の左右から
+       立ちのぼる湯気の渦と、蛇口のない胴体のシルエット
+       （少し濃い真鍮色、彫りの帯2本、取っ手と脚） */
+    b='<circle cx="30" cy="30" r="28.5" fill="#683126"/>'+
+      '<circle cx="30" cy="30" r="28.5" fill="none" stroke="#46200f" stroke-width="1.6"/>'+
+      '<circle cx="30" cy="30" r="25" fill="none" stroke="#caa050" stroke-width="1" opacity=".6"/>'+
+      /* 湯気の渦（左右） */
+      '<path d="M19.8 14.6 C16.4 14.1 15.2 11.6 16.3 9.5 C17.3 7.6 20 7.3 21.2 8.9 C22.2 10.3 21.3 12.2 19.7 12.1" fill="none" stroke="#f2d8a8" stroke-width="1.5" stroke-linecap="round" opacity=".9"/>'+
+      '<path d="M40.2 14.6 C43.6 14.1 44.8 11.6 43.7 9.5 C42.7 7.6 40 7.3 38.8 8.9 C37.8 10.3 38.7 12.2 40.3 12.1" fill="none" stroke="#f2d8a8" stroke-width="1.5" stroke-linecap="round" opacity=".9"/>'+
+      /* 煙突と蓋 */
+      '<circle cx="30" cy="6.2" r="1.5" fill="#c9973a" stroke="#7c5200" stroke-width=".9"/>'+
+      '<rect x="28.4" y="7" width="3.2" height="4.4" rx="1" fill="#b57e10" stroke="#7c5200" stroke-width=".9"/>'+
+      '<path d="M23.8 14.4 L36.2 14.4 L34.4 10.9 L25.6 10.9 Z" fill="#c9973a" stroke="#7c5200" stroke-width="1" stroke-linejoin="round"/>'+
+      /* 取っ手（後ろから見た輪） */
+      '<path d="M18.7 24.2 C13.9 24.6 12.5 28.2 13.3 31.2 C13.9 33.7 16 35 18.5 34.7" fill="none" stroke="#7c5200" stroke-width="2.2" stroke-linecap="round"/>'+
+      '<path d="M41.3 24.2 C46.1 24.6 47.5 28.2 46.7 31.2 C46.1 33.7 44 35 41.5 34.7" fill="none" stroke="#7c5200" stroke-width="2.2" stroke-linecap="round"/>'+
+      /* 胴体（蛇口なし、彫りの帯2本） */
+      '<path d="M24 14.4 C20.6 18.8 18.2 23.6 18.2 29.6 C18.2 37.6 21.4 43.7 25.2 46.9 L34.8 46.9 C38.6 43.7 41.8 37.6 41.8 29.6 C41.8 23.6 39.4 18.8 36 14.4 Z" fill="#c08c2a" stroke="#7c5200" stroke-width="1.2"/>'+
+      '<path d="M20.2 22.6 Q30 25.6 39.8 22.6" stroke="#96690c" stroke-width="1.1" fill="none"/>'+
+      '<path d="M19.9 38.5 Q30 41.5 40.1 38.5" stroke="#96690c" stroke-width="1.1" fill="none"/>'+
+      '<ellipse cx="24.3" cy="28" rx="2.4" ry="6.8" fill="#e8bc62" opacity=".45" transform="rotate(-8 24.3 28)"/>'+
+      /* 脚と受け台 */
+      '<path d="M24.6 46.9 l-.8 3.5 h3.1 l-.5 -3.5 Z" fill="#b57e10" stroke="#7c5200" stroke-width=".9" stroke-linejoin="round"/>'+
+      '<path d="M35.4 46.9 l-.8 3.5 h3.1 l-.5 -3.5 Z" fill="#b57e10" stroke="#7c5200" stroke-width=".9" stroke-linejoin="round"/>'+
+      '<path d="M20.5 52.2 h19" stroke="#caa050" stroke-width="1.7" stroke-linecap="round"/>';
     if(label!==null&&label!==undefined)
-      b+='<circle class="skin-plate" cx="30" cy="30" r="15" fill="#f6cd6b" stroke="#9a6b14"/>'+
-        skinNum(label,30,30.5,23,19,"#7c5200");
+      b+=skinNum(label,30,29.8,23,19,"#4a2d00",
+        "stroke:rgba(242,216,168,.6);stroke-width:2.8;paint-order:stroke;stroke-linejoin:round;");
   }else if(skinId==="ice"){
     /* 氷の結晶の底（裏）: 結晶模様のみの円い面。
        大きい結晶1つと、隅に小さい結晶を2つ */
@@ -14024,7 +14065,7 @@ function publicRulesOverlayHTML(){
       '<p>魔改造版は<b>全'+CFG.maxRounds+'ラウンド</b>で、終了時点で多く稼いだ方の勝ちです。同額なら決着がつくまで延長ラウンドを続けます。真ん中のお金メーターが今の金額で、左が相手、右があなたです。完全一致で'+rub(CFG.exactScore)+'、<b>列完成で'+rub(CFG.rowScore)+'</b>が基礎の儲けで、列完成時には役の上乗せも入り、カード効果でも儲けが増えます。列をそろえられるかが勝負の中心です。</p>'+
       '<p>開始時は候補3枚から1枚選んで対戦開始（相手も同じ）。手札は1枚から始まり、上限はラウンド2で2枚、ラウンド3以降'+CFG.maxCards+'枚に増えます。進行は自動で保存されます。</p>'+
       '<h3>ステージ</h3>'+
-      '<p>魔改造版は<b>全'+STAGES.length+'ステージ</b>制で、ステージごとに相手が固定です。相手はステージごとに初期資金ボーナスを持ちます（'+STAGES.map(function(s,i){return "STAGE "+(i+1)+" "+s.ru+" +"+s.bonus+"₽";}).join("／")+'）。<b>勝つと次のステージが解禁</b>され、負けても進行（ステージ解禁・解禁済みカード）は保持されたまま、同じステージに再挑戦できます。クリア済みステージは、ホームのステージ表示の ‹ › で切り替えて遊び直せます（未解禁のステージには切り替えられません）。</p>'+
+      '<p>魔改造版は<b>全'+STAGES.length+'ステージ</b>制で、ステージごとに相手が固定です。相手はステージごとに初期資金ボーナスを持ちます（'+STAGES.map(function(s,i){return "STAGE "+(i+1)+" "+s.ru+" +"+s.bonus+"₽";}).join("／")+'）。<b>勝つと次のステージが解禁</b>され、負けても進行（ステージ解禁・解禁済みカード）は保持されたまま、同じステージに再挑戦できます。クリア済みステージは、ホームの「魔改造ロト」ボタンで開く画面のステージ表示の ‹ › で切り替えて遊び直せます（未解禁のステージには切り替えられません）。</p>'+
       '<h3>相手の専用カードと山札の傾向</h3>'+
       '<p>相手の山札はあなたの山札とは別に組まれていて、相手ごとに<b>専用カードが1種</b>だけ入り、通常カードの構成にも傾向があります。専用カードは相手の山札にだけ入り、<b>あなたの山札・配布・補充候補には入りません</b>。相手が専用カードを持っているときは、盤面の相手カードの効果表示（見出しの「効果」）でそのまま確認できます。</p>'+
       '<ul>'+
@@ -14524,7 +14565,7 @@ function classicGoHome(){
   saveClassic();
   classicShowIntro=false;
   classicOpen=false;
-  homeOpen=true;homeConfirm=false;homeSpec=false;homeOmikuji=false;
+  homeOpen=true;homeConfirm=false;homeSpec=false;homeOmikuji=false;homeMakai=false;
   homeFocusPending=true;
   render();
 }
@@ -14913,11 +14954,11 @@ function omikujiOverlayHTML(){
 }
 
 /* ===== スタート画面（ホーム） =====
-   入口は、上の方に本編の魔改造ロト（ボタン／続きから・
-   ステージ表示・ポイントと駒ショップ・チュートリアル・効果音）、
-   下の方に「おまけ」の区切りの下へ、伝統的なロシアンロト
-   （はじめる）とおみくじだけ（仕様書は対戦中
-   メニューの中だけ）。
+   入口は、2つの遊び方を左右に並べたボタンだけ（左=魔改造ロト、
+   右=ふつうのロト）。その下にポイント表示と駒ショップ、
+   チュートリアル・効果音、おみくじを置く（仕様書は対戦中
+   メニューの中だけ）。魔改造ロトのボタンは対戦を始めず、
+   サブ画面（続きから／はじめから／ステージ選択）を開く。
    見たら分かる説明文は置かない。保存は「続きから」を
    選ぶまで読み込まないので、ホームで待っている間に対戦が進む
    ことはない。対戦中はメニューから戻れ、その間は進行を止める */
@@ -15010,6 +15051,39 @@ function shopOverlayHTML(){
     '<div class="sheet-foot"><button class="btn" data-act="shop-close" '+
     'style="flex:none;padding:8px 26px">閉じる</button></div></div></div>';
 }
+/* 魔改造ロトのサブ画面: ホームの「魔改造ロト」ボタンで開く。
+   ここで「続きから」「はじめから」とステージ選択
+   （従来の ‹ › 切替、クリア済み＋現在のステージまで）を選ぶ。
+   ポイント表示と駒ショップはホーム側に残してある */
+function makaiOverlayHTML(){
+  var save=peekSave();
+  var cont="";
+  if(save){
+    var roundText=save.round>CFG.maxRounds
+      ?"延長 ROUND "+save.round:"ROUND "+save.round+"/"+CFG.maxRounds;
+    cont='<button class="btn home-btn bonus" data-act="home-continue">'+
+      '<span class="home-label">続きから'+
+      '<small>'+"STAGE "+((save.stageIndex||0)+1)+"・"+roundText+"・あなた "+rub(save.player)+
+      "／相手"+(save.foeName&&save.foeName!=="相手"?" "+esc(save.foeName):"")+
+      " "+rub(save.enemy)+
+      "</small></span></button>";
+  }
+  return '<div class="overlay" role="dialog" aria-modal="true" '+
+    'aria-label="魔改造ロト">'+
+    '<div class="sheet menu-sheet makai-sheet"><div class="sheet-head">'+
+    '<h2>魔改造ロトβ版</h2>'+
+    '<button class="btn sheet-close" data-act="makai-back">戻る</button></div>'+
+    '<div class="sheet-body">'+
+    '<p class="home-bonus-story">不運のヤーコフは、ふつうのロトに負け続けた。'+
+    '「魔改造しまさぁ」と作ったのが、このロト。</p>'+
+    '<div class="makai-actions">'+cont+
+    '<button class="btn home-btn bonus" data-act="home-start">'+
+    '<span class="home-label">はじめから</span></button></div>'+
+    stageSwitchHTML()+
+    "</div>"+
+    '<div class="sheet-foot"><button class="btn" data-act="makai-back" '+
+    'style="flex:none;padding:8px 26px">戻る</button></div></div></div>';
+}
 function homeHTML(){
   var save=peekSave();
   /* 普通のロトの続き表示: メモリに状態がなければ自動保存から数える */
@@ -15029,17 +15103,6 @@ function homeHTML(){
     (standalone?"/standalone":"")+
     (classicDrawn!==null?"/classic"+classicDrawn:"");
   if(homeHTMLCache&&homeHTMLKey===key)return homeHTMLCache;
-  var cont="";
-  if(save){
-    var roundText=save.round>CFG.maxRounds
-      ?"延長 ROUND "+save.round:"ROUND "+save.round+"/"+CFG.maxRounds;
-    cont='<button class="btn home-btn bonus" data-act="home-continue">'+
-      '<span class="home-label">'+(save.active?"魔改造ロトに戻る":"魔改造ロトの続きから")+
-      '<small>'+"STAGE "+((save.stageIndex||0)+1)+"・"+roundText+"・あなた "+rub(save.player)+
-      "／相手"+(save.foeName&&save.foeName!=="相手"?" "+esc(save.foeName):"")+
-      " "+rub(save.enemy)+
-      "</small></span></button>";
-  }
   homeHTMLCache='<div class="home-screen"><main class="home-panel" '+
     'aria-label="スタート画面">'+
     '<div class="home-cloth" aria-hidden="true">'+
@@ -15051,20 +15114,22 @@ function homeHTML(){
     '<span class="home-title-sub">ロシアンロトシミュレーター</span>'+
     "</h1>"+
     '<nav class="home-menu" aria-label="スタートメニュー">'+
-    /* 並びは v0.29.0 で反転: 上が本編の魔改造ロト（続きから・
-       ステージ表示・ポイントと駒ショップ・チュートリアル・
-       効果音）、下が「おまけ」の区切りの下に伝統的なロシアン
-       ロト（はじめる）とおみくじ。
-       ボタンの下の説明文はホームには出さない（「山札は…」等）。
-       例外は「はじめる」の「ロシアの伝統的な遊び」だけ残す。
-       再開の状態表示（続きから・引いた駒数）は従来どおり出す */
-    cont+
-    '<h2 class="home-makai-heading">魔改造ロトβ版</h2>'+
-    '<button class="btn home-btn bonus" data-act="home-start">'+
-    '<span class="home-label">はじめる</span></button>'+
-    '<p class="home-bonus-story">不運のヤーコフは、ふつうのロトに負け続けた。'+
-    '「魔改造しまさぁ」と作ったのが、このロト。</p>'+
-    stageSwitchHTML()+
+    /* 最上段は2つの遊び方を左右に並べる（左=魔改造ロト、
+       右=ふつうのロト）。魔改造ロトはサブ画面を開くだけで、
+       対戦開始はサブ画面の「はじめから／続きから」。
+       ポイントと駒ショップ、チュートリアル・効果音、おみくじは
+       ホームに残す。ボタンの下の説明文はホームには出さない
+       （「山札は…」等）。再開の状態表示（引いた駒数）は出す */
+    '<div class="home-modes">'+
+    '<button class="btn home-btn bonus mode" data-act="home-makai">'+
+    '<span class="home-label">魔改造ロト<small>β版</small></span></button>'+
+    '<button class="btn home-btn primary mode" data-act="home-classic">'+
+    '<span class="home-label">ふつうのロト<small>'+
+    (classicDrawn!==null
+      ?"続きから・引いた駒"+classicDrawn+"個"
+      :"ロシアの伝統的なゲーム")+
+    "</small></span></button>"+
+    "</div>"+
     '<div class="home-points"><span class="home-points-label">ポイント</span>'+
     '<span class="home-points-value">'+pointsBalance+'pt</span>'+
     '<button class="btn home-shop-btn" data-act="home-shop">駒ショップ</button></div>'+
@@ -15076,13 +15141,6 @@ function homeHTML(){
     '<span class="home-label">効果音</span>'+
     '<span class="home-state">'+(seMuted?"OFF":"ON")+"</span></button>"+
     "</div>"+
-    '<div class="home-bonus" aria-hidden="true"><span>おまけ</span></div>'+
-    '<button class="btn home-btn primary" data-act="home-classic">'+
-    '<span class="home-label">ふつうのロト<small>'+
-    (classicDrawn!==null
-      ?"続きから・引いた駒"+classicDrawn+"個"
-      :"ロシアの伝統的なゲーム")+
-    "</small></span></button>"+
     '<button class="btn home-btn omikuji" data-act="home-omikuji">'+
     '<span class="home-label">おみくじ</span></button>'+
     "</nav>"+
@@ -15127,7 +15185,7 @@ function startStageGame(idx){
   if(G&&G.dealTimer)clearTimeout(G.dealTimer);
   clearDrawTimer(); clearDraftTimer();
   classicStopAuto(); classicOpen=false;
-  homeOpen=false; homeConfirm=false; homeSpec=false; homeOmikuji=false; homeShop=false;
+  homeOpen=false; homeConfirm=false; homeSpec=false; homeOmikuji=false; homeShop=false; homeMakai=false;
   clearSave();
   newGame(idx);
 }
@@ -15267,7 +15325,8 @@ function render(){
     var homeOver=homeConfirm?homeConfirmHTML()
       :(homeShop?shopOverlayHTML()
       :(homeOmikuji?omikujiOverlayHTML()
-      :(homeSpec?(homeSpecUnlocked?specOverlayHTML(true):specPasswordOverlayHTML()):"")));
+      :(homeSpec?(homeSpecUnlocked?specOverlayHTML(true):specPasswordOverlayHTML())
+      :(homeMakai?makaiOverlayHTML():""))));
     var homeApp=document.getElementById("app");
     if(!document.getElementById("boardLayer"))
       homeApp.innerHTML='<div id="boardLayer"></div><div id="overlayLayer"></div>';
@@ -15279,7 +15338,7 @@ function render(){
       document.getElementById("overlayLayer").innerHTML=homeOver;
       lastOverlayHTML=homeOver;
     }
-    if(homeFocusPending&&!homeConfirm&&!homeSpec&&!homeOmikuji&&!homeShop){
+    if(homeFocusPending&&!homeConfirm&&!homeSpec&&!homeOmikuji&&!homeShop&&!homeMakai){
       homeFocusPending=false;
       var homeBtn=document.querySelector(
         '[data-act="home-classic"]');
@@ -15363,8 +15422,10 @@ if(!IS_SIM){
       if(peekSave())seClick(); else seStart();
     }
     else if(CLICK_SE_ACTS.indexOf(act)>=0)seClick();
+    if(act==="home-makai"){homeMakai=true;render();return;}
+    if(act==="makai-back"){homeMakai=false;render();return;}
     if(act==="home-continue"){
-      homeOpen=false; homeConfirm=false; homeSpec=false;
+      homeOpen=false; homeConfirm=false; homeSpec=false; homeMakai=false;
       if(G&&!G.over)render();
       else if(!loadGame())newGame();
       return;
@@ -15428,7 +15489,7 @@ if(!IS_SIM){
     if(act==="open-home"){
       if(G)G.overlay=null;
       classicStopAuto(); classicOpen=false;
-      homeOpen=true; homeConfirm=false; homeSpec=false; homeOmikuji=false; homeShop=false;
+      homeOpen=true; homeConfirm=false; homeSpec=false; homeOmikuji=false; homeShop=false; homeMakai=false;
       homeFocusPending=true;
       saveGame(); render(); return;
     }
