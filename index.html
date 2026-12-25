@@ -4986,19 +4986,18 @@ h1,h2,
   flex:1;border-top:2px solid var(--gold)}
 .home-title-rule i{display:block;flex:none;width:8px;height:8px;
   background:var(--gold);transform:rotate(45deg)}
-/* かもめマーク: 題字「ЛОТО」の真上に置く小さな紋章風シンボル。
-   両翼は金の線、体と頭も金、くちばしだけ題字と同じ赤で差す。
-   帝政ロシア風の金＋赤の意匠に合わせ、大きさは題字の幅の
-   1/3ほどに抑えて画面を圧迫しない */
+/* かもめマーク: 題字「ЛОТО」の真上に置く小さなシンボル。
+   絵文字くらいの単純さのピクトグラム風: 白い体と翼、灰色の
+   翼の陰、オレンジのくちばし、黒い目。細かい描き込みはせず、
+   一目でかもめと分かる形だけにする。白が地色に溶けないよう
+   輪郭はスレートグレーの細線で引く */
 .home-seagull{display:flex;justify-content:center;line-height:0}
 .home-seagull svg{width:56px;height:25px;display:block;overflow:visible}
-.home-seagull .gull-wing{fill:none;stroke:var(--gold);
-  stroke-width:2.4;stroke-linecap:round}
-.home-seagull .gull-wing-inner{stroke-width:1.3;opacity:.7}
-.home-seagull .gull-tail{fill:none;stroke:var(--gold);
-  stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
-.home-seagull .gull-body{fill:var(--gold)}
-.home-seagull .gull-beak{fill:var(--accent)}
+.home-seagull .gull-wing-far{fill:#d9dee2}
+.home-seagull .gull-body{fill:#fff;stroke:#5a6672;stroke-width:1.6;
+  stroke-linejoin:round}
+.home-seagull .gull-beak{fill:#f39c2c}
+.home-seagull .gull-eye{fill:#333a40}
 .home-title-sub{display:block;white-space:nowrap;
   font-family:"Yuji Syuku","Kaisei Decol","Hiragino Mincho ProN","Yu Mincho",serif;
   font-weight:400;font-size:clamp(14px,4.3vw,18px);line-height:1.35;
@@ -15310,14 +15309,12 @@ function homeHTML(){
     '<h1 class="home-title">'+
     '<span class="home-seagull" aria-hidden="true">'+
     '<svg viewBox="0 0 64 28" fill="none" aria-hidden="true">'+
-    '<path class="gull-wing" d="M3 7C15 1 26 4 31 12"/>'+
-    '<path class="gull-wing" d="M61 7C49 1 38 4 33 12"/>'+
-    '<path class="gull-wing gull-wing-inner" d="M9 14c7-4.5 15-4 21 1"/>'+
-    '<path class="gull-wing gull-wing-inner" d="M55 14c-7-4.5-15-4-21 1"/>'+
-    '<path class="gull-body" d="M32 10c-1.8 2-2.6 5-2.2 8.2.2 1.8 1 3.4 2.2 4.8 1.2-1.4 2-3 2.2-4.8.4-3.2-.4-6.2-2.2-8.2Z"/>'+
-    '<circle class="gull-body" cx="32" cy="9" r="2.6"/>'+
-    '<path class="gull-beak" d="M32 11.2 30.7 14h2.6L32 11.2Z"/>'+
-    '<path class="gull-tail" d="M29.5 22.8 32 25.6 34.5 22.8"/>'+
+    '<path class="gull-body" d="M3 6C12 3.5 21 6.5 27.5 12c.8-3.2 2.3-6.2 4.5-6.2 2.2 0 3.7 3 4.5 6.2C43 6.5 52 3.5 61 6c-8.5 5.5-16.5 10-23.5 13.8-.7 2.2-1.7 4.2-2.9 5.8L32 23.4l-2.6 2.2c-1.2-1.6-2.2-3.6-2.9-5.8C19.5 16 11.5 11.5 3 6Z"/>'+
+    '<path class="gull-wing-far" d="M25.5 15C20 10.8 14.5 8.8 9.5 9.3c5 2.7 10 6 14.5 8.3.8-.8 1.2-1.7 1.5-2.6Z"/>'+
+    '<path class="gull-wing-far" d="M38.5 15c5.5-4.2 11-6.2 16-5.7-5 2.7-10 6-14.5 8.3-.8-.8-1.2-1.7-1.5-2.6Z"/>'+
+    '<path class="gull-beak" d="M30.1 10.8h3.8L32 14l-1.9-3.2Z"/>'+
+    '<circle class="gull-eye" cx="30.2" cy="8.8" r=".95"/>'+
+    '<circle class="gull-eye" cx="33.8" cy="8.8" r=".95"/>'+
     "</svg></span>"+
     '<span class="home-title-main" lang="ru">ЛОТО</span>'+
     '<span class="home-title-rule" aria-hidden="true"><i></i></span>'+
