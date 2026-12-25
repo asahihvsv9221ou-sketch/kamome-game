@@ -6342,6 +6342,8 @@ function setSeMuted(muted){
   seMuted=!!muted;
   try{localStorage.setItem(SE_KEY,seMuted?"1":"0");}
   catch(e){}
+  /* BGMは効果音設定と連動する（OFFなら止め、ONならホームでのみ再開） */
+  if(typeof bgmSync==="function")bgmSync();
 }
 var seCtx=null,seMaster=null,seNoiseBuf=null;
 function seAudio(){
@@ -6600,6 +6602,119 @@ function seGameEnd(kind){
   }else{
     seTone(0,784,0.16,0.4); seTone(0.16,784,0.16,0.55);
   }
+}
+/* ===== ホームBGM: ユーザーの自作曲「My Song 44」の解析データをもとに、
+   音源ファイルを使わず Web Audio で合成してループ再生する。
+   108 BPM・8分音符32ステップ＝4小節。低音は各ステップのルート、
+   和音はステップごとのアルペジオ音（MIDIノート番号）。
+   再生はホーム画面だけ。効果音と同じ AudioContext／マスターを共有し、
+   効果音OFF（seMuted）なら鳴らさない。開始はブラウザの自動再生制限に
+   合わせて、最初のタップ（pointerdown）以降に限る ===== */
+var BGM_BASS=[45,45,40,40,45,45,40,40,45,45,40,40,45,39,40,40,
+  45,39,40,40,45,39,40,44,45,39,40,44,45,39,45,45];
+var BGM_CHORDS={
+  1:[48,52,57],2:[52],3:[48,52,57],5:[48,52,57],6:[52],7:[48,52,57],
+  9:[53,57,62],11:[53,57,62],13:[53,57,62],15:[53,57,62],
+  17:[56,59,62],19:[56,59,64],20:[64],21:[52,59,64],23:[56,59],
+  24:[57],25:[52],26:[52,57],
+  28:[48,52,57,64],29:[48,52,57],30:[48,52,57,60],31:[49]};
+var BGM_STEP_DUR=60/108/2; /* 8分音符1ステップの長さ（秒） */
+var bgmTimer=null,bgmStarted=false,bgmUnlocked=false;
+var bgmStep=0,bgmNextTime=0,bgmGain=null;
+function bgmFreq(midi){return 440*Math.pow(2,(midi-69)/12);}
+/* BGM専用の音量段。効果音マスター（0.45）の下にぶら下げ、控えめにする */
+function bgmEnsureGain(){
+  if(!seCtx||!seMaster)return false;
+  if(!bgmGain){
+    bgmGain=seCtx.createGain();
+    bgmGain.gain.value=0.6;
+    bgmGain.connect(seMaster);
+  }
+  return true;
+}
+/* 低音: 三角波＋サインの胴鳴りをローパスで丸めた、柔らかい音 */
+function bgmBassNote(midi,t){
+  var ctx=seCtx,freq=bgmFreq(midi),dur=BGM_STEP_DUR*0.96;
+  var lp=ctx.createBiquadFilter(); lp.type="lowpass";
+  lp.frequency.value=520; lp.Q.value=0.4;
+  lp.connect(bgmGain);
+  var g=ctx.createGain();
+  g.gain.setValueAtTime(0.0001,t);
+  g.gain.exponentialRampToValueAtTime(0.42,t+0.02);
+  g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+  g.connect(lp);
+  var osc=ctx.createOscillator(); osc.type="triangle";
+  osc.frequency.value=freq;
+  osc.connect(g); osc.start(t); osc.stop(t+dur+0.02);
+  var sub=ctx.createOscillator(); sub.type="sine";
+  sub.frequency.value=freq;
+  var sg=ctx.createGain();
+  sg.gain.setValueAtTime(0.0001,t);
+  sg.gain.exponentialRampToValueAtTime(0.2,t+0.02);
+  sg.gain.exponentialRampToValueAtTime(0.001,t+dur);
+  sub.connect(sg); sg.connect(lp);
+  sub.start(t); sub.stop(t+dur+0.02);
+}
+/* 和音: 短く減衰する撥弦風の音。和音の各音はわずかにずらして弾く */
+function bgmPluck(midi,t){
+  var ctx=seCtx,freq=bgmFreq(midi),dur=0.27;
+  var lp=ctx.createBiquadFilter(); lp.type="lowpass";
+  lp.frequency.value=2300; lp.Q.value=0.4;
+  lp.connect(bgmGain);
+  var g=ctx.createGain();
+  g.gain.setValueAtTime(0.0001,t);
+  g.gain.exponentialRampToValueAtTime(0.2,t+0.012);
+  g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+  g.connect(lp);
+  var osc=ctx.createOscillator(); osc.type="triangle";
+  osc.frequency.value=freq;
+  osc.connect(g); osc.start(t); osc.stop(t+dur+0.02);
+  var osc2=ctx.createOscillator(); osc2.type="sine";
+  osc2.frequency.value=freq*2;
+  var g2=ctx.createGain();
+  g2.gain.setValueAtTime(0.0001,t);
+  g2.gain.exponentialRampToValueAtTime(0.05,t+0.01);
+  g2.gain.exponentialRampToValueAtTime(0.001,t+dur*0.5);
+  osc2.connect(g2); g2.connect(lp);
+  osc2.start(t); osc2.stop(t+dur+0.02);
+}
+function bgmScheduleStep(step,t){
+  bgmBassNote(BGM_BASS[step],t);
+  var chord=BGM_CHORDS[step];
+  if(chord)for(var i=0;i<chord.length;i++)
+    bgmPluck(chord[i],t+i*0.018);
+}
+/* 先読みスケジューラ: 少し先まで予約し、32ステップでループする */
+function bgmTick(){
+  if(!bgmStarted||!seCtx)return;
+  while(bgmNextTime<seCtx.currentTime+0.3){
+    bgmScheduleStep(bgmStep,bgmNextTime);
+    bgmNextTime+=BGM_STEP_DUR;
+    bgmStep=(bgmStep+1)%32;
+  }
+}
+function bgmStart(){
+  if(bgmStarted||seMuted||IS_SIM)return;
+  if(!seAudio())return;
+  if(!bgmEnsureGain())return;
+  bgmStarted=true;
+  bgmStep=0;
+  bgmNextTime=seCtx.currentTime+0.06;
+  bgmTimer=setInterval(bgmTick,90);
+  bgmTick();
+}
+function bgmStop(){
+  if(bgmTimer){clearInterval(bgmTimer);bgmTimer=null;}
+  bgmStarted=false;
+  bgmStep=0;
+  /* 鳴らす音はどれも0.3秒以内に減衰するので、止めれば自然に消える */
+}
+/* ホーム表示中・効果音ON・タップ済み・画面が見えている、の全部が
+   そろったときだけ鳴らす。画面遷移のたびに render から呼ばれる */
+function bgmSync(){
+  var want=(typeof homeOpen!=="undefined")&&homeOpen&&!seMuted&&
+    bgmUnlocked&&document.visibilityState!=="hidden";
+  if(want)bgmStart(); else bgmStop();
 }
 /* 相手の名前: 『かもめ』最終場（第四幕の終わり、ロトのあとの
    場面）にいる人物から、対戦ごとにランダムで選ぶ。最終場にいるのは
@@ -15132,6 +15247,7 @@ var lastBoardHTML=null,lastOverlayHTML=null;
 var currentPlacementRecs={cells:{},discard:false};
 function render(){
   if(IS_SIM)return;
+  bgmSync(); /* ホームを離れたらBGMを止め、ホームなら（タップ後）鳴らす */
   if(classicOpen&&classic){
     var classicApp=document.getElementById("app");
     if(!document.getElementById("boardLayer"))
@@ -15225,6 +15341,8 @@ function render(){
 if(!IS_SIM){
   document.getElementById("app").addEventListener("pointerdown",function(e){
     seWarm(); /* 効果音の AudioContext をタップのうちに用意・再開する */
+    /* 自動再生制限対策: 最初のタップを合図にホームBGMの再生を許可する */
+    bgmUnlocked=true; bgmSync();
     /* ログ・メニュー等のボタンを押したときは早送りにしない */
     if(e.target&&e.target.closest&&e.target.closest("button,[data-act]"))return;
     /* チュートリアル中のタップは説明の操作だけ。演出スキップ扱いにしない */
@@ -15424,6 +15542,7 @@ if(!IS_SIM){
     }
   });
   document.addEventListener("visibilitychange",function(){
+    bgmSync(); /* 隠れたらBGMを止め、戻ったらホームでのみ再開する */
     if(document.visibilityState==="hidden"){
       /* 普通のロトの自動抽選は、見ていない間は止める */
       if(classic&&classic.auto){classicStopAuto();if(classicOpen)render();}
