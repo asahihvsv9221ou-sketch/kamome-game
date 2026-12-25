@@ -2021,21 +2021,19 @@ button.cell.fillable.exact{border:2.5px solid var(--gold)}
    丸く切り抜いて出す。相手エリアの高さは変えないため、大きさは
    従来のSVGアイコン（32px）とほぼ同じ36pxに収める。顔が大きい
    構図の画像なので、この大きさでも判別できる */
-.foe-face{width:36px;height:36px;border-radius:50%;object-fit:cover;
-  object-position:50% 28%;flex:none;display:block;
+.foe-face{width:36px;height:36px;border-radius:50%;flex:none;display:block;
   border:1.5px solid var(--gold);background:var(--cell-blank);
   box-shadow:0 1px 3px rgba(0,0,0,.3)}
 /* ステージ開始時の紹介ポップアップ: 肖像を大きめに出す */
 .stage-intro-sheet{max-width:400px;text-align:center}
-.stage-intro-face{width:136px;height:136px;border-radius:50%;object-fit:cover;
-  object-position:50% 26%;border:3px solid var(--gold);display:block;
+.stage-intro-face{width:136px;height:136px;border-radius:50%;
+  border:3px solid var(--gold);display:block;
   margin:4px auto 10px;background:var(--cell-blank);
   box-shadow:0 3px 12px rgba(0,0,0,.3)}
 .stage-intro-num{font-family:"Zen Maru Gothic",sans-serif;font-weight:900;
   font-size:13px;letter-spacing:.22em;color:var(--gold-ink)}
 .stage-intro-name{font-family:"Zen Maru Gothic",sans-serif;font-weight:900;
   font-size:24px;margin:2px 0 0}
-.stage-intro-ru{font-size:14px;color:var(--sub-strong);margin-top:1px}
 .stage-intro-bonus{margin:10px 0 2px;font-weight:700;font-size:14px}
 .stage-intro-note{color:var(--sub);font-size:12.5px;line-height:1.6;margin:4px 0 0}
 /* 結果画面のステージ行 */
@@ -2044,36 +2042,89 @@ button.cell.fillable.exact{border:2.5px solid var(--gold)}
   background:var(--gold-bg);color:var(--gold-ink);
   font-family:"Zen Maru Gothic",sans-serif;font-weight:900;font-size:15px}
 .stage-result-note small{display:block;margin-top:2px;font-size:12px;font-weight:700}
-/* (CSSはスタイル側。生成関数は stageSelectHTML) */
-.stage-select{padding:2px 16px 4px;text-align:left}
-.stage-select-head{display:flex;align-items:baseline;gap:8px;
-  font-family:"Zen Maru Gothic",sans-serif;font-weight:900;font-size:14px;
-  margin:8px 2px 7px}
-.stage-select-head .stage-current{margin-left:auto;font-size:12px;
-  color:var(--gold-ink);font-weight:900;white-space:nowrap}
-.stage-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.stage-cell{display:flex;flex-direction:column;align-items:center;gap:2px;
-  border:1.5px solid var(--line);background:var(--panel2);border-radius:13px;
-  padding:9px 4px 8px;min-height:104px;font-weight:700;color:var(--ink)}
-.stage-cell img{width:54px;height:54px;border-radius:50%;object-fit:cover;
-  object-position:50% 28%;border:2px solid var(--gold);display:block;
-  background:var(--cell-blank)}
-.stage-cell .stage-cell-num{font-size:10px;font-weight:900;letter-spacing:.14em;
+/* ===== 第2弾: ポイント／駒スキン／カード強化の表示 ===== */
+.skin-plate{stroke-width:1.6}
+.enh-chip{font-size:9.5px;font-weight:900;border-radius:6px;padding:1px 6px;
+  flex:none;background:var(--accent);color:#fff;letter-spacing:.06em}
+.points-note{margin:0 14px 4px;padding:8px 12px;text-align:center;
+  border:1.5px solid var(--good);border-radius:12px;
+  background:color-mix(in srgb,var(--good) 12%,var(--panel));
+  color:var(--ink);
+  font-family:"Zen Maru Gothic",sans-serif;font-weight:900;font-size:15px}
+.points-note small{display:block;margin-top:2px;font-size:12px;font-weight:700}
+.enh-note{margin:0 14px 4px;padding:8px 12px;text-align:center;
+  border:1.5px solid var(--accent);border-radius:12px;
+  background:color-mix(in srgb,var(--accent) 10%,var(--panel));
+  color:var(--ink);
+  font-family:"Zen Maru Gothic",sans-serif;font-weight:900;font-size:15px}
+.enh-note small{display:block;margin-top:2px;font-size:12px;font-weight:700}
+.enh-offer{margin:0 14px 6px;padding:10px 12px;border:1.5px solid var(--accent);
+  border-radius:12px;background:color-mix(in srgb,var(--accent) 6%,var(--panel))}
+.enh-title{font-family:"Zen Maru Gothic",sans-serif;font-weight:900;
+  font-size:15px;margin:0 0 8px;color:var(--ink)}
+.enh-title small{display:block;margin-top:2px;font-size:11.5px;font-weight:700;
+  color:var(--sub-strong);line-height:1.45}
+.enh-cand{border:1px solid var(--line);border-radius:10px;
+  background:var(--panel2);padding:8px 10px;margin-bottom:8px}
+.enh-cand-head{display:flex;align-items:center;gap:7px}
+.enh-change{margin:6px 0 8px;font-size:12.5px;line-height:1.55}
+.enh-before{color:var(--sub-strong)}
+.enh-arrow{margin:0 5px;font-weight:900;color:var(--accent)}
+.enh-after{font-weight:800}
+.enh-apply-btn{width:100%;font-size:14px;padding:9px 10px}
+.enh-skip-btn{width:100%;font-size:13.5px;padding:8px 10px}
+/* 駒ショップ */
+.shop-balance{font-size:14.5px;margin:2px 0 10px}
+.shop-list{display:flex;flex-direction:column;gap:8px}
+.shop-item{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);
+  border-radius:12px;background:var(--panel2);padding:8px 10px}
+.shop-item.current{border-color:var(--gold);background:var(--gold-bg)}
+.shop-thumbs{display:flex;gap:5px;flex:none}
+.skin-thumb{width:46px;height:46px;display:block;border-radius:10px;
+  background:#f7f1e1;border:1px solid var(--line)}
+.skin-thumb.back{opacity:.92}
+.shop-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.shop-name{font-family:"Zen Maru Gothic",sans-serif;font-weight:900;font-size:14.5px}
+.shop-info small{font-size:11.5px;font-weight:700;color:var(--sub-strong)}
+.shop-item .btn{flex:none;font-size:13px;padding:8px 12px}
+.shop-state.using{flex:none;font-weight:900;font-size:13px;color:var(--gold-ink)}
+.shop-note{font-size:12px;line-height:1.55;color:var(--sub-strong);margin:10px 0 0}
+/* ホームのポイント表示 */
+.home-points{display:flex;align-items:center;gap:9px;margin:10px 16px 0;
+  padding:9px 12px;border:1.5px solid var(--line);border-radius:12px;
+  background:var(--panel2)}
+.home-points-label{font-weight:900;font-size:13px;color:var(--sub-strong)}
+.home-points-value{font-family:"Zen Maru Gothic",sans-serif;font-weight:900;
+  font-size:17px;flex:1;text-align:left}
+.home-shop-btn{flex:none;font-size:13.5px;padding:8px 16px}
+/* ホームのステージ切り替え（生成関数は stageSwitchHTML）。
+   独立した選択画面はなく、表示中のステージを ‹ › で前後に
+   切り替えるだけ。動けるのはクリア済み＋現在のステージまで */
+.stage-switch{margin:10px 16px 0;padding:8px 10px 10px;text-align:left;
+  border:1.5px solid var(--line);border-radius:12px;background:var(--panel2)}
+.stage-switch-head{display:flex;align-items:baseline;gap:8px;
+  font-family:"Zen Maru Gothic",sans-serif;font-weight:900;font-size:13px;
+  margin:0 2px 6px}
+.stage-switch-state{margin-left:auto;font-size:11.5px;font-weight:900;
+  color:var(--gold-ink);white-space:nowrap}
+.stage-switch-state.cleared{color:var(--good)}
+.stage-switch-row{display:flex;align-items:center;gap:8px}
+.stage-arrow{flex:none;width:40px;height:56px;border:1.5px solid var(--line);
+  background:var(--panel);border-radius:10px;font-size:24px;font-weight:900;
+  line-height:1;color:var(--sub-strong);padding:0}
+.stage-arrow:disabled{opacity:.32;cursor:default}
+.stage-arrow:not(:disabled):active{transform:translateY(1px)}
+.stage-arrow:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.stage-switch-main{flex:1;min-width:0;display:flex;align-items:center;gap:10px}
+.stage-switch-face{width:52px;height:52px;border-width:2px}
+.stage-switch-info{display:flex;flex-direction:column;gap:1px;min-width:0}
+.stage-switch-num{font-size:10.5px;font-weight:900;letter-spacing:.14em;
   color:var(--sub)}
-.stage-cell .stage-cell-name{font-family:"Zen Maru Gothic",sans-serif;
-  font-weight:900;font-size:12.5px;line-height:1.25;text-align:center}
-.stage-cell .stage-cell-bonus{font-size:10.5px;color:var(--sub-strong);
+.stage-switch-name{font-family:"Zen Maru Gothic",sans-serif;font-weight:900;
+  font-size:17px;line-height:1.25;white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis}
+.stage-switch-sub{font-size:11px;font-weight:700;color:var(--sub-strong);
   font-variant-numeric:tabular-nums}
-.stage-cell .stage-cell-state{font-size:10.5px;font-weight:900;color:var(--sub)}
-.stage-cell.current{border-color:var(--gold);background:var(--gold-bg)}
-.stage-cell.current .stage-cell-state{color:var(--gold-ink)}
-.stage-cell.cleared .stage-cell-state{color:var(--good)}
-.stage-cell.locked{opacity:.55;cursor:default}
-.stage-cell.locked .stage-cell-face{width:54px;height:54px;border-radius:50%;
-  border:2px dashed var(--line);display:flex;align-items:center;justify-content:center;
-  font-family:"Zen Maru Gothic",sans-serif;font-weight:900;font-size:20px;color:var(--sub)}
-.stage-cell:not(.locked):active{transform:translateY(1px)}
-.stage-cell:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .foe-avatar-label{font-family:"Zen Maru Gothic",sans-serif;font-weight:900;
   font-size:13px;color:var(--accent)}
 /* 相手のコペイカ: お金ゲージには入れず、相手の顔・名前のすぐ横に小さく
@@ -5524,7 +5575,41 @@ button.cell.fillable.chosen .cell-badge.chosen{
 <script>
 "use strict";
 var IS_SIM = (typeof __LOTO_SIM__ !== "undefined" && __LOTO_SIM__ === true);
-/* ===== 設定（v0.25.0: ステージ制（第1弾）と敵の肖像を実装した。
+/* ===== 設定（v0.28.0: 相手ごとの専用カードと山札の傾向を
+   実装した。山札・捨て札を側ごとに分け、相手の山札は通常
+   カードのカテゴリ構成に傾向（STAGES の bias）を付けたうえで、
+   その相手専用のカード1種（FOE_CARD_DEFS）を加えて組む。
+   専用カードはあなたの山札・配布・補充候補には入らない
+   （シミュレーション中の混入チェックでも常時0件）。
+   専用カードの効果は、盤面の相手カードの効果表示・ステージ
+   紹介・対戦開始ログ・ルールと仕様書の専用カード一覧で
+   確認できる。強さの検証は AI 同士・各ステージ600戦で、
+   プレイヤー勝率はステージ1 47.0%／ステージ2 49.5%／
+   ステージ3 42.7%／ステージ4 39.7%／ステージ5 41.8%／
+   ステージ6 38.3%。導入前の現行値（48.2%／46.3%／41.8%／
+   37.2%／38.0%／40.5%）から全ステージ±10pt以内に収まり、
+   最終ステージも目安の15%を大きく上回ったため、専用カードの
+   枚数・金額と傾向の強さは当初案のまま採用した（調整なし）。
+   詳細は FOE_CARD_DEFS のコメント参照。
+   v0.27.0: ステージ選択の縮小・敵名のロシア語のみ
+   表示・駒スキンと敵肖像のSVGデータ化を行った。
+   (1) 独立したステージ選択画面は廃止し、ホームのステージ
+   表示で ‹ › を押してクリア済み＋現在のステージの範囲だけ
+   前後に切り替える小さな操作にした（未解禁には切り替え
+   られない。「魔改造ロト」は表示中のステージで始まる）。
+   (2) 敵の名前の表示は全箇所ロシア語表記のみにし、和訳
+   （ja フィールドと foeDisplayJa）を削除した。対象は
+   ステージ表示・紹介ポップアップ・対戦画面・結果画面・
+   ログ・ルール・仕様書のすべて。
+   (3) 駒スキン6種の表・裏は画像ファイル（assets/skins/）を
+   やめ、インラインSVGで描く（skinFrontArt／skinBackArt）。
+   数字はSVG内のテキストとして実際の駒の数字がそのまま
+   入る。購入・所持・選択の仕組みと価格は従来どおり。
+   (4) 敵6人の肖像も外部画像（assets/*.png）をやめ、
+   生成画像の特徴を単純化したフラットな形でインライン
+   SVGのデータとして再現した（foePortraitArt）。表示場所と
+   大きさは従来どおり。
+   v0.25.0: ステージ制（第1弾）と敵の肖像を実装した。
    魔改造ロトは全6ステージ制になり、ステージごとに相手が固定
    （マーシャ+0₽／ポリーナ+200₽／シャムラーエフ+400₽／
    ドルン+600₽／トリゴーリン+800₽／アルカーディナ+1000₽。
@@ -6051,6 +6136,188 @@ var CARD_DEFS = [
    round:{kind:"recFree", value:1}},
   {id:"proto8",name:"コペイカ商売",  cat:"comp", catLabel:"複合",     trigger:"exact",   kind:"scoreFocus",    value:2, value2:1, tier:"N",   copies:4}
 ];
+/* ===== 第2弾: ポイント／駒スキン／勝利時のカード強化 =====
+   ポイントは魔改造ロトの対戦終了時に付与され、端末に残る。
+   勝ち: 50pt＋（ステージ番号−1）×10pt（ステージ1=50pt〜
+   ステージ6=100pt）、負け・引き分け: 10pt。
+   列完成ではポイントは付かない。
+   スキンはポイントで買い、選んだ1種が通常ロト・魔改造ロト・
+   おみくじの駒すべてに適用される。強化は勝利時に候補3つから
+   1つ選んで適用でき、カード種ごとに1段階まで（重ね掛けなし）。
+   強化はすべてトレードオフ型（条件を厳しくする代わりに金額を
+   上げる／カテゴリを変える代わりに金額を下げる等）で、強化後の
+   発動条件×種類×実効額が既存カード（未強化・強化済み含む）の
+   どれとも同一にならないよう定義してある（機械照合済み） */
+var POINTS_KEY="loto-points-v1";
+var pointsBalance=(function(){
+  if(IS_SIM)return 0;
+  try{
+    var n=parseInt(localStorage.getItem(POINTS_KEY),10);
+    return (isNaN(n)||n<0)?0:n;
+  }catch(e){return 0;}
+})();
+function savePoints(){
+  try{localStorage.setItem(POINTS_KEY,String(pointsBalance));}
+  catch(e){}
+}
+function addPoints(n){
+  pointsBalance+=n;
+  savePoints();
+}
+/* 駒スキン定義（価格はpt、価格の安い順）。木の樽は初期所持・無料。
+   かもめが最レア（1000pt）で、全6ステージを1周クリアすると
+   合計約450pt貯まる計算なので、2周目に入る頃に届く額にしてある
+   （購入ロックは付けず、価格のみで調整）。所持状態は id で
+   保持されるため、価格変更で購入済みのものが未所持には戻らない */
+var SKINS=[
+  {id:"wood",       name:"木の樽",         price:0},
+  {id:"taiko",      name:"太鼓",           price:50},
+  {id:"duck",       name:"アヒル",         price:150},
+  {id:"matryoshka", name:"マトリョーシカ", price:250},
+  {id:"samovar",    name:"サモワール",     price:350},
+  {id:"coin",       name:"金貨",           price:500},
+  {id:"ice",        name:"氷の結晶",       price:700},
+  {id:"seagull",    name:"かもめ",         price:1000}
+];
+function skinById(id){
+  for(var i=0;i<SKINS.length;i++)if(SKINS[i].id===id)return SKINS[i];
+  return null;
+}
+var SKIN_KEY="loto-skins-v1";
+var skinState=(function(){
+  var d={owned:["wood"],current:"wood"};
+  if(IS_SIM)return d;
+  try{
+    var raw=localStorage.getItem(SKIN_KEY);
+    if(raw){
+      var p=JSON.parse(raw);
+      if(p&&Array.isArray(p.owned))
+        d.owned=p.owned.filter(function(id){return !!skinById(id);});
+      if(!d.owned.length)d.owned=["wood"];
+      if(p&&skinById(p.current)&&d.owned.indexOf(p.current)>=0)
+        d.current=p.current;
+      else d.current=d.owned[0];
+    }
+  }catch(e){}
+  return d;
+})();
+function saveSkins(){
+  try{localStorage.setItem(SKIN_KEY,JSON.stringify(skinState));}
+  catch(e){}
+}
+function currentSkinId(){return skinState.current;}
+function skinOwned(id){return skinState.owned.indexOf(id)>=0;}
+function buySkin(id){
+  var s=skinById(id);
+  if(!s||skinOwned(id)||pointsBalance<s.price)return false;
+  pointsBalance-=s.price;
+  savePoints();
+  skinState.owned.push(id);
+  skinState.current=id;
+  saveSkins();
+  return true;
+}
+function selectSkin(id){
+  if(!skinOwned(id))return false;
+  skinState.current=id;
+  saveSkins();
+  return true;
+}
+/* カード強化の定義: カード種ごとの上書き項目だけを持つ。
+   変更しない項目は元の定義のまま。round:null は毎ラウンド効果の
+   削除（代償）。強化後の効果文は effectDescFull 等が定義から
+   そのまま生成するので、表示と実処理は常に一致する */
+var ENHANCEMENTS={
+  /* 出来高払い: 完全一致の度→3個閉じる度（厳しく）で 40%→60% */
+  atk1:{trigger:"cardProg",pct:60},
+  /* 列の商売: 非課税化する代わりに 300₽→200₽ */
+  atk2:{kind:"bonus",value:2},
+  /* 大口取引: 500₽→400₽になる代わりに課税100₽も付く */
+  atk3:{kind:"scoreShield",value:4,value2:1},
+  /* 小口課税: 毎ラウンドの課税を失う代わりに 300₽→400₽ */
+  def1:{value:2,round:null},
+  /* 列の課税: 2個閉じる度→3個閉じる度（厳しく）で 300₽→500₽ */
+  def2:{trigger:"cardProg",value:5},
+  /* 比例課税: 閉じる度に発動する代わりに 50%→30% */
+  def3:{trigger:"fill",pct:30},
+  /* 副収入: 2個閉じる度→3個閉じる度（厳しく）で 400₽→500₽ */
+  heal1:{trigger:"cardProg",value:3},
+  /* 棚ぼた: 非課税でなくなる（課税対象の儲け化）代わりに 400₽→600₽ */
+  heal2:{kind:"score",value:5},
+  /* 数字泥棒: コペイカ奪いを失う代わりに課税 200₽→300₽ */
+  dis1:{kind:"shield",value:3,value2:0},
+  /* 取引停止: 2個閉じる度→完全一致の度（厳しく）で コペイカ+1→+2 */
+  dis2:{trigger:"exact",value:2},
+  /* 商売上手: 自分の儲け 300₽→200₽、代わりに課税 100₽→200₽ */
+  comp1:{value:0,value2:2},
+  /* 二重収入: 2個閉じる度→3個閉じる度（厳しく）で 儲け100₽→200₽ */
+  comp2:{trigger:"cardProg",value:2},
+  /* 隣の商売: 隣を閉じる度→完全一致の度（厳しく）で 300₽→400₽ */
+  proto1:{trigger:"exact",value:4},
+  /* 奇数商売: 偶数でも発動する代わりに 500₽→400₽ */
+  proto2:{trigger:"exact",value:3},
+  /* 捨て値: 非課税でなくなる代わりに 400₽→500₽ */
+  proto3:{kind:"score",value:5},
+  /* 列の祝い: 儲け400₽→300₽、代わりに非課税 200₽→300₽ */
+  proto4:{value:2,value2:3},
+  /* コペイカの利子: 非課税でなくなる＆毎ラウンドの利子を失う
+     代わりに 300₽→400₽ */
+  proto5:{kind:"score",value:4,round:null},
+  /* サイコロ細工: 2個閉じる度→3個閉じる度（厳しく）で 200₽→400₽ */
+  proto6:{trigger:"cardProg",value:4},
+  /* 見切り: ヒント無料を失う代わりに 100₽→200₽ */
+  proto7:{value:2,round:null},
+  /* コペイカ商売: 儲け200₽→100₽、代わりにコペイカ +1→+2 */
+  proto8:{value:1,value2:2}
+};
+var ENH_KEY="loto-enh-v1";
+var ownedEnhancements=(function(){
+  var o={};
+  if(IS_SIM)return o;
+  try{
+    var raw=localStorage.getItem(ENH_KEY);
+    var p=raw?JSON.parse(raw):null;
+    if(p&&typeof p==="object")
+      CARD_DEFS.forEach(function(d){if(p[d.id])o[d.id]=true;});
+  }catch(e){}
+  return o;
+})();
+function saveEnhancements(){
+  try{localStorage.setItem(ENH_KEY,JSON.stringify(ownedEnhancements));}
+  catch(e){}
+}
+/* 強化済み定義を作る（元の定義は書き換えず、複製に上書きする） */
+function enhancedDefFor(base){
+  var e=ENHANCEMENTS[base.id];
+  if(!e)return base;
+  var d={};
+  for(var k in base)d[k]=base[k];
+  ["trigger","kind","value","value2","pct"].forEach(function(key){
+    if(key in e)d[key]=e[key];
+  });
+  if("round" in e){
+    if(e.round)d.round={kind:e.round.kind,value:e.round.value};
+    else delete d.round;
+  }
+  d.enhanced=true;
+  return d;
+}
+function baseDefById(id){
+  for(var i=0;i<CARD_DEFS.length;i++)if(CARD_DEFS[i].id===id)return CARD_DEFS[i];
+  return null;
+}
+/* あなたの手札・候補に入ったカードへ強化を適用する。
+   相手のカードには適用しない（山札は共通でも、強化はあなたの
+   カード種だけの性質変化）。捨て札から山札へ戻るときは makeCard が
+   元の定義で作り直すので、強化が相手へ漏れることはない */
+function applyEnhancementToCard(card){
+  if(!card||!card.def)return;
+  if(ownedEnhancements[card.def.id]&&ENHANCEMENTS[card.def.id])
+    card.def=enhancedDefFor(card.def);
+}
+function enhChipHTML(d){
+  return d&&d.enhanced?'<span class="enh-chip">強化</span>':"";
+}
 /* ===== 効果音（SE）: 音声ファイルは使わず、Web Audio で合成する。
    木駒のコツン、袋のガサッ、サイコロのカラカラなど、場面に合う音だけの
    最小構成。AudioContext は最初のタップ（pointerdown）で用意し、
@@ -6299,7 +6566,7 @@ var START_SE_ACTS=["home-start-confirm","newgame-confirm","restart",
   "home-classic","classic-restart","stage-next","stage-intro-close"];
 /* クリック音を鳴らす選択系の操作（専用の効果音がある操作は除く） */
 var CLICK_SE_ACTS=["home-continue","home-omikuji","home-tutorial",
-  "stage-select",
+  "stage-prev","stage-next",
   "open-home","omikuji-close","classic-auto","classic-history",
   "classic-home","open-menu",
   "menu-newgame","open-log",
@@ -6337,12 +6604,12 @@ function seGameEnd(kind){
    髭・眼鏡などの違いだけで分ける。アイコンはおまけ表示なので、
    大きさと置き場所は従来のまま変えない */
 var FOE_NAMES=[
-  {ru:"Аркадина",ja:"アルカージナ",gender:"f",icon:"arkadina"},
-  {ru:"Тригорин",ja:"トリゴーリン",gender:"m",icon:"trigorin"},
-  {ru:"Шамраев",ja:"シャムラーエフ",gender:"m",icon:"shamraev"},
-  {ru:"Полина Андреевна",ja:"ポリーナ・アンドレーエヴナ",gender:"f",icon:"polina"},
-  {ru:"Маша",ja:"マーシャ",gender:"f",icon:"masha"},
-  {ru:"Дорн",ja:"ドールン",gender:"m",icon:"dorn"}
+  {ru:"Аркадина",gender:"f",icon:"arkadina"},
+  {ru:"Тригорин",gender:"m",icon:"trigorin"},
+  {ru:"Шамраев",gender:"m",icon:"shamraev"},
+  {ru:"Полина Андреевна",gender:"f",icon:"polina"},
+  {ru:"Маша",gender:"f",icon:"masha"},
+  {ru:"Дорн",gender:"m",icon:"dorn"}
 ];
 var lastFoeNameRu=null;
 function pickFoeName(){
@@ -6365,16 +6632,14 @@ function foeLabel(){
   var name=foeDisplayName();
   return name==="相手"?"相手":"相手 "+name;
 }
-function foeDisplayJa(){
-  var o=G?foeNameObj(G.foeName):null;
-  return o?o.ja:"";
-}
+
 /* ===== ステージ制（魔改造ロトのみ。全6ステージ） =====
    ステージごとに相手が固定で、相手は初期資金ボーナスを持つ。
    勝つと次のステージが解禁され、負けたら同じステージに
    再挑戦する（ステージ解禁・解禁済みカード・対戦数などの
    進行は負けても保持される）。クリア済みステージはホームの
-   ステージ選択から選んで遊び直せる。未解禁は選べない。
+   ステージ表示の ‹ › で切り替えて遊び直せる。未解禁の
+   ステージには切り替えられない。
    bonus は₽表示の額で、内部の点数では bonus/100 点を相手の
    初期スコアに足す。
    クリア可能性の検証（AI同士・各600戦、対戦数ベースの解禁が
@@ -6387,14 +6652,95 @@ function foeDisplayJa(){
    そのまま採用した（調整なし）。後半で勝率が下がりきらない
    のは、差が開くと逆転補正（サイコロ+1〜2・課税+100₽・
    補充で強い段階が出やすい）が働くため */
+/* bias は相手の山札の傾向（カテゴリごとの枚数の倍率）。
+   相手の山札は v0.28.0 からあなたの山札と別に組み、通常カードの
+   枚数をカテゴリごとに寄せたうえで、その相手専用のカード
+   （FOE_CARD_DEFS）を加える。あなたの山札は従来どおり。
+   biasLabel はルール表示用の傾向の言い方 */
 var STAGES=[
-  {icon:"masha",    ru:"Маша",             ja:"マーシャ",       bonus:0},
-  {icon:"polina",   ru:"Полина Андреевна", ja:"ポリーナ",       bonus:200},
-  {icon:"shamraev", ru:"Шамраев",          ja:"シャムラーエフ", bonus:400},
-  {icon:"dorn",     ru:"Дорн",             ja:"ドルン",         bonus:600},
-  {icon:"trigorin", ru:"Тригорин",         ja:"トリゴーリン",   bonus:800},
-  {icon:"arkadina", ru:"Аркадина",         ja:"アルカーディナ", bonus:1000}
+  {icon:"masha",    ru:"Маша",             bonus:0,
+   bias:{atk:0.75,def:0.75,heal:1.5,dis:0.5,comp:1.25},
+   biasLabel:"非課税寄り"},
+  {icon:"polina",   ru:"Полина Андреевна", bonus:200,
+   bias:{atk:0.85,def:0.85,heal:1.25,dis:0.75,comp:1.5},
+   biasLabel:"複合（コペイカ）寄り"},
+  {icon:"shamraev", ru:"Шамраев",          bonus:400,
+   bias:{atk:0.8,def:1.6,heal:0.7,dis:1.25,comp:0.9},
+   biasLabel:"課税寄り"},
+  {icon:"dorn",     ru:"Дорн",             bonus:600,
+   bias:{atk:0.9,def:1.0,heal:1.5,dis:0.6,comp:1.3},
+   biasLabel:"非課税・複合寄り"},
+  {icon:"trigorin", ru:"Тригорин",         bonus:800,
+   bias:{atk:1.6,def:0.85,heal:0.8,dis:0.8,comp:1.2},
+   biasLabel:"儲け寄り"},
+  {icon:"arkadina", ru:"Аркадина",         bonus:1000,
+   bias:{atk:1.4,def:1.4,heal:0.75,dis:1.1,comp:1.3},
+   biasLabel:"儲け・課税・複合の全部入り"}
+];/* ===== 相手専用カード（v0.28.0） =====
+   ステージごとに1種だけ、その相手の山札にだけ入るカード。
+   あなたの山札・配布・補充候補には絶対に入らない（相手の山札と
+   捨て札はあなたの分と別に持ち、復元時も定義を引けるよう
+   deserializeCard はこの表も引く）。
+   作りは既存の発動条件・種類の範囲だけで、重複の基準
+   （発動条件×種類×実効額がすべて同じカードは作らない。強化後の
+   形も含む）も既存カード・強化と重ならないよう選んである:
+   喪の蓄え=完全一致／非課税／300₽（強化後の奇数商売は
+   完全一致／非課税／400₽で額が違う）、小銭集め=閉じる度／
+   儲け+コペイカ／100₽+1枚、取り立て=完全一致／課税／200₽
+   （強化後の数字泥棒は完全一致／課税／300₽で額が違う）、
+   往診=3個閉じる度／非課税／200₽＋毎ラウンド非課税100₽、
+   原稿料=列で2個閉じる度／儲け／400₽、大女優の取り分=
+   3個閉じる度／儲け+課税／500₽+200₽。
+   段階は、ステージの下限段階に左右されず常に出るよう R を基本に
+   し（段階の金額上乗せは付かない）、大女優の取り分だけ SR
+   （ステージ6の下限は SSR 解禁なので常に出る。効果は
+   500₽=400₽+段階上乗せ100₽で設計）。
+   強さは初期資金ボーナスではなく、この専用カードと山札の
+   傾向で相手ごとに付け、検証は設定冒頭の v0.28.0 参照 */
+var FOE_CARD_DEFS=[
+  {id:"foe_masha",   name:"喪の蓄え",       cat:"heal", catLabel:"非課税",
+   trigger:"exact",   kind:"bonus",       value:3, tier:"R", copies:3, foeOnly:true},
+  {id:"foe_polina",  name:"小銭集め",       cat:"comp", catLabel:"複合",
+   trigger:"fill",    kind:"scoreFocus",  value:1, value2:1, tier:"R", copies:2, foeOnly:true},
+  {id:"foe_shamraev",name:"取り立て",       cat:"def",  catLabel:"課税",
+   trigger:"exact",   kind:"shield",      value:2, tier:"R", copies:3, foeOnly:true},
+  {id:"foe_dorn",    name:"往診",           cat:"heal", catLabel:"非課税",
+   trigger:"cardProg",kind:"bonus",       value:2, tier:"R", copies:2, foeOnly:true,
+   round:{kind:"bonus", value:1}},
+  {id:"foe_trigorin",name:"原稿料",         cat:"atk",  catLabel:"儲け",
+   trigger:"rowProg", kind:"score",       value:4, tier:"R", copies:3, foeOnly:true},
+  {id:"foe_arkadina",name:"大女優の取り分", cat:"comp", catLabel:"複合",
+   trigger:"cardProg",kind:"scoreShield", value:4, value2:2, tier:"SR", copies:2, foeOnly:true}
 ];
+function foeCardDef(stageIdx){
+  return FOE_CARD_DEFS[Math.max(0,Math.min(FOE_CARD_DEFS.length-1,stageIdx||0))]||null;
+}
+/* 専用カードも含めて定義を引く（保存の復元用。あなたの強化は
+   専用カードには適用しないので baseDefById とは分ける） */
+function anyDefById(id){
+  var d=baseDefById(id);
+  if(d)return d;
+  for(var i=0;i<FOE_CARD_DEFS.length;i++)
+    if(FOE_CARD_DEFS[i].id===id)return FOE_CARD_DEFS[i];
+  return null;
+}
+/* 相手の山札を組む: 通常カードは段階解禁をあなたの山札と
+   同じ条件で通し、カテゴリごとの傾向（bias）で枚数を寄せて
+   （最低1枚は残す）、最後に専用カードを加えてシャッフルする */
+function buildFoeDeck(stageIdx,deckLevel){
+  var bias=stageDef(stageIdx).bias||{};
+  var deck=[];
+  CARD_DEFS.forEach(function(d){
+    if(!tierUnlockedFor(d.tier,deckLevel))return;
+    var w=typeof bias[d.cat]==="number"?bias[d.cat]:1;
+    var n=Math.max(1,Math.round(d.copies*w));
+    for(var i=0;i<n;i++)deck.push(makeCard(d));
+  });
+  var ded=foeCardDef(stageIdx);
+  if(ded&&tierUnlockedFor(ded.tier,deckLevel))
+    for(var j=0;j<ded.copies;j++)deck.push(makeCard(ded));
+  return shuffle(deck);
+}
 function stageDef(idx){
   return STAGES[Math.max(0,Math.min(STAGES.length-1,idx||0))];
 }
@@ -6430,9 +6776,10 @@ var simStageIndex=null;
 function setSimStage(idx){simStageIndex=idx;}
 /* 相手の段階解禁の下限: ステージが進んだ相手が、対戦数ベースの
    進行だけでは不自然に弱くならないよう、ステージ2でSR・
-   ステージ3以降でSSRまでを下限として保証する。山札は両者
-   共通なので、この下限は両者の山札に効く（プレイヤー側の
-   対戦数ベースの解禁が進んでいれば、そちらが優先される） */
+   ステージ3以降でSSRまでを下限として保証する。段階解禁の
+   条件（deckLevel）は両者の山札で共通なので、この下限は
+   両方に効く（プレイヤー側の対戦数ベースの解禁が進んで
+   いれば、そちらが優先される） */
 function stageTierFloor(stageIdx){
   if(typeof stageIdx!=="number"||stageIdx<0)return 0;
   return stageIdx>=2?2:stageIdx>=1?1:0;
@@ -6469,6 +6816,24 @@ function recordFinishedMatch(){
   if(!G||G.progressCounted)return null;
   G.progressCounted=true;
   if(IS_SIM)return null;
+  /* ポイント付与: 勝ち 50pt＋（ステージ番号−1）×10pt
+     （ステージ1=50pt〜ステージ6=100pt）、負け・引き分け 10pt。
+     列完成では付かない。内訳は結果画面で見せる。あわせて、
+     勝ったときは未強化のカード種から最大3つを強化候補として
+     用意する（選ぶ・見送るは結果画面で決める） */
+  var stageNo=(typeof G.stageIndex==="number"?G.stageIndex:0)+1;
+  var wonMatch=G.winner==="player";
+  var ptBase=wonMatch?50+(stageNo-1)*10:10;
+  G.pointsEarned={base:ptBase,total:ptBase,won:wonMatch,draw:!G.winner};
+  addPoints(G.pointsEarned.total);
+  G.enhOffer=null; G.enhDone=false; G.enhAppliedName=null;
+  if(wonMatch){
+    var unenh=CARD_DEFS.filter(function(d){return !ownedEnhancements[d.id];});
+    if(unenh.length){
+      shuffle(unenh);
+      G.enhOffer=unenh.slice(0,3).map(function(d){return d.id;});
+    }
+  }
   var before=finishedMatches;
   finishedMatches++;
   try{localStorage.setItem(PROGRESS_KEY,String(finishedMatches));}
@@ -6500,7 +6865,7 @@ function recordFinishedMatch(){
 function stageResultNoteHTML(){
   if(!G||typeof G.stageIndex!=="number")return "";
   var stage=stageDef(G.stageIndex);
-  var head="STAGE "+(G.stageIndex+1)+" "+stage.ja;
+  var head="STAGE "+(G.stageIndex+1)+' <span lang="ru">'+esc(stage.ru)+"</span>";
   if(G.winner==="player"){
     if(G.stageAllCleared&&G.stageIndex>=STAGES.length-1)
       return '<div class="stage-result-note" role="status">'+head+
@@ -6508,8 +6873,8 @@ function stageResultNoteHTML(){
     if(G.stageNewClear&&G.stageIndex+1<STAGES.length){
       var next=stageDef(G.stageIndex+1);
       return '<div class="stage-result-note" role="status">'+head+
-        " クリア<small>STAGE "+(G.stageIndex+2)+" "+
-        esc(next.ja)+"が解禁されました</small></div>";
+        " クリア<small>STAGE "+(G.stageIndex+2)+' <span lang="ru">'+
+        esc(next.ru)+"</span>が解禁されました</small></div>";
     }
     return '<div class="stage-result-note" role="status">'+head+
       " クリア</div>";
@@ -6536,6 +6901,69 @@ function unlockNoteHTML(){
   }).map(function(d){return d.name;}).join("・");
   return '<div class="unlock-note" role="status">'+G.unlockedTier+
     'カード追加<small>次の対戦から山札に入る：'+esc(names)+"</small></div>";
+}
+/* 結果画面のポイント内訳: 今回の獲得分と残高 */
+function pointsResultHTML(){
+  if(!G||!G.pointsEarned)return "";
+  var p=G.pointsEarned;
+  var head=p.won?"勝利 +"+p.base+"pt"
+    :p.draw?"引き分け +"+p.base+"pt":"敗北 +"+p.base+"pt";
+  return '<div class="points-note" role="status">ポイント +'+p.total+
+    "pt<small>"+head+
+    "</small><small>残高 "+pointsBalance+"pt</small></div>";
+}
+/* 効果文（定義から生成。本文と毎ラウンド効果を並べる） */
+function defEffectText(def){
+  var c={def:def};
+  return effectDescFull(c)+(def.round?roundDescFull(c):"");
+}
+/* 勝利時のカード強化: 候補3つから1つ選ぶ（見送り可）。
+   強化はトレードオフ型の性質変化で、強さの総量はほぼ変えない */
+function enhanceOfferHTML(){
+  if(!G||!G.enhOffer||!G.enhOffer.length)return "";
+  if(G.enhDone){
+    return G.enhAppliedName
+      ?'<div class="enh-note" role="status">『'+esc(G.enhAppliedName)+
+        "』を強化しました<small>次の対戦から適用されます</small></div>"
+      :"";
+  }
+  var cands=G.enhOffer.map(function(id){
+    var base=baseDefById(id);
+    if(!base)return "";
+    var enh=enhancedDefFor(base);
+    return '<div class="enh-cand"><div class="enh-cand-head">'+
+      '<span class="card-name">'+esc(base.name)+"</span>"+
+      tierChipHTML(base)+"</div>"+
+      '<p class="enh-change"><span class="enh-before">'+
+      esc(defEffectText(base))+'</span><span class="enh-arrow">→</span>'+
+      '<span class="enh-after">'+esc(defEffectText(enh))+"</span></p>"+
+      '<button class="btn enh-apply-btn" data-act="enh-apply" data-id="'+
+      id+'">『'+esc(base.name)+"』を強化する</button></div>";
+  }).join("");
+  return '<div class="enh-offer"><h3 class="enh-title">カード強化'+
+    "<small>勝ったご褒美に、1つだけカードの性質を変えられます"+
+    "（金額が上がる代わりに条件が厳しくなる等、必ず代償とセットです）"+
+    "</small></h3>"+cands+
+    '<button class="btn enh-skip-btn" data-act="enh-skip">見送る</button></div>';
+}
+function applyEnhancementChoice(id){
+  if(!G||G.enhDone||!G.enhOffer||G.enhOffer.indexOf(id)<0)return;
+  if(ownedEnhancements[id])return;
+  ownedEnhancements[id]=true;
+  saveEnhancements();
+  var base=baseDefById(id);
+  G.enhAppliedName=base?base.name:null;
+  G.enhDone=true;
+  /* 今の対戦は終わっているが、画面に残っている自分のカードにも
+     その場で反映する（次の対戦からは候補・手札すべてに適用） */
+  if(G.player)G.player.cards.forEach(applyEnhancementToCard);
+  addLog("sys","カード強化『"+(base?base.name:id)+"』");
+  render();
+}
+function skipEnhancementChoice(){
+  if(!G||G.enhDone)return;
+  G.enhDone=true;
+  render();
 }
 /* 段階: 強さと出にくさを1つで表す。山札の枚数で出にくさが決まり、
    SR・SSRは効果の金額（1つ目の数値）に上乗せが最初から乗っている。
@@ -6748,6 +7176,9 @@ function matchMarkClass(actor,num,drawn){
 
 var cardUidSeq=0;
 function makeCard(def){
+  /* 強化済み定義（複製）が渡されても、山札のカードは必ず元の定義で
+     作り直す。強化はあなたの手札・候補に入った時点で別途適用する */
+  if(def&&def.enhanced){var bd=baseDefById(def.id); if(bd)def=bd;}
   var nums = shuffle(Array.from({length:CFG.poolMax},function(_,i){return i+1;})).slice(0,15).sort(function(a,b){return a-b;});
   var rows=[];
   for(var r=0;r<3;r++){
@@ -6951,7 +7382,7 @@ var G=null, gameSeq=0;
    「続きから」を選ぶまで読み込まない。対戦中はメニューから
    戻れ、戻っている間は相手の操作・効果発生・ラウンド表示を
    止める（homeOpen を各タイマー／再生ループで見る） */
-var homeOpen=!IS_SIM, homeConfirm=false, homeSpec=false, homeOmikuji=false;
+var homeOpen=!IS_SIM, homeConfirm=false, homeSpec=false, homeOmikuji=false, homeShop=false;
 /* ホームで選んだステージ（開始確認を挟む場合に保持する） */
 var homeStagePending=null;
 var homeFocusPending=!IS_SIM, tutorialAfterDeal=false;
@@ -6997,7 +7428,8 @@ function newGame(stageIdx){
   var stage=stageDef(stageIdx);
   /* 山札の段階解禁は、対戦数ベースの進行（finishedMatches）と
      ステージの下限の大きい方。ステージが進んだ相手が不自然に
-     弱くならないようにするための統合で、山札は両者共通 */
+     弱くならないようにするための統合で、解禁条件は両者共通
+     （山札そのものは v0.28.0 から側ごとに別に組む） */
   var deckLevel=Math.max(finishedMatches,stageTierFloor(stageIdx));
   var deck=[];
   CARD_DEFS.forEach(function(d){
@@ -7006,11 +7438,13 @@ function newGame(stageIdx){
     for(var i=0;i<d.copies;i++)deck.push(makeCard(d));
   });
   shuffle(deck);
+  /* 相手の山札は別に組む（傾向＋専用カード入り。buildFoeDeck） */
+  var foeDeck=buildFoeDeck(stageIdx,deckLevel);
   var pool=[], poolCounts=Array(CFG.poolMax+1).fill(CFG.poolCopies);
   for(var n=1;n<=CFG.poolMax;n++)for(var k=0;k<CFG.poolCopies;k++)pool.push(n);
   shuffle(pool);
   G={
-    deck:deck, discard:[], pool:pool, poolCounts:poolCounts,
+    deck:deck, discard:[], foeDeck:foeDeck, foeDiscard:[], pool:pool, poolCounts:poolCounts,
     refillCards:[], dealCards:[],
     round:1, drawInRound:0, totalDraws:0, first:"player",
     drawn:null, roundDraws:[], selectedPiece:null, aiRemaining:[], draft:null, draftTimer:null,
@@ -7038,6 +7472,7 @@ function newGame(stageIdx){
     stageIntroPending:!IS_SIM,
     stageNewClear:false, stageAllCleared:false,
     progressCounted:false, unlockedTier:null,
+    pointsEarned:null, enhOffer:null, enhDone:false, enhAppliedName:null,
     player:makeActor("player","あなた"),
     enemy:makeActor("enemy","相手"),
     stats:{player:freshStats(), enemy:freshStats()}
@@ -7055,11 +7490,17 @@ function newGame(stageIdx){
   G.dealCards=drawChoiceCards(G.player,false);
   var foeCands=drawChoiceCards(G.enemy,false);
   var foeBest=bestCardIndex(foeCands,G.enemy);
-  foeCands.forEach(function(c,i){ if(i!==foeBest)G.discard.push(c); });
+  foeCands.forEach(function(c,i){ if(i!==foeBest)G.foeDiscard.push(c); });
   if(foeCands[foeBest])G.enemy.cards.push(foeCands[foeBest]);
   G.focusCardUid=null;
-  addLog("sys","STAGE "+(stageIdx+1)+" "+stage.ja+"（"+stage.ru+"）"+
+  addLog("sys","STAGE "+(stageIdx+1)+" "+stage.ru+
     (stage.bonus>0?"。相手の初期資金+"+rub(Math.round(stage.bonus/100)):""));
+  var dedDef=foeCardDef(stageIdx);
+  if(dedDef)
+    addLog("sys","相手専用カード『"+dedDef.name+"』："+
+      effectDescFull({def:dedDef})+
+      (dedDef.round?roundDescFull({def:dedDef}):"")+
+      "山札は"+stage.biasLabel+"です");
   addLog("sys","全"+CFG.maxRounds+"ラウンド、多く稼いだ方の勝ち。"+
     "同額なら決着がつくまで延長。駒を選ぶ順番はサイコロで決め、"+
     "置くときは相手の予定を見てから決める");
@@ -7083,35 +7524,42 @@ function freshStats(){return {exact:0,ones:0,tens:0,
   focusShieldUse:0,focusLeftoverUse:0,focusWildUse:0,
   miniRoleCount:0,miniRolePoints:0,
   scoreGross:0,scoreBlocked:0,shieldBlocked:0,bonusPoints:0};}
-function refillDeckIfEmpty(){
-  if(G.deck.length>0)return true;
-  if(G.discard.length===0)return false;
+/* 山札と捨て札は側ごとに持つ（相手の専用カードがあなたの
+   山札・捨て札に混ざらないようにするため） */
+function deckOf(actor){return actor&&actor.key==="enemy"?G.foeDeck:G.deck;}
+function discardOf(actor){return actor&&actor.key==="enemy"?G.foeDiscard:G.discard;}
+function refillDeckIfEmpty(actor){
+  if(deckOf(actor).length>0)return true;
+  var disc=discardOf(actor);
+  if(disc.length===0)return false;
   /* 捨て札を戻すときは数字を引き直した新しいカードにする
      （終わったカードの埋まったマスや、見た候補の数字を持ち越さない） */
-  G.deck=shuffle(G.discard.map(function(c){return makeCard(c.def);}));
-  G.discard=[];
+  var fresh=shuffle(disc.map(function(c){return makeCard(c.def);}));
+  if(actor&&actor.key==="enemy"){G.foeDeck=fresh;G.foeDiscard=[];}
+  else{G.deck=fresh;G.discard=[];}
   addLog("sys","山札補充（捨て札シャッフル）");
   return true;
 }
-function drawCard(){
-  if(!refillDeckIfEmpty())return null;
-  return G.deck.pop();
+function drawCard(actor){
+  if(!refillDeckIfEmpty(actor))return null;
+  return deckOf(actor).pop();
 }
 /* 逆転補正中の補充候補は、強い段階が出やすい重みで山札から引く
    （重みはN1／R1.5／SR3／SSR4。山札が満タンのときの候補の割合は
    おおよそN31%／R29%／SR24%／SSR16%で、通常の50/31/13/6%より
    SR・SSRがはっきり出やすくなる） */
 var COMEBACK_TIER_WEIGHT={N:1,R:1.5,SR:3,SSR:4};
-function drawCardComeback(){
-  if(!refillDeckIfEmpty())return null;
+function drawCardComeback(actor){
+  if(!refillDeckIfEmpty(actor))return null;
+  var deck=deckOf(actor);
   var total=0;
-  G.deck.forEach(function(c){total+=COMEBACK_TIER_WEIGHT[c.def.tier]||1;});
-  var r=Math.random()*total, idx=G.deck.length-1;
-  for(var i=0;i<G.deck.length;i++){
-    r-=COMEBACK_TIER_WEIGHT[G.deck[i].def.tier]||1;
+  deck.forEach(function(c){total+=COMEBACK_TIER_WEIGHT[c.def.tier]||1;});
+  var r=Math.random()*total, idx=deck.length-1;
+  for(var i=0;i<deck.length;i++){
+    r-=COMEBACK_TIER_WEIGHT[deck[i].def.tier]||1;
     if(r<=0){idx=i;break;}
   }
-  return G.deck.splice(idx,1)[0];
+  return deck.splice(idx,1)[0];
 }
 /* 補充候補を引くのは補充のタイミングだけ。引いた3枚は同時に
    自動でめくれて表示され、そのまま1枚選ぶ。候補は保存され、
@@ -7122,9 +7570,11 @@ function drawChoiceCards(actor,isRefill){
   var boosted=isRefill&&!!actor&&comebackActive(actor);
   var cards=[];
   while(cards.length<CFG.refillChoices){
-    var c=boosted?drawCardComeback():drawCard(); if(!c)break;
+    var c=boosted?drawCardComeback(actor):drawCard(actor); if(!c)break;
     cards.push(c);
   }
+  /* あなたの候補には強化を適用する（相手の候補には適用しない） */
+  if(actor&&actor.key==="player")cards.forEach(applyEnhancementToCard);
   return cards;
 }
 function drawRefillCards(){
@@ -7258,8 +7708,7 @@ function serializeCard(card){
 }
 function deserializeCard(data){
   if(!data||!Array.isArray(data.rows)||data.rows.length!==3)return null;
-  var def=null;
-  CARD_DEFS.forEach(function(d){if(d.id===data.defId)def=d;});
+  var def=anyDefById(data.defId);
   if(!def)return null;
   var rows=data.rows.map(function(r){
     if(!Array.isArray(r)||r.length!==9)throw new Error("bad card");
@@ -7286,6 +7735,9 @@ function deserializeActor(data){
   a.focus=Math.max(0,Math.min(CFG.focusMax,data.focus||0));
   a.cards=(data.cards||[]).map(deserializeCard);
   if(a.cards.indexOf(null)>=0)throw new Error("bad actor card");
+  /* 復元したあなたの手札には、保存時点の定義ではなく現在の
+     強化状態を適用し直す（相手の手札には適用しない） */
+  if(data.key==="player")a.cards.forEach(applyEnhancementToCard);
   /* アイテムのない旧保存は、開始時と同じくランダムで1個渡す */
   if(Array.isArray(data.items))
     a.items=data.items.filter(function(id){return !!itemDef(id);})
@@ -7306,6 +7758,7 @@ function saveGame(){
   try{
     var data={version:SAVE_VERSION,savedAt:Date.now(),
       deck:G.deck.map(serializeCard),discard:G.discard.map(serializeCard),
+      foeDeck:(G.foeDeck||[]).map(serializeCard),foeDiscard:(G.foeDiscard||[]).map(serializeCard),
       refillCards:G.refillCards.map(serializeCard),
       dealCards:(G.dealCards||[]).map(serializeCard),
       pool:G.pool.slice(),poolCounts:G.poolCounts.slice(),
@@ -7335,6 +7788,9 @@ function saveGame(){
       foeName:G.foeName||null,progressCounted:!!G.progressCounted,
       stageIndex:(typeof G.stageIndex==="number"?G.stageIndex:null),
       unlockedTier:G.unlockedTier||null,
+      pointsEarned:G.pointsEarned||null,
+      enhOffer:Array.isArray(G.enhOffer)?G.enhOffer.slice():null,
+      enhDone:!!G.enhDone,enhAppliedName:G.enhAppliedName||null,
       effectQueue:G.effectQueue,pendingFills:G.pendingFills,
       pendingCardRemovals:G.pendingCardRemovals,turnLogLines:G.turnLogLines,
       /* ターン開始前の得点・シールド・コペイカ（旧保存との互換用） */
@@ -7452,6 +7908,8 @@ function loadGame(){
     gameSeq++;
     G={
       deck:d.deck.map(deserializeCard),discard:d.discard.map(deserializeCard),
+      foeDeck:(d.foeDeck||[]).map(deserializeCard),
+      foeDiscard:(d.foeDiscard||[]).map(deserializeCard),
       /* 旧保存では補充候補が preview に事前に引かれていた */
       refillCards:(d.refillCards||d.preview||[]).map(deserializeCard),
       dealCards:(d.dealCards||[]).map(deserializeCard),
@@ -7519,10 +7977,26 @@ function loadGame(){
       progressCounted:!!d.progressCounted||!!d.over,
       unlockedTier:(d.unlockedTier==="SR"||d.unlockedTier==="SSR")
         ?d.unlockedTier:null,
+      pointsEarned:d.pointsEarned||null,
+      enhOffer:Array.isArray(d.enhOffer)?d.enhOffer.slice(0,3):null,
+      enhDone:!!d.enhDone,enhAppliedName:d.enhAppliedName||null,
       player:deserializeActor(d.player),enemy:deserializeActor(d.enemy),
       stats:d.stats||{player:freshStats(),enemy:freshStats()}
     };
     lastFoeNameRu=G.foeName;
+    /* 配布・補充の候補（あなたの分）にも強化を適用し直す */
+    G.dealCards.forEach(applyEnhancementToCard);
+    G.refillCards.forEach(applyEnhancementToCard);
+    /* 相手の山札が無い旧保存（専用カード実装前）は、その
+       ステージの相手山札を新しく組んで続きから再開する */
+    if(!Array.isArray(d.foeDeck)){
+      var fixStage=(typeof G.stageIndex==="number"&&G.stageIndex!==null)
+        ?G.stageIndex:stageIndexByRu(G.foeName);
+      if(fixStage<0)fixStage=0;
+      G.foeDeck=buildFoeDeck(fixStage,
+        Math.max(finishedMatches,stageTierFloor(fixStage)));
+      G.foeDiscard=[];
+    }
     /* 補充フェーズ以外で候補が引かれていたら（旧保存の事前候補）、
        見えていた可能性があるので山札へ戻してシャッフルし、
        補充のタイミングで引き直す */
@@ -7622,10 +8096,10 @@ function loadGame(){
       if(sent.final)sent.final=cleanWording(sent.final);
       (sent.clauses||[]).forEach(function(c){ if(c.text)c.text=cleanWording(c.text); });
     });
-    if(G.deck.indexOf(null)>=0||G.discard.indexOf(null)>=0||G.refillCards.indexOf(null)>=0||G.dealCards.indexOf(null)>=0)
+    if(G.deck.indexOf(null)>=0||G.discard.indexOf(null)>=0||G.foeDeck.indexOf(null)>=0||G.foeDiscard.indexOf(null)>=0||G.refillCards.indexOf(null)>=0||G.dealCards.indexOf(null)>=0)
       throw new Error("bad deck");
     var maxUid=0;
-    [G.deck,G.discard,G.refillCards,G.dealCards,G.player.cards,G.enemy.cards].forEach(function(list){
+    [G.deck,G.discard,G.foeDeck,G.foeDiscard,G.refillCards,G.dealCards,G.player.cards,G.enemy.cards].forEach(function(list){
       list.forEach(function(c){if(c.uid>maxUid)maxUid=c.uid;});
     });
     cardUidSeq=Math.max(cardUidSeq,maxUid);
@@ -8752,7 +9226,7 @@ function finishResolveState(){
       if(actor.cards[i].uid===rem.uid){
         var card=actor.cards.splice(i,1)[0];
         card.pendingDone=false;
-        G.discard.push(card);
+        discardOf(actor).push(card);
         break;
       }
     }
@@ -8944,7 +9418,7 @@ function enemyRefill(){
     var cands=drawChoiceCards(G.enemy,true);
     if(!cands.length)break;
     var best=bestCardIndex(cands,G.enemy);
-    cands.forEach(function(c,i){ if(i!==best)G.discard.push(c); });
+    cands.forEach(function(c,i){ if(i!==best)G.foeDiscard.push(c); });
     var c=cands[best];
     G.enemy.cards.push(c);
     last=c;
@@ -10960,12 +11434,162 @@ function foeAvatarInner(icon){
     '<path d="M19 32c2-1.6 8-1.6 10 0-2 1.4-8 1.4-10 0z" fill="#54381f"/>'+
     '<circle cx="24" cy="24" r="23" fill="none" stroke="#b9c6d2" stroke-width="1.6"/>';
 }
-/* 敵の肖像画像（ステージの相手）。対戦画面では今のアイコン枠の
-   場所に丸く切り抜いて出し、紹介ポップアップとホームの
-   ステージ選択では大きめに出す */
+/* 敵の肖像（ステージの相手）: 外部画像は使わず、インラインSVGの
+   データとして描く（読み込み失敗が起きない形）。元の生成画像
+   （フラットなポスター調）の特徴＝背景・髪型・髭・衣装・色を
+   単純化したフラットな形で6人分描き分ける。対戦画面では今の
+   アイコン枠の場所に丸く切り抜いて出し、紹介ポップアップと
+   ホームのステージ切り替えでは大きめに出す */
+var portraitSeq=0;
+function foePortraitArt(icon){
+  var id="fpclip"+(++portraitSeq);
+  var b="";
+  if(icon==="masha"){
+    /* Маша: 深緑の背景に裸木の枝、黒髪を低い位置で結い、
+       俯いた閉じ目、黒いハイネックの服に金のブローチ */
+    b='<rect width="120" height="120" fill="#1d4531"/>'+
+      '<path d="M-2 26 L36 12 L62 20 M36 12 L46 -2 M84 6 L122 22 M96 12 L106 -2 M-2 76 L17 67" stroke="#0b2013" stroke-width="4.5" fill="none" stroke-linecap="round"/>'+
+      '<path d="M14 122 C20 98 38 90 60 90 C82 90 100 98 106 122 Z" fill="#16120e"/>'+
+      '<rect x="53" y="74" width="14" height="18" fill="#eecfa3"/>'+
+      '<circle cx="34" cy="42" r="11" fill="#100d0b"/>'+
+      '<circle cx="60" cy="48" r="29" fill="#100d0b"/>'+
+      '<ellipse cx="62" cy="57" rx="20" ry="25" fill="#f4e2c0"/>'+
+      '<path d="M42 54 C40 36 48 27 62 27 C76 27 83 37 82 55 C77 45 71 41 62 41 C53 41 47 45 42 54 Z" fill="#100d0b"/>'+
+      '<path d="M62 28 L62 40" stroke="#e8cfa5" stroke-width="1.4"/>'+
+      '<path d="M49 58 q5 -2.5 10 -.5 M66 57.5 q5 -2 10 .5" stroke="#4a3826" stroke-width="1.6" fill="none" stroke-linecap="round"/>'+
+      '<path d="M49 63.5 q5 3.5 10 0 M66 63.5 q5 3.5 10 0" stroke="#2a2018" stroke-width="2" fill="none" stroke-linecap="round"/>'+
+      '<path d="M63 66 q1.5 4 -1 6.5" stroke="#d9b285" stroke-width="1.6" fill="none"/>'+
+      '<path d="M55.5 79 q6.5 3 13 0 q-6.5 4.5 -13 0 Z" fill="#7e2f28"/>'+
+      '<rect x="51" y="91" width="18" height="11" rx="2" fill="#100d0b"/>'+
+      '<circle cx="60" cy="105" r="4.2" fill="#d9a441" stroke="#8a5d06" stroke-width="1.2"/>';
+  }else if(icon==="polina"){
+    /* Полина Андреевна: クリーム地に白樺と緑の葉、茶色の
+       盛り髪、真珠の耳飾り、白いレース襟に濃緑の服 */
+    b='<rect width="120" height="120" fill="#f2e5c6"/>'+
+      '<rect x="0" y="0" width="14" height="120" fill="#f8f3e4"/>'+
+      '<path d="M1 20 h10 M3 45 h9 M1 71 h11 M4 97 h8" stroke="#2b2723" stroke-width="3"/>'+
+      '<ellipse cx="107" cy="12" rx="17" ry="10" fill="#2e6b34" transform="rotate(18 107 12)"/>'+
+      '<ellipse cx="99" cy="112" rx="19" ry="9" fill="#2e6b34"/>'+
+      '<path d="M14 122 C20 98 38 90 60 90 C82 90 100 98 106 122 Z" fill="#274d33"/>'+
+      '<rect x="53" y="74" width="14" height="17" fill="#e8bd8a"/>'+
+      '<circle cx="60" cy="47" r="29" fill="#7c4a26"/>'+
+      '<ellipse cx="60" cy="57" rx="21" ry="25" fill="#f2c79b"/>'+
+      '<rect x="35.5" y="46" width="6" height="15" rx="3" fill="#7c4a26"/>'+
+      '<rect x="78.5" y="46" width="6" height="15" rx="3" fill="#7c4a26"/>'+
+      '<path d="M39 52 C40 33 49 25 60 25 C72 25 81 34 81 52 C75 41 69 37 60 37 C51 37 45 42 39 52 Z" fill="#7c4a26"/>'+
+      '<path d="M46 34 C50 29 56 27 61 27 M68 29 C73 31 77 36 79 42" stroke="#a97a48" stroke-width="2.4" fill="none" stroke-linecap="round"/>'+
+      '<path d="M47 56 q5 -3 10 -1 M63 55 q5 -2 10 1" stroke="#5d3a1e" stroke-width="1.8" fill="none" stroke-linecap="round"/>'+
+      '<path d="M47 60 q5 -3.5 10 0 M63 60 q5 -3.5 10 0" stroke="#33231a" stroke-width="1.5" fill="none"/>'+
+      '<circle cx="52" cy="61.5" r="1.8" fill="#33231a"/><circle cx="68" cy="61.5" r="1.8" fill="#33231a"/>'+
+      '<path d="M60 62 q1.5 5 -1 7.5" stroke="#cf9a62" stroke-width="1.7" fill="none"/>'+
+      '<path d="M50 77 q10 6.5 20 0" stroke="#8a4a34" stroke-width="2.2" fill="none" stroke-linecap="round"/>'+
+      '<path d="M39 66 v5 M81 66 v5" stroke="#c9a86a" stroke-width="1.4"/>'+
+      '<circle cx="39" cy="74.5" r="2.8" fill="#fff6e0" stroke="#c9a86a" stroke-width=".9"/>'+
+      '<circle cx="81" cy="74.5" r="2.8" fill="#fff6e0" stroke="#c9a86a" stroke-width=".9"/>'+
+      '<path d="M40 90 C48 101 72 101 80 90 L80 103 C70 109 50 109 40 103 Z" fill="#fdfaf0"/>'+
+      '<circle cx="45" cy="94" r="3.2" fill="#fdfaf0"/><circle cx="53" cy="97.5" r="3.2" fill="#fdfaf0"/>'+
+      '<circle cx="61" cy="98.5" r="3.2" fill="#fdfaf0"/><circle cx="69" cy="97.5" r="3.2" fill="#fdfaf0"/>'+
+      '<circle cx="76" cy="94" r="3.2" fill="#fdfaf0"/>';
+  }else if(icon==="shamraev"){
+    /* Шамраев: 深緑に大きな金の円、黒い盛り髪と頬髭、
+       太い眉と大きな口髭、黒い服に赤い襟 */
+    b='<rect width="120" height="120" fill="#123f2c"/>'+
+      '<circle cx="95" cy="31" r="30" fill="#e0a41c"/>'+
+      '<path d="M14 122 C20 98 38 90 60 90 C82 90 100 98 106 122 Z" fill="#1b1815"/>'+
+      '<rect x="53" y="72" width="14" height="17" fill="#e0aa72"/>'+
+      '<ellipse cx="60" cy="58" rx="22" ry="26" fill="#eebd8a"/>'+
+      '<path d="M37 50 C35 27 46 15 60 15 C75 15 85 28 83 52 L77 52 C79 38 72 29 60 29 C48 29 41 38 42 52 Z" fill="#17120e"/>'+
+      '<rect x="36.5" y="47" width="5.5" height="17" fill="#17120e"/>'+
+      '<rect x="78" y="47" width="5.5" height="17" fill="#17120e"/>'+
+      '<path d="M41 55 L56 59.5 M79 55 L64 59.5" stroke="#17120e" stroke-width="5" stroke-linecap="round"/>'+
+      '<path d="M45 65.5 q5 2.5 10 0 M65 65.5 q5 2.5 10 0" stroke="#26221e" stroke-width="2" fill="none" stroke-linecap="round"/>'+
+      '<path d="M60 64 q2 6 -1.5 9" stroke="#c98a5e" stroke-width="2" fill="none"/>'+
+      '<path d="M60 80.5 C51 72.5 39 74 32 82 C37 89 47 89.5 54 85.5 C57 83.8 59 83.5 60 85 C61 83.5 63 83.8 66 85.5 C73 89.5 83 89 88 82 C81 74 69 72.5 60 80.5 Z" fill="#17120e"/>'+
+      '<path d="M48 91 L60 103 L72 91 L74.5 107 L60 115 L45.5 107 Z" fill="#8e2432"/>'+
+      '<circle cx="60" cy="114" r="3" fill="#e0aa3e"/>';
+  }else if(icon==="dorn"){
+    /* Дорн: クリーム地に白樺と緑の葉、後ろへ流した髪
+       （灰色まじり）、丸眼鏡、整えた髭、茶の上着に赤いネクタイ */
+    b='<rect width="120" height="120" fill="#f2e5c6"/>'+
+      '<rect x="0" y="0" width="14" height="120" fill="#f8f3e4"/>'+
+      '<path d="M1 20 h10 M3 45 h9 M1 71 h11 M4 97 h8" stroke="#2b2723" stroke-width="3"/>'+
+      '<ellipse cx="108" cy="98" rx="17" ry="11" fill="#2e6b34" transform="rotate(-14 108 98)"/>'+
+      '<ellipse cx="103" cy="14" rx="15" ry="9" fill="#2e6b34"/>'+
+      '<path d="M14 122 C20 98 38 90 60 90 C82 90 100 98 106 122 Z" fill="#6e4a2f"/>'+
+      '<rect x="53" y="72" width="14" height="17" fill="#e8bd8a"/>'+
+      '<ellipse cx="60" cy="54" rx="21" ry="24" fill="#f0c096"/>'+
+      '<path d="M40 62 C42 88 48 100 60 100 C72 100 78 88 80 62 C76 74 70 78 66 74 C64.5 77 62.5 78 60 78 C57.5 78 55.5 77 54 74 C50 78 44 74 40 62 Z" fill="#4a3a30"/>'+
+      '<path d="M53 89 C56 93 64 93 67 89 C65.5 95 63 97.5 60 97.5 C57 97.5 54.5 95 53 89 Z" fill="#8d8478" opacity=".85"/>'+
+      '<path d="M39 48 C39 29 48 20 60 20 C73 20 81 30 81 48 C75 37 69 32.5 60 32.5 C51 32.5 45 37 39 48 Z" fill="#3a3230"/>'+
+      '<path d="M47 27.5 C51 23.5 56 22.5 60 22.5 M66 23 C71 24.5 75 28.5 77 33.5" stroke="#9a938a" stroke-width="2.2" fill="none" stroke-linecap="round"/>'+
+      '<rect x="37" y="43" width="5" height="12" fill="#6e675e"/>'+
+      '<rect x="78" y="43" width="5" height="12" fill="#6e675e"/>'+
+      '<path d="M44 51 q6 -3 11 -1 M65 50 q6 -2 11 1" stroke="#3a3230" stroke-width="2" fill="none" stroke-linecap="round"/>'+
+      '<circle cx="49.5" cy="57.5" r="1.6" fill="#26221e"/><circle cx="70.5" cy="57.5" r="1.6" fill="#26221e"/>'+
+      '<circle cx="49.5" cy="57" r="9.5" fill="rgba(255,255,255,.10)" stroke="#26221e" stroke-width="2"/>'+
+      '<circle cx="70.5" cy="57" r="9.5" fill="rgba(255,255,255,.10)" stroke="#26221e" stroke-width="2"/>'+
+      '<path d="M59 55.5 Q60 54.5 61 55.5 M40 55 L34.5 52.5 M80 55 L85.5 52.5" stroke="#26221e" stroke-width="2" fill="none"/>'+
+      '<path d="M60 60 q1.5 5 -1 7.5" stroke="#cf9a62" stroke-width="1.8" fill="none"/>'+
+      '<path d="M54.5 71.5 q5.5 2.2 11 0" stroke="#54382a" stroke-width="1.8" fill="none" stroke-linecap="round"/>'+
+      '<path d="M50 91 L60 103 L70 91 L70 122 L50 122 Z" fill="#f4eedd"/>'+
+      '<path d="M57.2 99 L62.8 99 L61.4 107 L63 120 L57 120 L58.6 107 Z" fill="#7c2430"/>';
+  }else if(icon==="trigorin"){
+    /* Тригорин: 湖の青緑、水面の線と白いかもめ、釣り竿。
+       波打つ茶髪、俯きがちの目、クリーム色の上着 */
+    b='<rect width="120" height="120" fill="#1e6f63"/>'+
+      '<rect x="0" y="86" width="120" height="34" fill="#17564d"/>'+
+      '<rect x="0" y="84" width="120" height="2" fill="#e9e2cc" opacity=".8"/>'+
+      '<path d="M86 17 q6 -6 12 0 q6 -6 12 0" stroke="#f4f1e4" stroke-width="2.2" fill="none" stroke-linecap="round"/>'+
+      '<path d="M4 -2 L24 86" stroke="#20303a" stroke-width="3"/>'+
+      '<path d="M14 122 C20 98 38 90 60 90 C82 90 100 98 106 122 Z" fill="#e2d3ac"/>'+
+      '<path d="M86 91 L103 122" stroke="#33523f" stroke-width="7"/>'+
+      '<rect x="53" y="72" width="14" height="17" fill="#e0aa72"/>'+
+      '<circle cx="60" cy="44" r="28" fill="#5d3a22"/>'+
+      '<ellipse cx="60" cy="58" rx="21" ry="25" fill="#eebd8a"/>'+
+      '<path d="M39 54 C36 31 47 19 61 19 C76 19 85 32 83 55 C81 46 78 41 73 39 C75 45 74 49 71 52 C70 44 64 39 57 40 C48 41 43 46 39 54 Z" fill="#5d3a22"/>'+
+      '<path d="M46 30.5 C52 25.5 60 24.5 66 26.5 M68 27.5 C74 30.5 78 35.5 79 41.5" stroke="#462b16" stroke-width="2" fill="none" stroke-linecap="round"/>'+
+      '<path d="M45 59 L56 61.5 M64 61.5 L75 59" stroke="#462b16" stroke-width="2.2" stroke-linecap="round"/>'+
+      '<path d="M46 66.5 q5 3 10 0 M64 66.5 q5 3 10 0" stroke="#4a3220" stroke-width="2" fill="none" stroke-linecap="round"/>'+
+      '<path d="M61 66 q2 6 -1 9" stroke="#c98a5e" stroke-width="2" fill="none"/>'+
+      '<path d="M53 81.5 q7 2 14 0" stroke="#8a5a3a" stroke-width="1.8" fill="none" stroke-linecap="round"/>'+
+      '<path d="M50 91 L60 105 L70 91 L70 122 L50 122 Z" fill="#f4eedd"/>';
+  }else if(icon==="arkadina"){
+    /* Аркадина: 深紅の幕と金の扇、赤茶色の盛り髪、
+       緑と金の耳飾り、黒い数珠の首飾り、赤いドレス */
+    b='<rect width="120" height="120" fill="#7c1a24"/>'+
+      '<path d="M9 0 v120 M111 0 v120" stroke="#5f121b" stroke-width="7" opacity=".55"/>'+
+      '<path d="M60 102 L12 36 A57 57 0 0 1 108 36 Z" fill="#dfa93f"/>'+
+      '<path d="M60 102 L21 45 M60 102 L37 31 M60 102 L53 25 M60 102 L67 25 M60 102 L83 31 M60 102 L99 45" stroke="#b57e10" stroke-width="2"/>'+
+      '<circle cx="85" cy="27" r="12" fill="#a83218"/>'+
+      '<circle cx="60" cy="44" r="30" fill="#a83218"/>'+
+      '<rect x="53" y="72" width="14" height="19" fill="#f0bd8a"/>'+
+      '<path d="M16 122 C22 102 40 94 60 94 C80 94 98 102 104 122 Z" fill="#f6c99b"/>'+
+      '<path d="M16 122 C30 109 90 109 104 122 Z" fill="#9e2434"/>'+
+      '<ellipse cx="27" cy="103" rx="6.5" ry="4" fill="#fdf6e0"/>'+
+      '<ellipse cx="93" cy="103" rx="6.5" ry="4" fill="#fdf6e0"/>'+
+      '<ellipse cx="60" cy="56" rx="20" ry="24" fill="#f6c99b"/>'+
+      '<path d="M44 96 Q60 109 76 96" stroke="#26221e" stroke-width="3" stroke-dasharray="0.1 5.6" stroke-linecap="round" fill="none"/>'+
+      '<rect x="38" y="45" width="6" height="17" rx="3" fill="#b23a1c"/>'+
+      '<rect x="76" y="45" width="6" height="17" rx="3" fill="#b23a1c"/>'+
+      '<path d="M41 50 C42 31 50 24 60 24 C71 24 79 32 79 50 C73 39 68 35.5 60 35.5 C52 35.5 46 40 41 50 Z" fill="#b23a1c"/>'+
+      '<path d="M47 31.5 C51 27.5 57 26 62 26.5 M66 27 C71 29 75 33 77 38" stroke="#d1602f" stroke-width="2.4" fill="none" stroke-linecap="round"/>'+
+      '<path d="M46 53 q6 -4 11 -1.5 M63 51.5 q6 -2.5 11 1.5" stroke="#6e3418" stroke-width="1.9" fill="none" stroke-linecap="round"/>'+
+      '<path d="M46 59 q5.5 -3 11 0 M63 59 q5.5 -3 11 0" stroke="#33231a" stroke-width="1.8" fill="none"/>'+
+      '<circle cx="51.5" cy="60" r="1.5" fill="#33231a"/><circle cx="68.5" cy="60" r="1.5" fill="#33231a"/>'+
+      '<path d="M60 61 q1.5 5 -1 7" stroke="#d99e57" stroke-width="1.7" fill="none"/>'+
+      '<path d="M50 78 q10 5 20 0 q-10 6.5 -20 0 Z" fill="#8e2432"/>'+
+      '<path d="M39.5 63 v6" stroke="#8a5d06" stroke-width="1.3"/>'+
+      '<ellipse cx="39.5" cy="73.5" rx="2.6" ry="4.2" fill="#2e7d4f"/>'+
+      '<path d="M80.5 63 v6" stroke="#8a5d06" stroke-width="1.3"/>'+
+      '<ellipse cx="80.5" cy="73.5" rx="2.6" ry="4.2" fill="#e0aa3e"/>';
+  }
+  return '<defs><clipPath id="'+id+'"><circle cx="60" cy="60" r="60"/></clipPath></defs>'+
+    '<g clip-path="url(#'+id+')">'+b+"</g>";
+}
 function foePortraitHTML(stage,cls){
-  return '<img class="foe-face'+(cls?" "+cls:"")+'" src="assets/'+
-    stage.icon+'.png" alt="'+esc(stage.ja)+"の肖像"+'">';
+  return '<svg class="foe-face'+(cls?" "+cls:"")+'" viewBox="0 0 120 120" '+
+    'role="img" aria-label="'+esc(stage.ru)+'の肖像">'+
+    foePortraitArt(stage.icon)+"</svg>";
 }
 function foeAvatarHTML(){
   var foeObj=foeNameObj(foeDisplayName());
@@ -10976,8 +11600,8 @@ function foeAvatarHTML(){
     :'<svg viewBox="0 0 48 48" aria-hidden="true">'+
       foeAvatarInner(foeObj?foeObj.icon:"")+"</svg>";
   return '<span class="foe-avatar">'+face+
-    '<span class="foe-avatar-label" title="相手：'+
-    esc(foeDisplayJa())+'">相手'+
+    '<span class="foe-avatar-label" title="相手'+
+    (foeDisplayName()==="相手"?"":"："+esc(foeDisplayName()))+'">相手'+
     (foeDisplayName()==="相手"?""
       :' <span lang="ru">'+esc(foeDisplayName())+"</span>")+
     "</span></span>";
@@ -10993,12 +11617,16 @@ function stageIntroHTML(){
     '<div class="stage-intro-num">STAGE '+(G.stageIndex+1)+
     " ／ "+STAGES.length+"</div>"+
     foePortraitHTML(stage,"stage-intro-face")+
-    '<div class="stage-intro-name">'+esc(stage.ja)+"</div>"+
-    '<div class="stage-intro-ru" lang="ru">'+esc(stage.ru)+"</div>"+
+    '<div class="stage-intro-name" lang="ru">'+esc(stage.ru)+"</div>"+
     '<p class="stage-intro-bonus">'+
     (stage.bonus>0
       ?"相手の初期資金 +"+stage.bonus+"₽から始まります"
       :"相手の初期資金ボーナスはありません")+"</p>"+
+    (function(){var d=foeCardDef(G.stageIndex); if(!d)return "";
+      return '<p class="stage-intro-note">専用カード『'+esc(d.name)+
+      "』："+esc(effectDescFull({def:d}))+
+      (d.round?esc(roundDescFull({def:d})):"")+
+      "山札は"+stage.biasLabel+"です。</p>";})()+
     '<p class="stage-intro-note">勝つと次のステージが解禁されます。'+
     "負けても進行は保持され、同じステージに再挑戦できます。</p>"+
     '</div><div class="sheet-foot center">'+
@@ -11642,6 +12270,7 @@ function cardHTML(card,ci,actor,activeNumber,extraClass){
        （補充候補 ci<0 は選ぶ場面なので効果文をそのまま出す） */
     '<div class="card-head"><span class="card-name">'+esc(d.name)+'</span>'+
     (isPlayer?tierChipHTML(d):"")+
+    (isPlayer?enhChipHTML(d):"")+
     rowNearChipHTML(nearRows)+
     (ci<0
       ?'<span class="effect">'+escWithFocusIcon(effectShort(card))+
@@ -11834,6 +12463,7 @@ function miniCardHTML(card,ci){
       (card.pendingRoleTotal?' 役+'+rub(card.pendingRoleTotal):"")+'</span>':"")+
     /* 簡略表示も名前と数字だけ。効果はメイン表示の「効果」ボタンで開く */
     '<span class="card-head"><span class="card-name">'+esc(d.name)+'</span>'+tierChipHTML(d)+
+    enhChipHTML(d)+
     rowNearChipHTML(nearRows)+badges+
     '</span><span class="grid mini-grid'+rowNearGridClass(nearRows)+'">';
   var miniRoleSets=[0,1,2].map(function(r){return roleCellNums(card,r);});
@@ -12188,7 +12818,7 @@ function resultStatsHTML(){
   var summary=[
     ["結果",result],
     ["ステージ",(typeof G.stageIndex==="number"
-      ?"STAGE "+(G.stageIndex+1)+" "+stageDef(G.stageIndex).ja:"—")],
+      ?"STAGE "+(G.stageIndex+1)+" "+stageDef(G.stageIndex).ru:"—")],
     ["あなたの儲け",rub(G.player.score)],
     [foeLabel()+"の儲け",rub(G.enemy.score)],
     ["相手の初期資金ボーナス",(typeof G.stageIndex==="number"&&stageDef(G.stageIndex).bonus>0
@@ -12276,66 +12906,298 @@ function logLineHTML(e,extraCls){
   }else body=highlightLogText(e.text);
   return '<p class="'+whoCls+'">'+body+'</p>';
 }
-/* 駒（бочонок）の端面: 明るい木の円に輪を描き、その中に数字。
-   数字と輪は1色（偶数・奇数の色分けはしない）。
-   木目は1枚の画像（assets/texture-wood.webp）を、駒の数字から
-   決まる切り取り位置・回転・反転で貼るので、同じ画像でも駒ごとに
-   木目が違う。数字の裏は薄いクリームの円で読みやすさを保ち、
-   画像が読めないときは下の塗り色がそのまま見える */
+/* 駒（бочонок）の描画: 選択中のスキンを画像ファイルではなく
+   インラインSVGで描く。デザインは生成画像の意匠の再現:
+   - 樽系（木の樽・太鼓・かもめ・金貨）は頭（数字の円い面）と
+     底（裏の円い面）で描く。太鼓の底には点目＋小さな弧の口の
+     落書き顔、かもめは白い円筒に殴り描き風の正面顔（頭の面）
+   - アヒルは正面顔（裏は後ろ姿）、マトリョーシカは正面の
+     顔と花柄・裏はリボン結び
+   - サモワールは金の蓋を真上から見た面（裏は脚と蛇口の模様）、
+     氷の結晶は雪の結晶模様の氷の面（裏は結晶模様のみ）
+   数字はSVG内のテキストとして描き、実際の駒の数字がそのまま
+   入る（サンプル数字は存在しないので二重表示も起きない）。
+   label が null のときは数字なし（ショップの見本用） */
 var kegTexSeq=0;
-function kegFacePaths(text,cls){
-  var ringCls=cls==="wait"?"keg-ring wait":"keg-ring";
-  var numCls=cls==="wait"?"keg-num wait":"keg-num";
-  var len=String(text).length;
-  var fs=len>2?18:len>1?24:27;
-  var n=parseInt(text,10);
-  if(isNaN(n))n=7;
-  var id="kegclip"+(++kegTexSeq);
-  var dx=((n*29)%25)-12, dy=((n*41)%25)-12;
-  var rot=((n*47)%70)-35, flip=(n%2===0)?-1:1;
-  return '<defs><clipPath id="'+id+'">'+
-    '<circle cx="30" cy="30" r="28.5"/></clipPath></defs>'+
-    '<circle class="keg-face" cx="30" cy="30" r="28.5"/>'+
-    '<g clip-path="url(#'+id+')">'+
-    '<image'+(cls==="wait"?' class="keg-tex-wait"':"")+
-    ' href="data:image/webp;base64,UklGRlJSAABXRUJQVlA4IEZSAACwGgKdASoAAwADPp1InUwlpDMqpBI7WmATiWdph/5Zv/zGy/+6nRq3/zjbp/7X/WaeTf/w9D3//lXz4fmeFsvqErXP+y///Kj8h//+/v+G/6P+j8hvzb+t/9vpy/7P9nP8j5BvRP9P7Bn9P/w37K+97nH/9vp6emzy9+eB+vfVj9lesH95Me05X/veWyL/z1C+sv+Gf/0g/89ZF3/bIev7n/3kb//30m/Mv/b97vRn65////T3/Mr//nf17Pc0i//9QXC///y/xld58QMylS8z2Eo9gcAATmPkXzVDhilmJY248RLFLD5+q9w5xZm6EC38bVRohXVxSXuTbTeg17/o09UIR0pv24Xt6q3dCDHg9XZuOOrkX+ZcAFlq37vnP6w8H3yBKbC1fuHHkIMuGZQndgG2EKQB4c955LsJjuFbvjRRopFh9x2D3xy8IUOS35d8Qu3Yo6bxDenbliJ3/rS1w1Gmu5GuOlUKikCuIwn7qxiX8vYnSqmw3t6Uj9kBiQFG+lCvsXRu5mQPtJs58/eKWmWgzNXUQqKBI4Th++6VjuzSLhmSctDh5hQX4IP154JTxnNPKnxrMW0Tn/W3EscYa6GxLQU1YwWnsJ681VDI4tkd7T1/ni6rI2l/PHo2N1Q73y2ilmUyn7pkzxkODMC2r5L4wh0nNL5HEd3N+E0Q8SRZmDyMwWNzT/xwe1AeCTQW879GYuZWaZdM0eGZzhgHykywhiWkoxxRzAQZVvWVuFa+ua1wRyH5JS6QsnX4u0QhrACJ+yixRiqCRjgAyGS4i0ONMYU15uWGz98+YOtDF0pnwvTzE0ZrFUlwWKQrXdFjMHYakaYpw4l8m+ZF1HCNaCS7o858ir9zqHdQ5DuJ3B4n7RBKhDH5AAuy8mPh4w+HlmxQJneMcQL6fbD7ayaqh2ucWbNLFPkQCnt8XtDt/Na6UEAlo1JFwOHARD5Ia+FYzH9PQk7ZhR1/j0F6iewPJ1pCFFaeAv4v+K5YVUny/DeMz9ZrxDEpMHRxxhQGorcgN0w1Sef4fPfmYPN2AvXE4LZ72d7BLtOg6Ecf0nP8Ex1AWZerPu/MZcRuLyV/I+ClRZkMum4F8oEXZQKH0NgYDYx6CI44nKCtBHQiIUb9mYvC5oD4c9OOaEdP4G1iKfZUu5kJ8d7zcLhAjsxuUo10skEQOnXOnjGRW+fWy+SGB2DZaC76z9aKrO+Gp/2DMr1CL/NcDWRPTQfBEDkymR98aL05v42V5fPiZFQcfZlb/W2huXjsRM7AgqETo+Owil0vZXzYVxmiT96vZkh0+Ubwkb99l5zRAhQMNrISEUuofIaLBvPGly1v9kuCmUqmyxvqRyvp541EbOQdxA6ZEFEkdV3saCt4NGKdAX1QvXkpup2uhnwqfICtAu2mKY9gzWm87hs65uPTAJtCpOSZTyoqrQX5ptIz28X1mBq/7pNEAs5qWakOohbOCjiRnsmccDPhuJn2fBZf23Y79WP5BYzRMRji0wPO1/MaP5/eqfgLLBSnPuY96uaasdlKOu7LcilkfmYg8QzcV1/8/089Wv+XHr4YCVVg6j/w8kDMnXJ86qYMiydsMAs76i1WI36pCStJGIPKkiOz8Cf3M8fFR7qqH0TT3Q+QBjFbWrDRVpZVV3hxfAI3ZsK0tkHQr7yavzZuTq/gLZHwiFXx3GBvypsXs68AzBu/vbob/9vEIG4qMk9gYLVE9gn4ggsxl1B2uj014LJjCW1PA9pI77lOPWSaN6IUFlxb8iijpAWbFOOEOU4SHreINo+6RD6hTc4bofHYGMR++MtxJ6GQlc23pq3+KD/gVIhwjSMPZ3GUO8/CfrxDkt5XAP3ochlu7X0NCFXZzudG8j/u4cuN8DLEsRfm0MGSONw6k/U5t4/lMppdvI7fYEA9QzfouB8bAdPgCQyg+m3cluZzaFZkLQ3R8bPriu3L0UZe8SfLUz03sjSNusNI9aYlcc7TgQz0yeqSha17kwar16S/3RYqJJ6wxotSVShtYpjREQldLrlZF40aNfS7c5Uw+7mVAUbFRNiNXeQUhgE/FkxkMCcHrfOZxRxhxl8gIm/yWGhGMwPQMl/VX0MJwRRm/SbKObaLJq1g8iorxXtmaP2UOay07o258irj65r+bbK68aUB4VlVsCICvBgUzwSgnBzbWYcXwZTTp8vGlZsMVBypzQelG7bPM/Jn3YpFC2msi7Y8Fo9VRRpG1Z342HDrLNLCg32KS05rF1CEYk0VVPn4sB7TFhiaOqUYP0RlL3Fr9UD77hLWcfNIbYqyNyiESlNSolTRj/J86X2eGBnUTVwg+jwBMPjftX822ZFOx6ZFObsuozRk/5mhOLI/VUnuCLUJVCy3QWYBajl+JuOcS/2IlrLiuvsC/ED1JWn4aR3+SL7YsKejzjfv5LUuTu0e6iJu6wGgSP3TeSNx5aOP1eRJD9lVOcfG+i2a/hkH0VX3QyV+BCIjVXRzgZR1MY2HozvddtAIGrmbF2/D+QiXZC7moFBJKDUCwg0kSeAMKUoHRwKqKqDx5BrLmAr/zbUyoHF0gEz8qd0PlYiZqyxsoMQ8JvlcD40Zn14+9nKFZN8OzDzg3k+bp+adLdCNZMBiU1Lub83B7B50/2B1vZid4cjtHuFxwfT9/eri5zabZFcVqdaKc4zjnVaUjs1AzmmNJrqvS1coCD4LHs/KFQhpSaLC2kt+7oisVLwIiJj8OwWuMjJSWvyeq3CVg2h4xW6lBEUlAxWqSXOYat2BKDtG2FLmkDUQMf3Z5QKBIGV8aMS00d2IlJbB4hmtb34utXbIUc2yfyisiycmZ3+yzFxqwGngEtw76kIko9cBizuTFxX3RKLXFITVNjqHGLXUcwORgdORtjcNoK8AhWw+h8/vKMqH0r8b8xTLb6XSHS4e/KML+0kWgxVBLV0nFnlm8o3Q6phzaoNQz8s9y2bHJextJ6DMgiXKOpLxwSgwIDFWGDNnhc6mgtM/nlu1njeGS0NW/wNNBKeLvr8q4sWrLptz38EQ7R59uuUcw5AlNOZMuExc9SVVPU6k5xOLsrDm+6mfa8d+QTmX44AClM5+uF8eHkMbA+2ozPlfE0dS3T2hP1Mu3q5zyGEUMfa9iQHeQQAKEQkfHPOeFV9kVWh9mTRxAJtN72CJe4OkjndDDUDvPSpzxKkcZ5EhbwldHNfwfzLhtc2lySeKFn4Fw8PBz7qm0xl1QGt7wqGmSgHqeqld7psdMw8XwZk4SGzuxAstcY5upPTAG3AnWHdtDVs0CJRqXPk+ujxODvE7avmhWAGp42lNheN42DG4O2tRYpWfLTi0SZk0XhXcftC38lFv4XHI8MUtI20h4GzQrRrbU3d88pYWwYGMil7DyS0/Obzdbd66FNuYTNEK1ol+p0DvA+jqKpe/GvcAvH9UuhLXZJwA0bm7px8p0I0i33PI4ibDwpSLOiEWT1F6WXdV7nrtxuM73iZYsVFgplO5ekF27rCFX6IyjBCrsI3BpKfF1ew01DCt7iOnimK4M9rFHUn402pCi0TAiCp6m/LQkLQgD8/gGWf/rGWl0E/Bn5ahaw1E1EMw77I+7BoIfeQLFp+g1o1NnoktrL6/BZdB5O+NK6vhPR0kt7L3ie6hAZJAHVCeBLNF5/SahxglbQx6Cny3hJYNWp0utRaNfEdP560yyicJPO55mMR5R5X4Iw539cHKDWH+IIttGt04g/JVrAjHRHYoGQEmrudnJm0PcdG1UxJ13h1RAkKKxZii/yfYnzJIPPVN4K/mLUKcc9KuUNbiDUr58f1forYU6I6mwTlI26QbNT1tZNqBToow9BwXwXi2Bu06B9cX3lm4dr1et9JB/u8zPPV/2h+ZIDHInP6LKreTJgCYsXS8vWK9f+YJo13NzgQlIfYS7JX3aQ6ayT4y5uR18wPnLC92mV3W86ehS8bodTylJU6ZTlUqHDdQATzCf/xSwdhNmg2CVO8C6m9O0pdpXpifhG++8dg95J4agv/FJ9gvFAHlzMZBtJGGd3SCPHfZKdIzTNSjTpnN6HOqzbib11Hy9ptpdI40s6PMc6GrW/qxTfFgg6PAWa/MBVmPZvBIsU9lFpEpvJIANCskUmHltVNVaKOegDWSVKC0Ab4Pk1qMDHAGoBpflqK+Ois/L6oWNjUo1XMOJJOJPc/ewqx34TMPhY0xlNV23LJ4kM2R5CgFKW4SujS52+aG+Kcl24FzRQt7JJY5lhS2X9ho6aD6xAh/BEtI7O36QN/xuAt1nFaP9yvCX3uwzzhKw+M4Qs8j0bFeBKeyP3dqjU1ZYej8BNcrj5kAZ3InrZ8IwOEyoYXHomRNk/ifhDHdaciP1WUQvRwFsD7uI6ASl3UmcJYK8eE07cY2mofhL+fu3VPU9NP1oVDrBrktT8BTEI8bImTqXKeK1DntbgDag0/1Ex3fYDnNFAnO56/8JOL7RAgVcYsA5msz4z6BCoXXaqhptm/zfqWVCL71lrbCn+A2CGyAVs7Ol3K3SvJQ8asPcDjWgX7X2XrJsdcEojzB1baDBYpdi7o3yI9BBWun9/tHOvgc0vHRzFqrOYZ9kgxsbTVrgUO600BjaaUJ5q5boWQljgH4UG/yh5vJVVbV6e5/ObC7oR2U6aAADXLKavo/KTl7RvwxItMegbFDTo734dwECQhi4okYFUomlc51qPd9jPFq11Ad9MYQWJAiPYrClqzCz4fJR/LWYYDKsL+RuvKJfKm0yPEz6plid8VggrXr2fxJ24+WnBwHoWiRqHX9JFb13kfqUq5PtJOMnVFDCj+O/gPOzO4lasO+EVDyThIYFJtveNK/XltxNDNUTR14KCMmmOnH76c9hiE3fo7Sijn+JfpuLC952mbM8IfNCyuuVcZxKGCm074hwpLj7PfprEDAsjno4YBr02Xb4rPs7WMMjTqQSikuvH6CFLqQKHnrSqnvJGKYw+MwOWbSb++nFPuRe2HNMGoty55e2tXID9mgqngqvbAgcAc9qwMcMPYQ4pHwHO3eeLpReU2K2z4OY7bSuJuRlHdPIY4kUZFFLievaCp9zWK+cWpY3hx8AlIskY/nge2l3WrNXERakumciL/jH/1UPNMMsAgoW02lQ7LV9vt0hyVUxlqYK3fOzw/wcybo+1OiWvK2Z0r/FxA4UqpSW9PxzueUOQr9xbD4aEKf3PbCUDrBxoL9FzOOvbB5KJMcsoxQ9xSSpiVc/LRqKhKBFV0gFHAuzA4Wtyqg8Oh8T8Xd9oXQxPH8auwePIpdsL6thV3oolCsZAI/YtPUwZM36L0v3MvoBi6XHnzwbh+rh//r56OG/QgibxHpTR7QDkq4bL6DxLswEi/mGRbKkzDyVXHFfQtX+1R7FTXkJdWAb147pGTrqAsjvFmv3z+tRPUEeKNLkxFK/lL/Pn6/td8aZ68xurN6J64z4K+sSgjC2aLIiTYEGhHa0gcQiAFJ/JWMmUuJ5J05E67cv2C/FFlKpfOZSS0HM0/TUIKc1BWh8zVRbm2XcWl48mGu42uYskT6XIM8U+QvgLAD8F7irW1Jnaw1H3hnGVtAhi0s1vgxcZcvyAm/pahzihidO5Kemwt3VOJVmoiW/rA1p6fEk9XX5x4cQst9L1/LdYCqH3CFi1xT3R3coSR0GFoteoFSycN5FtYDOaLTU2kNzTZ96AteVhBO45adELAbLzUl6H7D12qE5TScewdCVagKz7RvON0d7YwR7XM+7slyHTpbz+BxX4urX8dUFUMgrt8HgkF4IsambBJvy3mWJQQAAP7xA3UsE6Q/uD6b+DNwPwnxZ6eO82kOaZ9UsHEHpXnlJafqTv6fgOqjUS9xvCfgrANzTCRfkWg2nH8DXTrYxljvNpfu4kkBtIR9pwoY+2vT+6edyGaHUG0nsWzpnOgxUjkJ8qWfvZTIxDGQeGvrdACdDkdWYwmosnUBMZluUtdE7e451mhrPcFYGWC5Xk9nbbYKbk05WW6WQpuI1nKRq59UyjtZm9pSHJbVYaom4DuQ9bY0rDL+yC9Oek9jTU1klZYf6p+Sr0QfxmRLIMkZH4TSzqek9NKYcfM6Muk5dytg1J/sOBYCQi5oFZvW7todfzy3Ymi4ndbqPWWIzV0gU70ojc2z+OpOFEuBYJ5B3ObafdVq+Nvk1+VlppGWb46UAGZJumHEVu9BFfzE+DItzWeHZGKUp6MJtFEZ23BGKitHXbQ3JIZYjHc+NT72al6NIkX+zi808/xKViO85slRbg6XuOFCMNP7pGty9RUR9oyHLkIcUDVMpEuZA5PzvsNdK0yM838qB+tJHihCI1l87r3Yen4+673BHK6EB7jUlvXvIGSh0tipWlTRVWk2ATSqhxC/uuXlthYNJBFfQeoNidS71ByigwRGeN9W9LzBoCbWQmGdjSK270LVhOVXCliNwoCc7pIr3Y1DnsRDQY1HV4ei8W+N3OXyQaSP2hvtS75E/kqQI0ttgGCkbUZamNVH9KGQVOUYpPnyEWdBb9EHbSBUHzjkfnAS5qGaMxUOvq9mTN9q/RXByvVPGkM8ewI0AW8UkpEWI+HAv7Tp2ZzdaV2lhsMhFsBpq+uAtsgRAt61x/qClc1y/myqkNnenotPwrNVWG+RFlGNGHZqQm3jIkbsL/2M4gx85xLwPrI70dc5/LARB5+h5EYKsg15r6kZC4EbIIY6aJ+C/JeTqUwXkz6JC4OVa71jnFuWTzDc1akvsOj94kjtFfjnOruLOd5knpkutOIjEPqZyDh8vZLy9JnBiQyDmxz6+2nrTk6e8OlJGGETjdTfjI+K3s1MZ06w+jzADGhxLv6lYLr3Sg7Gdm41d6p/sCKnLqJnt15OcUv+4DZE/yQyNOS+cgjdQbxOjh4HJE+Kkq3fDnnIeoacIBS1h+ug1CZYOV+aXChA1LsPrtX7+NlEFFwv4XUVT5tuTNniiK6pUxd4Uw5JSOmqoxv2HMN/yAJGXG0QYdmo2CNq2DluB8ucNOQA+tbzYsXG9R/advPMve5QkxocYKciDIA6urayNOhZv1SDTES6JjHdsuXZ8K9RyXlOZModBYbDibt/HgnGA4WFj8RUE93LquaXMnpUZdSmYDX7OHBMbbg11xwWGdm0Rv9YbTIkjTDFh0fFkiYSbYHYFHBFs66wd6CKQk7RTbmIATYrCAVGO28tyNn8RjnPzvm9cKTfuAmLuXykhHd5JsBwdsPJ+gp72oNA4VeCeCydayxRZORfFQFpw0vPZ1VHRiVH6BzcbKEdg+MFSCqFbBjin3hDLbc9NLnw72YljgZ7PSsREf8oL+IfevZaz6QxaOSgLmf251cXj7EejROYtyD4cBCAwj6OaoEbBWgyIE+8S4g88O02cwBDfrNBz9kIy76az4eZdBamAwj4k/i5is5Vq1wuk1oIePE0lY5J04DOzFlsI+v0JFk0OG8kYcd80jfP9v+qrc8b9Nh73SbsTKuc1Gm34U7kOk7fhbPxKW6UYpkfGVNQYe7IKbp8YH0AYS/3nKe2bY3In9ZFbjQv9NjRDefyJNhO9V/oyTtolukax9YBFLbPeMHpX8eTHpCxSKLTYmTr1ACD2FZH8S3DZC/h/qOWPYdh9d3AB4cZ+5uYNZSwAb24tGzOwb/8UFPtbPzjhBdB/Bpl0Yzbhngjlmuw66GgGMBnUranphLNXtUNVUdoGL3fb33POi5m3+aqc3Kdb3J5X9ZgGB008FasjvLESyES1VIYSVEMutVRwSiqoHvouMayJZ1E04O7a2jgSLI/MpLjkBrJFNBwViOFNEHt4ANBBPIZO2jllBEpQE9QvjflFgKkCDtC8iHDl3Jy1IfP95wL4EtQtWmQX5M9Ag+DeMYm/nFGULurVnKd8cR+M4bFm6XKvD2lzav+dZLC0FhM6h1qBW8Ndy8P5bykXRTgidllAI5G7PwhMTqSQccY+h6RHJ+anN7z9gh7nc1WnRR+9u9Wu5eWK96/ZNUyast0oVjLjHQOw+thBV+nvy04J7dK+cqke4lZwE4HhcWqUMN/I9RF56nVKgaGH1CoByzloWzEZdDnMQ/ah+g7xabgGoWrDSr4Ka/wivUsoijT5JqItgT0Xcy2g8JVzIyCBT5/6rlj2w95CJa1d3X4u+kB4IYKQBVm65YgyuQFs9R4Q3rC57f8V+X+R+GgKLJHB9ZZ3xru0tidx1aGVFAKKWBFXee8gxkd387lx7vSfKt73oYbgHooGq9GCyTfwENkZUdd8yHCnNlV0nc6lU2IpGcOAtPmPQnUIvxe0hv1oQ8OWWCTvfHBHJBcG8L/bXWA224WqRN3IjdAUBPl99uJRl+f+p7DOHJJmjwDyeMsmqD/4yB4oMbC+ZmuNa/szxrt2tDbhjketAuExPtkfJotmqmJOuVA/+U6zsJ3BYMLSXXp4OROUyPcxM8Yc2/fd/IDA6xXlA8RGLSb3k6z2IPzwues2O1Ui01gtjpxfSbQx0sYsbPI0kvfKdkgZ5mGM3fepblJzRWTnS+/IVZAW57Q7hegLhzk2t3T60i9//XucSKs3O6F/EbwOaqkbQkhTgBy6mGvhTQwmMXIaGR0JW+goHVoyBXV16y9gYLDmVJrJMsMqlpIsbwtpeQ31MrSWd/28dNzZirXNDYO5Naa+TB5ceBsVHQG/F1y0DErCwJZsaM9RMopXfd2GAQJFOaIOFamxcCJCwH6o1vKIG+67KomLi7S30Vy+qfGtTekM+TgwL/ySEd9WJIn/wIj1gAhb1ZQgsPOwWLS1FOqDnHRyvPXAWjfAqpsdCD/x0GHwQxjPFKU44V9mDChRDhZFYG2EoE+vznxt5YM+V21TgTTogsxZHRn3aFVE+u+GMsmVPNMZqF7PKMLC/HmTwjgKUF0QvTwI7upxtF/S/neE9F+6MoIEt/Qimcq75ypMCejmgJPmxwbxK6qYGMuRUsocVuJRolRQKhSdwxMms5Tryfm9kwr/+qQ6ZF9B31txqOEIql14Ne5hLvH8uj/8LObFgsRr525m5ZxVjNgEf0dBa0nTQ4c/IbZYhz1QwUBRM3dMnpZxVKmy2URIvb1CjtWuH+8kM7H3BMfwvi5H4jRJ6uTNskVHcc+REjV414k6xKuJZtTwpBN78ar6hDP/wp/ZVuyIXzJ7d8z1rJXlLawkkTqv+PJZ9IS1iRy1vEXuiJLX2eM9Bvxj+/hrnEgNPtuquP4kNXY0Y6D9EtdWqNO8EOsVtMrthWVtOxM9qMl0DYbW2XtiCuAY3JRaVex6fCOcXC2nESL6BjS2xt6TftoIg0xGMS1jbaVxdFktoQPajf8pkllXo09kfof5bnSHGK50BfoZzJzA4RusJNTSounuZeJRPS+RaxQzSniPMx0G4WRbgwv1LymZcSQ7VfQcFCPcD6O0mthMgPWp2dbARASydbYRQfiULRyKHuZ80OiAWSXl6CpmDa5Qevofglkt/yvNP5bZFP9HqXs3shpGfcCvHBDHp8ANerLt6BNIrQ5OKdm+L+Rq5sgZY1Acjg3fcMdQu8CK+LgOGHvTFTiVfE/B3oxo6ynWIU3p91+D6nlo06mCsF2YLZLH4Lto4NdnJm5RtDdvvfy6+85lNUPf8hswbwuMFfvC7R40L3h1qT9h1K6LQCx0eb0660p++jeRgMRa/frBEp8oTHu+08X0sh0S0Pgb4bjLRAKDqc+BjVtqrZZUYCRGa5f6OM8tGs0uysieK+i5RsXoWMi5AcRlIx3HLkhrn7ICkjyjInOfsQcRwQM7EQxp0wCKtMwDwgsVj4zZ6QDxhisook0X6JDJcNqXnaDPGtIV365AtLQSDnSAGMMxoBpP2u/l6vYpFC8iYMH3kYEzgxRnjhduth9ijbsKHt6em0oV2fiz+fkRdLOBKhReowVIT6Y8GfhHUTg485rDsNDLKHWteAgwjVMYBQRLe1/nfzegquTAGSQiOu5z3apu67C6vIBtzRbKBloXXiRDlnPe+tImgVP7N1Xn3s2z6cgmpW6+N4iP+dOSJMYroH0QpCUOXeyB8eKeczl3+og9TgLVDzEMmE74jLR7JA+1I/YNN33FRJbBNqtCVsqeQuTnahlwzNuzGXgWwBtJXdICjZcA/VOlAh1CDpIEuS3ejyZztWDfr67P39JWsZ+rCdZPXf9t4JK8liEOUXsoMTsIU3ze4q2AegrJgUsn3KXBc2R2UA0Bcb5MGLlB8V+vgIpyDv4GveAJ8ROfyfj59yHc3CApb/Gkj2tYFwDO1/A0oaXmENzE97ApiemvqFyjlOLg/SBWqXpH/gz/kL+ZXh6TkbwWlG7AuGse8hLKtSgv2W8pzPgDc4LFpVBsNw1zHYxVeC5NUO6rsRNro84spUyIUoyfqa5ReA/aMfFYI4vAKEMQUV3E+vvw+PtjLNVNfJfwiPY0tbgbcACdTIwDY604aqoD6/YbVaBjWg6/LnIFbgTfaUk5YgoKqbJd4gw/PIfqNiQ0Epe77nEXRbmPiw7R+7j/L3szfobL4/MSvCTBC7oPmWKW8Uly12t587OyCD1uySHIfc0YPZOYlcFzWLtm15rjEig7lfOjAMxgoY73n0DZ8vx3qKQE/N3ZX8fU6xrWz4cVhCqzvuYEhyTue5fMN3z68pdDpEDFXcDWhpuatxiD1jGERcwBOxko51WqYe5g+VgoJneUriyeiFXKqN31VhKW1DxThL/1gzuxWjhyoFPuWwFPLbPZS/tjVnxKv9q/ePh+unEzc6a+4zOQ0SavUaNLfviGT9EM0GmLW6b3jhdTga8JRUXxSN8tavwBB9CYWHAej0J9JlGxLmhDCuQknKa16gabU7Y39+QrKT0VmmuVA5U8sU+RwU3z9jHp6bpeef3ocO+jBJGru7brAh/gHeo6YX/1rnlI1I/IVpiwAjtPpi6FaDzei3qSknsYC3fDtK5bNBCud1+rQDW5pyZIyfwBQoEem+TT0P8eK0s2hEus0kFtYZFmqgPkVJhEKOzda6OEaQuoC05flkEOV6d0Qs4rPh+b9FA7Q0nLVl+FwraiZ1/nh2hmhsZ12adeN5x15jdAAgcH4JzexB1cCWNT3uUEfqlsZU3tCV6NFUQmZyiIYM0qay6O87y1TcYt3ahCZW0gwkni63GFAyDraOBH6xHIstvzyS8iDCTPF4FlKZwZxlFRY3OxB+AcW6giBM9C2RUxvQvlLDVR7GpTOHfjD9KtGYY+lMz4Bsw0rknKnyiXkvOAiuokxAnaCgaQyplAHz4zvVfPGAYNADa6pSXiCVHPNU89K4dZIuDcPt905J1DbZlKOxPpp+VGo7NMQ3WyGjb6fWASO5Cy3tfPnVDlnxgQk3jInV8vpEh+BS+k5O8yNmEBp138PnX1roDpVodvqgZNk0KIuZt/2lRpmWavFKIxE2jnOPzH+cDX+eo4FRc+aFIxfMMsRiTocW6TfTDron6eSklqYjIhjY57QVpuLnMjkhKDtxG5DbyYqyaXPIwYW7PKYYzgjbefwz1FCuG5bB4S3uKdZZe59S/3/fP7w88G8L+ioHqet2ohGOPvYip+Ox6F/BMkOTQ5XKbMZ2G2GB4DPJpexWwxWRc1OfB5sY3vDovkWK0zv86MJsn7cGSUwzLXYb9lBXGrftwN5yGVM3EYLFBRj3IbVBQ3CR9Q1BlZ0YB2C+nSJm7pw/M4Ybq3KD4MBXv9DqoavaXoXWClvPGpx6Hr5BldPA6eDVnaulTiv1I967LiKYw9X2ZddtsAcSMA0UTmCXETPiwnEBPFbm9bSjfqA7GwRx74TgbKZ+Gk5Ld+M3x1iHkuQ5H1gvJBltxtUc3MV0qPMM1Gi0oH4Wm7zNf0zbYDyOaxWJ3o4lLvbe4XFpGEDSfiwCs+/z5VReb3kMYpkyH0Ko2p0vDPi264gAS3qZpq/soLery5pQR1DfXZTcBvq4vm/qaj23GPxNvtS76uTD2EsxEhUwLUEKb0E9TS1hN6jN4JsJGY+G+ot3DZFaC9Wh2mKagJaMnOx4xoKrsRmQn7JPNyu+18H+8gSGZq4gBaSU41gcOAg5VIZwu0H/imE7u1JKggK2CU4WQapLFV7dUeJ/+vWDCFEJv8Y4i5vqG4qSX2YHDEyxkp0M7Ms0lK3Z6+vNNKkn9YZMtXXsVOTgWb1wKJhiovBdL2Kt1dG2s0ohxJKYsrQR/yEUwCbJv/tD7Zv9YPTkT4yu2e7SS7oFsIOmk+NWMMDX5+h+fYxVAzkSGPyX+Jox4XyE93dum0nh9LoCeouSHjLeZ1vM0YLMiAEUzZYtGt8P5kQcE9Kx3/HRPXdhwKHnV3pQgnFitlDudPBNwOuPOabHw5uESbN7ft+uLH/MtF+XvDB6C0/IUg0v6i9RFK3IHWRsQGbkg4y8EsC4V/E4JZo/h3O9if1E7azkx+KulHNPRQU6OFp2BzfqHdp/xLgc0/Cnox8fBG812cPjt2eXvslSaFY13Yp83Hs8RkLOYUM8m1qiEm1A8nn5eohHcIznf7vKHyLDPXb3ADW78l/zXm/VZD08L4/bE+7fMPzwsu7R7olBqhTvhygcbGZsUu37NbHicgjX5D4RKXyuomr5zVAzUlRE050SjBSsaG6X7AacK2lzaiMOEA40XdNV/w00hdOw6YuxuRDvAPYwy+rbOhK9DOmNpvf++Mhkj/5DPMRBI6JD602BOY/b11rVOhnuQwVnXXcz2GB/ZI6E3Wfeib3NK9WOegvoQmPSScWx+pcPRzesMizSU/lgDMoKjVG/PH4s4FxGv39Xkr8DF3Het1n7ggFnrnHIPYkzMkFp8KxWe3ikgMLj0XORise0/sC1Xwue3A36q59z+E6d4v9we5zfUT35NPoqclWHt13+vbqfbKMVmhjPRvK4aXygBjMNtR3XwSZja4pOYV1qmBntDhToBmb9+YHRiqA2vWU+4M1aoK75h3DI0uLTxrjcyrBdKEp+1KahCKSITgu87dChr6hedKoTjIBMa+g8cdlSc2sqp+sPrivkhmi1WespMo+rCrUgdaBoNdzpsTLRV+ET607kARQfFcgtv6Ti92gi33s6bCbMl/N3kXW3dlANOanIDHdmWaFtMMbBTkuy+ILaaCt8g527aRcTMLrHMZJoTsAM4xUdp5JF0eqG26NfV45Gtu5G6uSD81gQSBxqp+gC0F29UPXgj5Q5KD4ssOD+Q7t4ADkdKohbHCK0ePFxLVYGSDooQLZZdADPXl1dLaIqsw8UfAMQ5C0fgGfKRZZXUJe/YlES9zxtsfY6Cb5/oBizS10msCpWVlugnWp+E/wEOisFgsfhHcpp4IMCwYyLgxq0SDBPn9WHziNl72Xth2IL4NpfovPIS0a68ugzk2F0dINiRKPmd8/lvZxhc4qMY/LE4WHR3+aL6ewbbycGwPPom0I6Yap8LfsxTN7qZL87G7hRFl0Aj0CwJWXJ6hottXB0b5DyGQ8EhhTUcwI1PQOmpe/mzc/SEfdkzAlh5eIeMplAuIb406gaMbS+fjNlc+EYjHdhvgoderoHJTWWpGXoDJ4b/LqTdyeYax1fTh871cly0jWyuzw8FjyqAQwuuI5/lDIgHTxV7Jh/BiJB9m1fH4gaCS2zZ1i/SUExwvsuxlOdzlXP5seSfnzebOvr4PD/PTzUeLRKYgGoQwYFXT/+eYjrBuRsoFW40Mvd+q16c+FnA69Wt7drRIa68s8tMC1BqMuVuZBfPp7mOfUZjWwC/cyLCckBAQOF/NMg2/XQM6xtERgNXwnKkJLvYy1/CnA/Thws/kWvzFH4dpWwN3y/22t/zd2C4qlAeVFchy4S6MkRifuESiU1QJ9OPB6ZcRSpFk2iB7NjNT3GwgitAnTgCtxYzyK7baeOgyGHZ9SCjrhbWN7o9yAPf7tHSgNskDnuTFxBGfMIOn5OEdt4GCO4IrmDSNGs2W6aap2H97a7p6zjFhKxCQvsSLXGCVxJfFz3CfGMkPcDsSZJ8As4Ruo+5hjLmp/aYwgPVV2yz7k4QLX5lYRX5gAP2/Blgd7xUk41B+IXSw6puwgZem28TyJwgGsj5n/jVbFqO5fD/yRmbTBoHjYFO7/TChfpn6z0PI/HA25Xyy9lIA5zQQ+1YrBuJZ4rzZV0c+CF+Ic6/Ga5hZcMRUn+3xz0b7VJtj/N2v5Of0piSXxu1dCflLyANDUxJ3IVm5+auCytmHnldj/AonRvsMS4DBIpmExDmsmhximm93UxQSQRgDfTC79MM7DZwhmJHwPqZNgpztb6n4jT4scxtYvpHEMLKWA1Cq29OM+PHjXpq9omdeDx7vKvlXRZqTt5Dm99cepiDUHONUfqDc/da5X79Hxt/0/of1JU4qmccKYx0ngpZfi8OnfG+TqKyMhMAY86bWbAYjjPCf3VKVjsPs9WReREdUppbP6erwsDkwOAXKEdItFvc2IMNpeRiac6pX3i3CEdj9+u1wkMFLVAAfoBic6szwDgxJbByUkEJ9OqPa3Jjv06puxoX9NOhq1KjywFx4lPIGah7W8EjAATpXzHR90CA/6oH0OZidIsAZNDas+razxyIWUvQxMGNg3/0mKplwn0IYv5YxnOKBSxhohuPSsv4CbIS7QFmAXNEhZatdtaskFYaITXFzc5S1X6prMupcPRDklWGiRDx0aofGFdwafs5X5nr+M+ZlOTejkhIbZb/bV7g593rIaKHIk0GIx8u7B+wMAHzpN3LShow/JWpMdXTUakVIvqdZj2BolIMnUzVfUSeseDXnoyCUisJ6dqSPOtFvqcCqmWFs7fnUXJisymtV0uqDEZDp6Mqm3ZytXNzigZbx1VUjb7sLL731j3ZmftJcPT9NH5XySmlGa7v6r4hK5ly0NRBdS87LGlALGDIUMa/xv2Hz3xHQcR5iMLmyagMSVrsLI7S3Momb6bGkeXL1HMzJtOMvv4CDWPqUAn2tk43vMSawu4LDz/yhEPuuiom+NSZ11j2xTxpoJXPh8ONLUgN39pcQTHiTv0E4TxpEMBHcBgloDd6C0UaYReaMvFr9ss5qd44k0yFd6ZxZ2LVWhyq4ajSXtJNhtZ+QjlKXrl1c64e30z+ruvI+jbF7W5pfMGzBm8lvp3NBzjOT0+PZHMRoEvpmAmd2AI3CHNzT/z+7QLAKe+ZGVWO74QxrkLcGsZvBQ4ZbvefD/e1ioZNnfQIl/u6bjyNoGrxb9MjRdYqqDm04iNCHgTmMH9VF+ycrLmfchXiIfxqJ4DR6ukjBdje53vaRQIORvjGi6NdyTTO8hZhPX7ySB20kRKa5uL5qlcRlgp//36cs9pRvU8B7nawIE1nK43OPCzC7U07j/8MAlG65VpljoKjR/xzsnHnDneGQsFvkyjJwZS5hZCUVhZGZ/rvlPZsM6XzMiXyBWlvEbQ62U4pzkN75Ay23+ryGTwsEl4q4igUwhNtVsKFgQJ2dIQTplXvZzQqPwpPEiXb4Ffgbh7Krfr9vCESYX6vF9P5ePNIQlBvp42yUPAmsyyGOOuBU38pNWUkXjVtNC7ey5VW6AgGEck6it6wE1tmMx5zim5VNrfq2xk4Fa2Os1wL3VMGlDKKB/mjpvOf5YdZtfuu2R8aoZRnym0rv5Enz9sAFuBJC2JtCHcUklf4QDxHuPOMYfqs8EuI8JFukyBJ53OL91tCxUtCQmnV+8YyFb9ff2ZocErfpmpTErIBCoiW2yExHg/7BK4iqs+tunCOMXY2LABvMI/uCiie57xWOCBJ8QiqaxeK6KSzviYSMta6jse0v4yWigyjNj0UAZhzWkx+Dd7GNMA+pE08WagGsWTJNWy3sFKcaf8HKdI0wo/kWMlCp4YDD/JdEQimDGdiGJ65jpzSnPLDCfVGJ9thonrcRKxaQCQB8fTi13NHZYfFYBC7icXIZZFDJcLZ80lQwl3MNVJCdgFF49Qr+v2FfNH3hmOOl+dCITmFZ5+82iP7pfLJ38JUQhfGe+QwcJrT+hfa9R2itSzj+2hUJXonuxgfMewRTYmKFshK+bx/qMyuhIG6xlvG2S9QXTL+ijUp/DvZecFdps13NW/6ZKn0xatuCtOZ8wcASyZTRO9T56RW80oBawAoBBlnAHjPE6mEIU4nCyTMVSDqxm9tfu/wnWHcTMg8bZV5r1eMDgKNgoYHFRT5BKITAmP/jqv5uOC4k2RL2wnlmXq10mn4pZW8XKKjiHx4fL/U3+6yQ+sW4ttUpDBIhn/yLYDG5Us+WEDCTo8D/YTWdOhaz6twNJ/ifcqKPjNV5kX6dCi8Ri9wDdWkN7xrCvt0mAsmKaH/Pc2ubmIgnQFgIKRutkL11Rel0MJc/RRQnu9hK4WAcH5LRRTV3xIGZgn8MbYtc2qmsU5eQF5+2GLgFQxEH+Benh2EnF5A57ZpvICM1A04GGFhZ7fdAS/uuKqeoLbh9gDUgLws6X0grPa3eSgI0F1rWFXzZq9VMslU6ZeDkbULt/Qpw+DjFh2yCkbVRWy20XhpVC1B/HO/Y/vvvcRlgXO7d9gKBNYqq8tdKrDf5n/8HMiwEKiZ1UuazIW3sRkZh24lri2tYuAtTLAc/qiADnNCJKX//v7sgjnWXV/BgjGAKE+mtcuQQZ+JiXwulqZceeV61k1WqTUlIAk/fGSnEDMIeV3TznSR7CbTvPP/Uw+WfLFX784JYD5gzh21AyG22DCOc3ztwq6yOSnhxTTtJr/I/aHpu3SroGYK9uAnzjJTYc1FRhsrGhEwtnT79Zu7rM1dErXEdUWGkrmnbT9FrwV9kB8d5bOnNdkvKv0BdG6pdPNJXIeaL7Kw9zGmVX7LBCPFqjc1Hgge/zZzHgPQNxOs8qSUsWzxikg28aGlzmihvb9W3ctqG4GT5uR2y0J/K6TryQBX6GmA8NF/xbCyFFfjKZYYHbJwqe5yFN92I/3BxVaw7WuBWxmUFvzaWbbsXq+pi+G3X8xBeSzdTCVd8FPE2yat5q+4btWjlvD19TH5+QgvN3fJJt8MbIrroh6BVgMFG5/Nl0oaZr9qmsSolfT6PlBN0f2imQqeRUdqdSc4SMHUpYKCLpRHCignS7dvT6rVTbHMAkXHBvTFiFyOdYig1T+C1EFwNpArGhrFTvg0QKiGg2AYNFEgwYb7DnJcWFcFQttFDWVFqhpLdAC5NWk4OG/v/LE9LoBF0uNqb+ta70FEJDU6sygH5mPY7yPPz/8sPgKXzznk4kEOj9diBOEaU7+DYojx8G8YKLQ7+qSF3o+Aa7MBBWDXfVmbLshdJTheHRNAPPOQJl3OHomD09lEx+Kj7Si7gKg7ahCXPLacZ4Ebus4W+PCayhQIDEAjHh9Y26CIXkH9bb1b17R8dS8Q5a6lL4kt1Gp6Ik4Mxf2Kfz7tZ5oB1V3vO33mHxda7eoeWqTCza38aEt6/1Zz5ezHzIJffNzpsgJHoI5GNpmIQp8r4qGxwo+Ki4oGOVwQjCc4IfB9gzMHO/ZtznqPZuZ0NGcN2wsMR81+O1Wuwjy6auVfAEu7dsckQKSRZGvC+bdBsZ4K+fM8rrQKnyDdHjPX/NKxVMMm4a2eOLxRVhonAP35GBbLFNyJQfSVpZHvZdrHxEfoC00y5gBjYbk0JOheAEe7ljBrcAJTQVDp4sUGI24GNIsIyorHzqEW6w06M+PKSYruysjKfmSu0/QQUykmRDRB6qQ+fCHNDASNLbqRJuEZT8f0TUmkyol0eIUY7EoKcXtKffqKlENrHWy7wLQeZt6cFEM2gQ6EX/z60V8etxl3lC8qhORffNIdod/0Wv0ADYkeYV+qecZV8a5xf0nAZ4EmuLyKWXzGQUHPRYqiw+G7O+gkuMjVG/7QPv1Mg8iMkgxrJQ4oCo7KCdtaD/QDGbXTGFcj+P21tc5BYRtwdsD/hmqQoJu1IrPXrS+4UTkM8mxRwJHXMkChHDvwOp/kJYs05wWJQqFuvkmjRkRLn2WNoZRXtSWwXWaxeuGOBXdQOQXR7E9vU7Vr5AzbK4+uZZliVscLl+dIjCc3OB0z5TC9IpbyaDcoOnaMdyTXxJFTuh7SCzOY2W6wKInWIGiNwDSXccMQehODbuZhw9J1+7NIkVSaRkoJXT5qO1JX8PLTtJ3TlCIKFtNEj4aASEqk0PMZX8ShhfpoondNtcYyQXvfSa/9YYBpUoU+5IYiOcKbsp9tvws7qp/vZIy/TtM1++LBXW2KTGJSgtbgHDZveXXeji8pzg4fnOtwj6cnTmqur4Tk75hxqKwJvLqM2oV8t2GeJpu8ZHmbLb25s7I+VmuXQkhjOSbqXaZtIFBzv00GMxLeVJL1mzBrf9MsEHUNmCDeYMd0CCM6YMOXfu9Au6lijEb0DZWDPpXGwtA0+LRtF5TVzmMi29MNAjVXA/rQRPIlYOoF8oa1YQGqvsZ9OUyy5G4aBLazubZM2+WJ+7yf+izpL1qzaslFKZ+dk9PmPJQAfTzhOW66qVTJkhvi8cQodYlPiS9zmN2tK8CLLFCR37c8Q/x/wfzv1bXeqNN+DMvsyfWfCVNUVt5JyvJxZIYU2fHEUIQsEkeQK8CM+soXdNOWCAiq6n8RaxdrAhk2tCaZQlLRUzzyO85DaC+jF++a5vGBMTtUBy2OvQHpbM8tdV5qG2r+fA0SNB0XNntAJ6WUrDkTciJrpRiZugWVBnT0aAGqHi6fB9aJVowzikMcRpQYYSY488cd021+hSuNaJA/kj1FekEUnRXTVjyMHAA18I5YT3VnRbvpfFDZZnoS6NX45dDTMl39htvBQY2xbuuujnzjWjNPNw9MByO7zzNGFsaIsDMgTF3ORhuGNuksaACQfvJD7eP4tmG38wycvAL2gaWQB2T0cPXLXC0GekSyOFpQctSLcOiiDxz6dWyxTeNjZ9mAnX+rVB7GvhKDZzoTVqOFRcYBrLbjErLo+/NOFLpEMuv1oDpsYScHNzNqNPDglHJKUmnon6XwUG0Jz7smjj84lyYy/IqDE2LOoxELPVyT0Z/QVipjPc0ZlB0RxWM/HDZbioFiJ8ljuFDqPikMC8g9VAm1RRBX+XYRA31n9pEcgGCDeYxCdAslz+mptdShzhyH4NpXPADPxrezLpjm17oTlqOIYsztZsVhVWDKHBwYF25mGgmFhTIMVpVA/R2z4eyGYkYPmGO3ZwiyinUljRk7Y4OPdaA1dm+AXlCqSsn+vQfHb+QP07UTFoJSz9Xtz+OWxFCqMeRA+0aCXZlF4uQAi0AKds+w3ek4EYpOJVP0lJeL/4lnBPeiDYqZtXuC5ypr9s+BswGrA/XUA+/4Nv83azA3snd66ZLJDF5/Wr/sgDHhgiigsKzm6Vp5yUdgTu5hcncPvh+idlPbsq6RjKn6LZtr/wgMFc0XpXYTc3bjzld42ozp8DwqFhmIsJRBaEmV/bGuu56E0kMEqVoudvjSpYRHoueGyUMxuKJC6p0B9QWbeYwH7ZJp6UoDjUVB/FhzPkudvNjJYbRtR0SR0RCYeElEWVNXI0YZmdbxYVbqEe/J0ARTHfLlfjDje0HQVLHnsQWkDV/O7RUruwUpYsy0LHwCHoI6LgkRm7QgJOcGEtEfOFQ4qaVOfiT9cxhpWDbq6L/ySUkMjxoqqLQoG1pv41+lLxUyuhDpF8f+Q+LQJaSFJvnTHlpmJyKNarkkfR/5d26WVkOjaidVsrB6/BB76a/JgqzljDJymEFcHY83toUSI0tLMxGCZoM+eXN+K9jvmGtBTXrybCUQ4ovZ3QXaCpQ5keexQBMK1+tEIGjVSRSUm29SKLJmEmumDzgP5BJB5yrOL8oWIeJIRUeXJ2tp9/cSkMXF9XA3AqUNIjB6YvjrqEKhGTZ7p2mtK9pqZBzOC257egtSy2aobjSgEM73mDXK7/sHgbriop+bKjh4KANM78U3g/x9k8RGel+ItwSqk2qdq1SELILgVKPXm/IjlDM0J10Y1EbFoSeIOBqrxkBBNhwsi70Zk99GavOeTQ7VPOsYAMnnZF/aU07wPvH6AF9Vxp4IDtyqPVgBtkHNhy+b7MDTTkwXBa2E59lhLn0YXgDWRi1n0Qn6Inm62hkWkF7UxGMo6xGA9xQJQMIqhG5UWOII4wN8suhPNHdNChO/7dhGsXUcQFD4012+uU1QPjoJ128OcrKcP06/KXPyC5593BEUqQI9I6wavnwE1vd9Swd4U2ovvUQ3/NVldjgcQ0rsROdrfuthT2Imb9jtbFkYArxKknq2Pqj2O/FCxmkS3aKAJ+SBFXlrKPhl0j/iVr9RAUs4of6gGqpyWn21wPtlq5DGrw+OWIn+dekmXVkY6kAJGQSYTnoilz+Vr8pk8xKoZ8BPtfILeTltYWFNDsg8eGpA7v14VCtXSrkZiXVuIBQMGU6vk7uF2vgYPNmuefw0f6anwaFeRqXIqSqyhhqd2Gt9JtyJ6dDUiDaM38cPDgieZ8C6TV8+orcl6jDcq3Hm78SRiRCjSx1hCc2wLshRvx63NDyMPUKHkuDcw1lnzkZHTlZv9/hTukc/hkN47MSnlCIKyA6MRie/3mT/LiplqzkixeAfLfjWUxp7cbd0INJxc45+8+3h+62uusetF5Zy8bvYp94awduurhWZjO1bdA30XP8PhU0+sEEfIA8QYNdsT84bpiYc0x1xB62+EHXYAanRMWiKJ3B9HkJCDb3LUFAdMTrrBuXI7/0dCWv9+CNKK47T5MAcuUuWP+v5qFzKj5ATFbVid0oR07Vh9axwBrQSBPFZnmVhD4K52GpPw4z1YGPWHJq8gfV3zTDD2LRJ3wxJstp7Q53ssjodXg8/MXBaDoUI/gflMsGE2TWrMFC1uOV7/ADg1shXAXmIIFmCeczFyIJ+2QYdCyTZtwpNJ7FRlG9RcVvAa/NCxi6vBzKspEEyla5KoHBWd0IhaoeEpkPp6RpxL118cmIbGiqUbhBVdl2dGRn8mm5cxcyhOkK9QawZk09se9jgrylZCGMAjiEU98u4PKxx6QjYmBdynF6csjmg5RUs7LxZsk42BxSwri+8Whxr+Auz5yfS9z6ZRwzGtCyJTH4bmQKIb9xYR2ieQ/CGhp2s4ADEOQpf7tNLnTI8I15olih4XG1x4LPzUKONi64O/SIRVG080lxuvS/AFk/1m7EsUuk4OkIJY+dZOXMXvVN7F0Ja8/+2CcyOOkmxX+k3BvorXyZTUZgEmDLJTrE+Wd1UQuPwn+c73+O/EkkaE8KiTmkSik7FegkqxjmaPYRGqJ/GGfYUxncHmVeTnPizeBbKV1xxecfRITQT7eqV0TF3Hzr8HWP6//r4gTZxe2qJpMg5R4DW+p1R6Vt+c5a0B5CkhaFIC0BjrwdUK32ETXBNKgBcZtHguSNp86cmJHZmC0GtnulB6fqKU8hi+TNReAKt9O6m7eYFL0GAOhglh+wPkt3ViIm+8j62O26k/ZJjLL3qvMWtaxi1vhKidtdQX/URinVCZ2VTuj6xWGLAkCUndEz4Ku/GOZAbvmuFI6dDeKkWoi163+2gbCj/tuR0QGchydGJRovZx/4sV+IOSRHRGYSkQKrmcxGHVVerHNaXlRJ95vsXBxQeUXcVDWLilFPdpORGizN41QBv4UVdWU+el/+m9QA0uexGqS5+Vsyh2+jDoEzsLuqZ0HPXIbCVQI7TqL7OG1F8wjpnF/izHPsDhoF7+j12K8/mKq3IcgLNz1zkdWy4NnEXCxYdLgQN29bIP049ralTLoa1K5gsQOwc+WYkP9ZzRFxIVhwsCRICQoSSErsMfvFPvZyiUDWr2Ey2R1Nsu3tKb1lOxGxOC0xz2nCtg2Zy5PBqy5XudSU8PGs8oArhb/Fvj2haPQUIHToUF940fFWwug2HDoB50NwMzjQsk7gQ2LDlMSBdr+TGz2emauVqHzBq8IskEToICi5K+RWmeSdaGrcM+wotOQ934w0HoetS7hJPYEjDU3KMEjgJyOCmBDD+6h7OmbKN4AlS9zQufBDgLRs9wzDtzYTQjKUbFN4OP++ixNWOmvowmIrCRaH1DxHL7QaNfxvw7tXJ8AX6jUCJRvHOO1RTfWWEFHPNicLFQwdy4TZQS1kj7fzmeLFw82+13BUmnbTqDxTIz4hCa2hcAxndW2xLAYWOg+gRf4DtKduHKEH0ZJFWnOvJBXXXjx23ipHG2y24u1KBmRPU6mDAdE7vagc2s+dvrXvXWFEu9qt2NVNUv6i+hwdtdvJUR2JyfUMmGbQucCPXxyujz3orRK3LYT3+d4TwHWCvMcxqFWxtcyjcJi8dNd5G5CwDDzD0Z1xWYesksrQxIZ5VnEbuEydeKBgfDTEL6awFia4m13ZQJOby9ZAGMkkhNSounUaDxgE8J4Mou3D4W/AOlDXjoZJK4S/I+rTH89qh3cuIebDSL4A+OZQqdzH67lyg3hoFQtM5bXQFvmZDBmVOARnmNVlGEvVY7SagPpkQObasBwUJkCV9W6GSgSetIjGZ52in52Qya+FxYRGTLuyGQRf9YdLqE4xyUXK+FsHVmaO93JzNY1Kt6ZTrxjWgp/OrZDgc9YoYzWtt0Tc3MUR0keEVl4otzQ4D0noqialur+iWDbdaQKfuGBzu9rDINbrzbRlgl7s4BtEuGuFWJoykI2HIvxhv4jw7gkrdF8ieBiu+UNXDNsJjYtJNCrM8c1T5K0115lRxyINzBBScfYtOOtcxl6XqJ/QTLxGEAGi0gNtIrOUCtUbM33wCS9mz9ke92XADQHrGdk2LokiLcROfwTNmVSyaVcBMYDG62iWbqxSGYWs6z+AFpd3qSnz9t23AfeL+7oqgigg1y0ArO+XL4rWgobvJEH1e5ReQg5pTTHiRjFn/O92mNL7yHSDVaa4tFJPB6mijXkPw16tq9GfXHWSuAXzsCUOWbdHLOMNq3lnEMK3vkXUNNZojZheAncY4KbMQLcv3TMj7jjJKH4i179DrFI8JHxXU1ze5k3WnaLrHmR5DbsUafVm2m403ELwXjJi7KTbogtFHOSQFUUEK5/7VkrQAR7hrpygK6yq9nbL50FfMha06EP0bpbOeOj2dRJwn7O9+Glq+Zga8uB79Y3eb1LMtPvAihg1XqTtahh0B/7ah7ScBen13tDL3zpr23ls+Q8Cx3PjDWLrOSk8+VNycSmR0MhiMfH8F2pfG2rDC7NEQ91W/kkrQ3LbOl8EVjit4nQgCP5Jv22jxDtmkX0XPgqI4j6L8fbqctCefkHuc7u+lql6ZJNZgnAsgj6I2ifTjhmJ3YgNi7m7JE7clvEkLHutSVPwUjC7L2exsD3n5P9uU1RlKqzh7RuMGlxmS0JKpQ0NsVW3rt4qkRMeOooySY6wZqABG5hRArZy6cm9ebxCDi82QcVqJPWrgm6AkyYx5bQ7pMGzxu9/1n2MQY4pBrpF2mkP3wX4dO7u5QtOzLwZuyxj5vJBx/2Xirh/DFfjvqxk8kijGHnW8eAIM62/ljpHXsc8COgHKP8q94ixQICkRBST7kjueNrmOSY92Z/FDWuX5vR2Hm22vcmKg51jlmK/dQ89tpfSw6Mwwjn8VStEmu24hXJsFqEgLBy3kIrdPqavVGQR94fjeEpV3Xx7IKewI8fl7bD6Yt+qPlf/JCfdr8rnrUpLs+8R53dqke68ZptSdEJ5rxVCTuqhgZlESGWuxyCPGLlwmxBfY7vkpKouaqBnDJubcDFX5psuP4pB/C9YfgE4s4yummdv21fFU7SzNmOUbU2+PvzsPTvr7QJBC7+8OI/fvsKDbEsCw9pZ4CorhQx9pB0yh0lB4hnHYWmdg9GRkW7QN1oDZ7qNjSFfFCDwnObcAb5uXZ7FD/q7SskA+FJIVn/UsxrgvXeTCwBUBBwyct6mtMajr2MpG8Yv/onyocL8ZnyYoRKYfM7i8/VseDGoyT6k6OhsICAbSrcCOIWHkOgzmpUFONTMWvd1ZO5s4lH0BcVkpdOxVROznXnwF1tDcyLRznKPcw7NC7xLEV6S/rECgssim5hGwsH3wl2aiPcbZgUBuh83AnSUHS8PFGHUx/QilXwoEKgLVCVQqZQ4Ok7++6IPk/YKgAHHhCfP/RjTkQSRBoLWifVWwP46vohYSRZbBRZlxUwvTvUX1r9nAXOYHDyxSJWKpn7UnAFz0NA3jIsJ0DcY8kBB3UwD07ThFdJtlJby8AE9M4Bpy3X1q00ufCPQLUrm5HrJTi/wo03YD6Mxev4Bk4G/Gnc+jkj0chzgGmaFaY2RlqMG7N4jzLhRUJCNX1QVqKxK+k61IPr4aA3xrnuCfd0Tw4Zbv/WTxGkWsCjDjermfDrDzkCCe9hU8lDDtQenc/tkGnY7dLSQJCCq8gavZzdfGBU6vQx2KFt19Leqn0WeVQqGZXJSP1Z9vyLFFdM+uCCo8HlBVzv0OMYZBYKUKAOfM1oFg4l0dodmtvT9H+eE+6CeZeQFV9Z2eJcRmLVs4CAmjorKD7WvCjTjMjTXcgo5yznCCnFOPjYDS3sXL4kEmLCLlA4j+rdCJ00UC2JiSSl9gGRsbJF2ixGwwA9FI9kJ9SU/AxglKVmNEc5zDeB51rUyjFSc68pWDi5huijf2lxw2IUoJelUz/+p5XxHmJobVXzhOFtf+xDJ97yPT7MMtGU6bbU6I17/pUVfcD6+Qdrc4xMHegN6tKSOu6lhnyCwM7RTKyZYpNspJv3F1pk56oSqsPVFY4L1tq4RjJpKknxJrDvLMvkgKd4NqcShQXKqX16dA5wI2Etxdf8+xMHk6jXVLaSxfFTJpWqv7yPZKvw1lWcAPaWD70XtiiSAbOog1D+Tvkw48Pw+oqb0wpbDWELaZiHJX2pLN5Vvdb7uaWjj8tRNZt7/cSkULep5Kqcpr7ccdEX438qUx6fh4r91UeIwT0/XjOD8GuP4nHNjWsfFgC4lyCH7kTxx/q0RRR1lAEJvMWDA5PqbP5ezQsm88LT+xDx7A4TVgSNaiZ+0SMF/w7+r1ydP+6N0ZvI6CJY/UBEhTEzMKC16AYv7sywceT+amsvL6VjCPZV0XRcPe0FY1RlKQDtww0tKgIttoO/6odtctTSgOFVEJWiW2Yck+C8AB5M13ElxsSRwu2MJ0wIrAJ9gFo6b/ptdMtEtBWg+GQpDeVKJMTKJS38i8R/6xjibl81RRiWc2WCFNTMHB+QaduzvnmDl+FB6HCG5ARkMGYmD4kXza1TG7qjgtvyes6/NCKMgcoQCqfoS86qfV8uclCYMjOCe4NEjAoAvV926bPFoH1y3e2+dQUWLdjlDczdl/PE6A9juxcdnK7QEBDLtNjt9zU5AHxIKkENp8CNUmcadAc65xO0zot56i4OVaSNgpI9uq3LHKXzddhdvv50VNDUwbvBZBJ/VQogWpb/U3MMTrDZoB3BQWQ67mIaBtVmoTKShovfFn88JhUfgoJnZ274yS3cyjg6psm04DF9i9DoKKRACl2O7iIKPri2nwh6t6vKi3tPajFGio70UNob2Lo7TpYKwpzeZc+s0lIouQA9LeommDoOaGgAlQxVcL+Wz1MhcYp14417VA/0qbr5RDnJjjNk0SYjyohZeUhqICM1RzG8isAYu1XZxslzCoVm+LO3lC2md2BGruHbE6010DzsLy37Vy+ICguaJnNDk+yORKOCNFc+2FhZX12dVvRfl6C6TBQLqUg41CNv7DbDOJPM3m8iLPAIse5sDKeYRYqXU2fmqhKGTGJU1Iu5YrVXrROhuSBjgHS/hUyLoXdRSYgB8+y5L0y9Zc3R79uGYys4xxdjvib48galGZeGMu952aE+QyF9QEXIJeFc0jXUWThLmJLNY4/OBMBZXDHNCJlXKIjrcek8/1DmsKtviPqLCvbobe6UptYj2pFeAsrDpr5PGdqLJRkKAInUx8PYy1mtwvvzkOWbHohBpUyDhtoCbXVeVXLkzQ+tPO4GTL2gryoHrh1jwMunHMeWox9cY7Co5w6keieGry0y1uMYdxodMoGkaoad0JM+fXkxMZA10np8mBlYBHPJhuN7TQuntB6ekgpdrx4Za9VbDvKqKMRQ4c7eBnrQtnKyHtDLmaD2Bwy6xUPulyI90aWWSnxSgU7PTPhxobOoEkTLaKN/Rs/H8HoGH/g4veJadYiC3f1Go1c+NGMJ8zyfqBEwgLTOPzeYqaZZMpyTCAIJRdGdfMDyTnNX7cEjFjqgrKt0H6aUQN1WtSNMlntLK1bQCpwkgXJg+KI5mcyRlHTxyVKYmX//T+6Yw/RZZhplGpZ1nLXFrkRNTpvj8k5Ha4s8FNzjCIao8i5WpaOBWFlwDZZUEGpyQmPEVpPStj4LqSM8m6R6sJr6D+fhkxiAtQGLbgM3XVzxdgBYBF2Y4D+6kJrMpYJvnNMLP5KG4q2BzfpI6V9WGno1Fnal6EvQ2tZaQB3q53vydp8CSC7dJMudBtjNlUUERZkSQgkFiClFxat845IImw60umas5u6y44/zSEaRZttEiT8aSgzk2yuUhuOJNgf7QqJ/tzydchTn7fvbvDpW/UnHpOkbVnso78Ug3+g0UAUN2YoPXe7jKGoAlUCt4GALgoir2MQjlo09o5zUR6RZNIq6dXGaO7EDwebEQfYJKOmNR14Z0RW0ily9KR4KxdIGMS4BcPr6HzbCQDIX4yj70v4Yo5iBDwHdt6saxnsXtE2ntfc0EczRBc1MFZuq1RRFnfSWJiV/7u5Ck6/vZ/niiszonCZSFbuWh0jzNdqDij1JyANK/EAxHrgc46WnVKr4UTalG2WQB3b6XnWWYnRLB9cAQ5YIkgDXRM5R01MrrVEZqSCaUjD3FvIOL8jlOUDLt56QCo7dhzNrI8oX/bayZVwwsJJWbmQPrX//XV/ScAc7mETPlcUY7XBNKFFWPKZ2uMnHmAzyRz96c5Z7rSSeU9CrEcD3WIiKzgVyz5vusUAD3OsgMSTbHy9plakRFyWVJbWEI3RgWSw61mXEbRglGpksl6uBIiVfjgk+LYC/+blbUv3GwgqQTmivhCVTsKmwYD4j1CFuHUwvV5xg8ezBORIiYAhlQEYZAcqEweMJo+kheJdZJu2+k1/0eu7FCmvw+OmniJq9a34Vj5QZR6JuJn5st9YQpXQFj3ei1w0gYvocyrlO7QTDz5cZ4u/wKU35kddGlAK+QprxAIUwQdhGhO9iYRHqZPRecfiHf2c+WtE/ffwB2f8EIl0pVAEqtEtYedYPTKprZuN1aPhp0fwUB+Zoca8mT49ePtUQXaHsDol63ig29t7QqK2mu2+Z4J1IyR2ZN1Zl/CRm8/qd+2TOQPzyETM/MxhlDOnJcmiMH1N2pHlGRfrfKH0H5iGCpxDBP8Yek2vXxkKjc/zU8d1MInduyXz45hUE4O9h4UrHBWa+Mwebb6xWgD5oIDA1g8b2n1ZMIwC4iQN4jrTJiKm+hKWXHy98hmPXnOVTgYxBeX7s53dxq/F68pvVQ7chPG2/oGRXE438mf0I5xVEeAnI57izNqHg4RlHeBoQxLwRyiSLcKNK40n5VOiKGtuwUg2EGKDSf2ouhbuxCChNEzEYKqWTJCnbE6DFx4ThsDAehWvtfhLbPZj5juuWTGB2KyhsI+O4JuQRXPZl8eKvyQbkucE3hic8yzNr1fgG78/QLum0s3On/tGZ++5SZCS+JjXNPE+CktpM40DitxtbhO+6n5mKIt86VvAW1I7tqqw7yqe2+FPHq83I20R5Dm+YPllBfworZF3JodCjzj3X7RFFAbVmVWmF1yGZ/e+FyIRJDfYVNPM73D1IxEzi6A8fMLSqszdkvbpj6BmVcniYkR6QmCh6iomYOMfWAsNgaHSbmq95FPHVbcLDUqpcUubZEQCy7Dhai2VyoVUZWoxevMi9A+4ivlplIot6WTgGyHoMOlxEwMB1VsMpYfNSDo27/AiNrbNCQQDLjWC5KUiigxFeYb4s61cGrZNgPFSNhNZp761jhz7SWEEw7faKWdwzvsXr9yeE4R6lgcfJZq4GmYHjS/9hIOVX7mHu36jEJiBB/s//RvfU6mJs3c8qiIPNdjS+eriYUsCOf5idLYZo3bdNaWlBp0JRaxG48HrvT84CUsuyJ/LoHT/u8b0biTYgZK6Iyo0svnIcuJuJn+Sr3HSuoKNOijO1qrIguk1IO2n4/fFEcmNfUxW9tKfxKt0C/pyZm6vioSrl+dHmX1c1Nk+a1W0EY36RMWbJqQ2TMvn0b3F9cnT3lSepD6xs47MKgfqtcEPXRLeNbQbPTQ5TT84f7eAuidSYbMDNRj5MGaRsI4UZGXwH+UAA==" x="'+(-18+dx)+'" y="'+(-18+dy)+
-    '" width="96" height="96" preserveAspectRatio="xMidYMid slice"'+
-    ' transform="translate(30 30) rotate('+rot+') scale('+flip+
-    ' 1) translate(-30 -30)"/>'+
-    '<circle cx="30" cy="30" r="28.5" fill="rgba(255,233,184,.24)"/></g>'+
-    '<circle class="keg-face-shade" cx="30" cy="30" r="25.5"/>'+
-    '<path class="keg-grain" d="M10 22 Q24 15 38 19"/>'+
-    '<path class="keg-grain" d="M14 44 Q28 50 44 43"/>'+
-    '<circle class="keg-face-inner" cx="30" cy="30" r="20.5"/>'+
-    '<circle class="'+ringCls+'" cx="30" cy="30" r="20.5"/>'+
-    '<text class="'+numCls+'" x="30" y="'+(30+fs*0.36)+'" font-size="'+fs+'">'+
-    esc(text)+'</text>';
+function skinNum(label,x,y,fs1,fs2,fill,style){
+  var two=String(label).length>1;
+  var fs=two?fs2:fs1;
+  return '<text class="keg-num" x="'+x+'" y="'+(y+fs*0.36)+
+    '" font-size="'+fs+'" fill="'+fill+'"'+
+    (style?' style="'+style+'"':"")+">"+esc(String(label))+"</text>";
+}
+/* 雪の結晶: 中心から6方向に腕を伸ばし、各腕に小枝を付けた模様を
+   <g> の文字列で返す（氷の結晶スキンの表・裏で共用） */
+function snowflakeArt(cx,cy,r,stroke,sw){
+  var s="";
+  for(var i=0;i<6;i++){
+    var a=Math.PI/3*i-Math.PI/2;
+    var x2=(cx+r*Math.cos(a)).toFixed(1), y2=(cy+r*Math.sin(a)).toFixed(1);
+    s+='<line x1="'+cx+'" y1="'+cy+'" x2="'+x2+'" y2="'+y2+'"/>';
+    var bx=cx+r*0.55*Math.cos(a), by=cy+r*0.55*Math.sin(a);
+    var bl=r*0.36;
+    for(var j=-1;j<=1;j+=2){
+      var ba=a+j*0.62;
+      s+='<line x1="'+bx.toFixed(1)+'" y1="'+by.toFixed(1)+
+        '" x2="'+(bx+bl*Math.cos(ba)).toFixed(1)+
+        '" y2="'+(by+bl*Math.sin(ba)).toFixed(1)+'"/>';
+    }
+    s+='<circle cx="'+x2+'" cy="'+y2+'" r="'+(sw*0.85).toFixed(1)+
+      '" fill="'+stroke+'" stroke="none"/>';
+  }
+  s+='<circle cx="'+cx+'" cy="'+cy+'" r="'+(r*0.14).toFixed(1)+
+    '" fill="none"/>';
+  return '<g stroke="'+stroke+'" stroke-width="'+sw+
+    '" stroke-linecap="round">'+s+"</g>";
+}
+function skinFrontArt(skinId,label){
+  var b="";
+  if(skinId==="wood"){
+    /* 木の樽の頭: 濃い茶の縁、明るい木目の面、年輪。
+       数字はクリーム色のプレートの上に彫ったように濃茶で */
+    b='<circle cx="30" cy="30" r="28.5" fill="#8a5426"/>'+
+      '<circle cx="30" cy="30" r="23.5" fill="#eebd7f"/>'+
+      '<circle cx="30" cy="30" r="20.5" fill="none" stroke="#d99e57" stroke-width="1.1" stroke-dasharray="42 26" opacity=".85"/>'+
+      '<circle cx="30" cy="30" r="20.5" fill="none" stroke="#d99e57" stroke-width="1.1" stroke-dasharray="20 48" stroke-dashoffset="30" opacity=".7"/>'+
+      '<path d="M7.5 24 Q14 20 20 22.5 M40 38 Q47 40 52.5 36" stroke="#d99e57" stroke-width="1.1" fill="none" opacity=".8"/>'+
+      '<circle cx="30" cy="30" r="28.5" fill="none" stroke="#5f3a16" stroke-width="1.6"/>';
+    if(label!==null&&label!==undefined)
+      b+='<circle class="skin-plate" cx="30" cy="29.5" r="17.5" fill="#f7e8c3" stroke="#8a5a1e"/>'+
+        skinNum(label,30,29.5,23,19,"#54330d");
+  }else if(skinId==="taiko"){
+    /* 太鼓の頭: 赤い縁に縫い目、白い鼓面に赤い数字 */
+    b='<circle cx="30" cy="30" r="28.5" fill="#d92b1f"/>'+
+      '<circle cx="30" cy="30" r="25.2" fill="none" stroke="#a3160d" stroke-width="2.4" stroke-dasharray="2.2 4.4"/>'+
+      '<circle cx="30" cy="30" r="22" fill="#fdf6ea"/>'+
+      '<circle cx="30" cy="30" r="22" fill="none" stroke="#e8d9bd" stroke-width="1"/>';
+    if(label!==null&&label!==undefined)
+      b+=skinNum(label,30,30,26,22,"#d92b1f");
+  }else if(skinId==="seagull"){
+    /* かもめの頭: 白い円筒の上面に殴り描きの正面顔
+       （ぐちゃぐちゃの髪・点目・三角のくちばし）、数字は下 */
+    b='<circle cx="30" cy="30" r="28.5" fill="#fbfaf5"/>'+
+      '<circle cx="30" cy="30" r="28.5" fill="none" stroke="#b3aa99" stroke-width="1.6"/>'+
+      '<circle cx="30" cy="30" r="25.5" fill="none" stroke="#ddd6c4" stroke-width="1"/>'+
+      '<path d="M20.5 20.5 C19 12 24 6.3 31 5.8 C38 6.3 42.5 12 41.2 19.5" stroke="#2b2723" stroke-width="1.7" fill="none" stroke-linecap="round"/>'+
+      '<path d="M21.8 21 C21.2 15.8 23 11 27 8.6 M39.8 20.2 C40.3 15.2 38.3 10.8 34.8 8.4 M19.6 22.5 l-1.8 3.2 M41.6 21.2 l2 2.9" stroke="#2b2723" stroke-width="1.4" fill="none" stroke-linecap="round"/>'+
+      '<circle cx="25.6" cy="17.6" r="1.8" fill="#26221e"/>'+
+      '<circle cx="35" cy="17.6" r="1.8" fill="#26221e"/>'+
+      '<path d="M30.4 19.6 L36.8 25.6 L24.8 26 Z" fill="#f08c1a" stroke="#c96a06" stroke-width="1" stroke-linejoin="round"/>'+
+      '<path d="M25.6 24.4 L36.2 24.2" stroke="#c96a06" stroke-width="1"/>';
+    if(label!==null&&label!==undefined)
+      b+=skinNum(label,30,42,22,18.5,"#2e2a26");
+  }else if(skinId==="duck"){
+    /* アヒルの表: 正面顔。大きな黒目とオレンジのくちばし、
+       数字は腹の上に（薄い光の輪郭で地から浮かせる） */
+    b='<ellipse cx="30" cy="45" rx="16.5" ry="12" fill="#ffc61a"/>'+
+      '<ellipse cx="14.6" cy="44" rx="3.4" ry="7" fill="#f5b915"/>'+
+      '<ellipse cx="45.4" cy="44" rx="3.4" ry="7" fill="#f5b915"/>'+
+      '<circle cx="30" cy="21" r="13.5" fill="#ffc61a"/>'+
+      '<ellipse cx="23.8" cy="13.8" rx="4.6" ry="3" fill="#ffd94d" opacity=".85" transform="rotate(-18 23.8 13.8)"/>'+
+      '<ellipse cx="24.3" cy="19.5" rx="2.9" ry="3.6" fill="#26221e"/>'+
+      '<ellipse cx="35.7" cy="19.5" rx="2.9" ry="3.6" fill="#26221e"/>'+
+      '<circle cx="25.2" cy="17.7" r="1.1" fill="#fff"/><circle cx="36.6" cy="17.7" r="1.1" fill="#fff"/>'+
+      '<ellipse cx="30" cy="27.3" rx="7.2" ry="4.4" fill="#f58a1d"/>'+
+      '<ellipse cx="30" cy="30.3" rx="5" ry="2.2" fill="#f9a83e"/>'+
+      '<path d="M23.2 27.2 Q30 30.2 36.8 27.2" stroke="#d96f06" stroke-width="1.2" fill="none"/>';
+    if(label!==null&&label!==undefined)
+      b+=skinNum(label,30,43.5,24,20,"#9c4a03",
+        "stroke:rgba(255,241,196,.55);stroke-width:2.6;paint-order:stroke;stroke-linejoin:round;");
+  }else if(skinId==="matryoshka"){
+    /* マトリョーシカの表: 赤いスカーフと花柄、正面の顔。
+       数字は腹の上に輪郭付きクリーム文字 */
+    var sil='M30 3.5 C38 3.5 42.5 9.5 42.5 17 C42.5 20.5 43.8 23.5 45.3 28 C48 36.5 47.5 48 43.5 54.5 C42 56.8 39 57.5 30 57.5 C21 57.5 18 56.8 16.5 54.5 C12.5 48 12 36.5 14.7 28 C16.2 23.5 17.5 20.5 17.5 17 C17.5 9.5 22 3.5 30 3.5 Z';
+    b='<path d="'+sil+'" fill="#c0271b" stroke="#7c150d" stroke-width="1.4"/>'+
+      '<g fill="#fff"><circle cx="21.5" cy="7.6" r="1.6"/><circle cx="38.5" cy="7.6" r="1.6"/><circle cx="30" cy="5" r="1.6"/></g>'+
+      '<g fill="#f2b01e"><circle cx="21.5" cy="7.6" r=".8"/><circle cx="38.5" cy="7.6" r=".8"/><circle cx="30" cy="5" r=".8"/></g>'+
+      '<circle cx="30" cy="18.5" r="9" fill="#ffe3c2"/>'+
+      '<path d="M21.5 16.8 C22 10.8 25.5 8.2 30 8.2 C34.5 8.2 38 10.8 38.5 16.8 C35 13 25 13 21.5 16.8 Z" fill="#7a4a26"/>'+
+      '<path d="M24.6 16.4 q1.7 -1.4 3.4 -.4 M32 16 q1.7 -1 3.4 .4" stroke="#5d3a1e" stroke-width=".9" fill="none"/>'+
+      '<circle cx="26.3" cy="19.2" r="1.3" fill="#33231a"/><circle cx="33.7" cy="19.2" r="1.3" fill="#33231a"/>'+
+      '<circle cx="23.9" cy="22.4" r="2" fill="#f2a08c" opacity=".8"/><circle cx="36.1" cy="22.4" r="2" fill="#f2a08c" opacity=".8"/>'+
+      '<path d="M27.8 23.9 Q30 25.5 32.2 23.9" stroke="#b3543f" stroke-width="1.3" fill="none" stroke-linecap="round"/>'+
+      '<circle cx="21" cy="33" r="3.4" fill="#e5566b"/><circle cx="21" cy="33" r="1.8" fill="#c22a44"/>'+
+      '<circle cx="39" cy="33" r="3.4" fill="#e5566b"/><circle cx="39" cy="33" r="1.8" fill="#c22a44"/>'+
+      '<ellipse cx="17" cy="36.5" rx="2.4" ry="1.5" fill="#3d7a37" transform="rotate(-30 17 36.5)"/>'+
+      '<ellipse cx="43" cy="36.5" rx="2.4" ry="1.5" fill="#3d7a37" transform="rotate(30 43 36.5)"/>'+
+      '<circle cx="30" cy="30.5" r="3" fill="#a31d12" stroke="#7c150d" stroke-width="1"/>'+
+      '<g fill="#fff"><circle cx="21" cy="49.5" r="1.7"/><circle cx="39.5" cy="51" r="1.7"/></g>'+
+      '<g fill="#f2b01e"><circle cx="21" cy="49.5" r=".85"/><circle cx="39.5" cy="51" r=".85"/></g>'+
+      '<path d="M16.8 50.5 Q30 56.5 43.2 50.5" stroke="#f7e3b0" stroke-width="2" fill="none" opacity=".9"/>';
+    if(label!==null&&label!==undefined)
+      b+=skinNum(label,30,42.5,18,15.5,"#fdf3d8",
+        "stroke:#5f1f0c;stroke-width:1.7;paint-order:stroke;stroke-linejoin:round;");
+  }else if(skinId==="samovar"){
+    /* サモワールの頭（表）: 金色の蓋を真上から見た円い面。
+       外周の縁と彫りの輪、左右の小さな持ち手の丸み、中央は
+       つまみの輪に囲んだ数字 */
+    b='<circle cx="30" cy="30" r="28.5" fill="#d9a441"/>'+
+      '<circle cx="30" cy="30" r="28.5" fill="none" stroke="#9a6b14" stroke-width="1.6"/>'+
+      '<circle cx="3.4" cy="30" r="2.6" fill="#c08c2a" stroke="#9a6b14" stroke-width="1.1"/>'+
+      '<circle cx="56.6" cy="30" r="2.6" fill="#c08c2a" stroke="#9a6b14" stroke-width="1.1"/>'+
+      '<circle cx="30" cy="30" r="24.6" fill="none" stroke="#b57e10" stroke-width="2.4" stroke-dasharray="0.1 4.83" stroke-linecap="round"/>'+
+      '<circle cx="30" cy="30" r="21.5" fill="#e3b354" stroke="#b57e10" stroke-width="1.2"/>'+
+      '<path d="M13.5 21.5 A19.5 19.5 0 0 1 30 10.6 M46.5 38.5 A19.5 19.5 0 0 1 30 49.4" stroke="#f2cd7e" stroke-width="1.6" fill="none" opacity=".8"/>'+
+      '<ellipse cx="22" cy="18" rx="9" ry="4.2" fill="#f7dc96" opacity=".45" transform="rotate(-28 22 18)"/>';
+    if(label!==null&&label!==undefined)
+      b+='<circle class="skin-plate" cx="30" cy="30" r="16.5" fill="#f6cd6b" stroke="#9a6b14"/>'+
+        '<circle cx="30" cy="30" r="13.4" fill="none" stroke="#b57e10" stroke-width="1"/>'+
+        skinNum(label,30,30.5,23,19,"#7c5200");
+  }else if(skinId==="ice"){
+    /* 氷の結晶の頭（表）: 淡い水色の氷の円い面に雪の結晶模様、
+       数字は濃い青で中央に（薄い光の輪郭で模様から浮かせる） */
+    b='<circle cx="30" cy="30" r="28.5" fill="#d3edf7"/>'+
+      '<circle cx="30" cy="30" r="28.5" fill="none" stroke="#8fc3d9" stroke-width="1.6"/>'+
+      '<circle cx="30" cy="30" r="24.8" fill="none" stroke="#aedcf0" stroke-width="1.2"/>'+
+      '<ellipse cx="21" cy="17" rx="10" ry="4.6" fill="#ffffff" opacity=".5" transform="rotate(-28 21 17)"/>'+
+      snowflakeArt(30,30,20.5,"#8fc6de",1.7)+
+      '<circle cx="11" cy="44" r="1.3" fill="#ffffff"/>'+
+      '<circle cx="49" cy="15" r="1.3" fill="#ffffff"/>'+
+      '<circle cx="47" cy="47" r="1" fill="#ffffff"/>';
+    if(label!==null&&label!==undefined)
+      b+=skinNum(label,30,30.5,23,19,"#17607e",
+        "stroke:rgba(240,251,255,.75);stroke-width:2.8;paint-order:stroke;stroke-linejoin:round;");
+  }else{ /* coin */
+    /* 金貨の表: 粒の縁取りと内側の輪、彫ったような数字 */
+    b='<circle cx="30" cy="30" r="28.5" fill="#f2b01e"/>'+
+      '<circle cx="30" cy="30" r="28.5" fill="none" stroke="#b57e10" stroke-width="1.6"/>'+
+      '<circle cx="30" cy="30" r="24.8" fill="none" stroke="#d99a12" stroke-width="2.6" stroke-dasharray="0.1 5.09" stroke-linecap="round"/>'+
+      '<circle cx="30" cy="30" r="20.5" fill="#f6c445" stroke="#c07f0a" stroke-width="1.2"/>'+
+      '<ellipse cx="22" cy="19" rx="10" ry="4.6" fill="#ffd95e" opacity=".5" transform="rotate(-28 22 19)"/>';
+    if(label!==null&&label!==undefined)
+      b+=skinNum(label,30,30.5,23,20,"#7c5200");
+  }
+  return b;
+}
+function skinBackArt(skinId,label){
+  var b="";
+  if(skinId==="wood"){
+    /* 木の樽の底: 横に流れる木目と、中央の輪に葉の彫り */
+    b='<circle cx="30" cy="30" r="28.5" fill="#d99a55"/>'+
+      '<path d="M3 19 Q18 14 32 18.5 T57 17 M2.5 41 Q16 46 30 42 T57.5 43 M6 52 Q20 48 34 51.5 T54 51" stroke="#c07f3e" stroke-width="1.2" fill="none" opacity=".8"/>'+
+      '<circle cx="30" cy="30" r="24.5" fill="none" stroke="#b57e3e" stroke-width="1.2"/>'+
+      '<circle cx="30" cy="30" r="28.5" fill="none" stroke="#a96f33" stroke-width="1.6"/>'+
+      '<circle cx="30" cy="30" r="11" fill="#e2aa63" stroke="#a96f33" stroke-width="1.4"/>'+
+      '<path d="M30 21.5 C35.5 25 35.5 32.5 30 38.5 C24.5 32.5 24.5 25 30 21.5 Z" fill="none" stroke="#a96f33" stroke-width="1.5"/>'+
+      '<path d="M30 37.5 C30 31.5 31.5 26.5 34.5 23.5" stroke="#a96f33" stroke-width="1.3" fill="none"/>';
+    if(label!==null&&label!==undefined)
+      b+='<circle class="skin-plate" cx="30" cy="30" r="15" fill="#f7e8c3" stroke="#8a5a1e"/>'+
+        skinNum(label,30,29.5,23,19,"#54330d");
+  }else if(skinId==="taiko"){
+    /* 太鼓の底: 白い面に赤い輪、点目＋小さな弧の口の落書き顔 */
+    b='<circle cx="30" cy="30" r="28.5" fill="#d92b1f"/>'+
+      '<circle cx="30" cy="30" r="23.5" fill="#fdf6ea"/>'+
+      '<circle cx="24" cy="26.5" r="1.8" fill="#33302c"/>'+
+      '<circle cx="36" cy="26.5" r="1.8" fill="#33302c"/>'+
+      '<path d="M24.5 33.5 Q30 37.2 35.5 33.5" stroke="#33302c" stroke-width="1.7" fill="none" stroke-linecap="round"/>';
+    if(label!==null&&label!==undefined)
+      b+=skinNum(label,30,30,26,22,"#d92b1f");
+  }else if(skinId==="seagull"){
+    /* かもめの底: 白い面の下半分に殴り描きの波線 */
+    b='<circle cx="30" cy="30" r="28.5" fill="#fbfaf5"/>'+
+      '<circle cx="30" cy="30" r="28.5" fill="none" stroke="#b3aa99" stroke-width="1.6"/>'+
+      '<circle cx="30" cy="30" r="25.5" fill="none" stroke="#ddd6c4" stroke-width="1"/>'+
+      '<path d="M9.5 39.5 C19 34.5 29 42.5 50 35.5 M13.5 46.5 C23 42.5 33 48.5 48 43.5" stroke="#8f8a7c" stroke-width="1.6" fill="none" stroke-linecap="round"/>'+
+      '<path d="M21.5 52.5 l7.5 -4 l-5.5 4.2 l9.5 -3" stroke="#8f8a7c" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';
+    if(label!==null&&label!==undefined)
+      b+=skinNum(label,30,26,22,18.5,"#6d675a");
+  }else if(skinId==="duck"){
+    /* アヒルの裏: 後ろ頭と体、尾の膨らみと翼の線 */
+    b='<ellipse cx="30" cy="45" rx="16.5" ry="12" fill="#ffc61a"/>'+
+      '<circle cx="30" cy="21" r="13.5" fill="#ffc61a"/>'+
+      '<ellipse cx="23.8" cy="13.8" rx="4.6" ry="3" fill="#ffd94d" opacity=".85" transform="rotate(-18 23.8 13.8)"/>'+
+      '<path d="M15.8 40.5 Q20 46 17.2 52.5 M44.2 40.5 Q40 46 42.8 52.5" stroke="#e0a40c" stroke-width="1.6" fill="none" stroke-linecap="round"/>'+
+      '<path d="M23.5 55.5 Q30 49.5 36.5 55.5 Q30 58.5 23.5 55.5 Z" fill="#f5b915"/>';
+    if(label!==null&&label!==undefined)
+      b+=skinNum(label,30,43.5,24,20,"#9c4a03",
+        "stroke:rgba(255,241,196,.55);stroke-width:2.6;paint-order:stroke;stroke-linejoin:round;");
+  }else if(skinId==="matryoshka"){
+    /* マトリョーシカの裏: 大きなリボン結びと白い野花、
+       下端にクリーム色の波帯 */
+    var sil2='M30 3.5 C38 3.5 42.5 9.5 42.5 17 C42.5 20.5 43.8 23.5 45.3 28 C48 36.5 47.5 48 43.5 54.5 C42 56.8 39 57.5 30 57.5 C21 57.5 18 56.8 16.5 54.5 C12.5 48 12 36.5 14.7 28 C16.2 23.5 17.5 20.5 17.5 17 C17.5 9.5 22 3.5 30 3.5 Z';
+    var daisy=function(cx,cy,r){
+      var p="";
+      for(var i=0;i<5;i++){
+        var a=-Math.PI/2+i*2*Math.PI/5;
+        p+='<circle cx="'+(cx+r*Math.cos(a)).toFixed(1)+'" cy="'+(cy+r*Math.sin(a)).toFixed(1)+'" r="'+(r*0.62).toFixed(1)+'" fill="#fff"/>';
+      }
+      return p+'<circle cx="'+cx+'" cy="'+cy+'" r="'+(r*0.45).toFixed(1)+'" fill="#f2b01e"/>';
+    };
+    b='<path d="'+sil2+'" fill="#c0271b" stroke="#7c150d" stroke-width="1.4"/>'+
+      '<path d="M29 12.5 C21.5 4 12.5 5.8 13.2 11.8 C13.8 17.3 22 18.2 29 14.5 Z" fill="#d8341f" stroke="#7c150d" stroke-width="1.2"/>'+
+      '<path d="M31 12.5 C38.5 4 47.5 5.8 46.8 11.8 C46.2 17.3 38 18.2 31 14.5 Z" fill="#d8341f" stroke="#7c150d" stroke-width="1.2"/>'+
+      '<path d="M27.5 15.5 L24.8 24.5 L29.5 20.8 L31.8 25.2 L31 15.5 Z" fill="#d8341f" stroke="#7c150d" stroke-width="1"/>'+
+      '<circle cx="30" cy="13.8" r="3.6" fill="#e0452a" stroke="#7c150d" stroke-width="1.2"/>'+
+      daisy(30,35,4.6)+daisy(19.5,43,3.4)+daisy(40.5,43,3.4)+daisy(30,46.5,2.8)+
+      '<ellipse cx="24" cy="39.5" rx="2.6" ry="1.5" fill="#3d7a37" transform="rotate(-28 24 39.5)"/>'+
+      '<ellipse cx="36" cy="39.5" rx="2.6" ry="1.5" fill="#3d7a37" transform="rotate(28 36 39.5)"/>'+
+      '<path d="M15.5 48.5 Q19.5 52.8 23.5 48.8 Q27.5 52.8 31.5 48.8 Q35.5 52.8 39.5 48.8 Q43 52.3 44.8 49.8 L44.3 53.8 C38 57 22 57 15.7 53.8 Z" fill="#f7e3b0"/>';
+    if(label!==null&&label!==undefined)
+      b+=skinNum(label,30,36,18,15.5,"#fdf3d8",
+        "stroke:#5f1f0c;stroke-width:1.7;paint-order:stroke;stroke-linejoin:round;");
+  }else if(skinId==="samovar"){
+    /* サモワールの底（裏）: 脚と蛇口を思わせる模様の円い面。
+       中央に蛇口（栓の丸・注ぎ口・しずく）、下の縁に沿って
+       4つの小さな脚 */
+    b='<circle cx="30" cy="30" r="28.5" fill="#c08c2a"/>'+
+      '<circle cx="30" cy="30" r="28.5" fill="none" stroke="#8a5f10" stroke-width="1.6"/>'+
+      '<circle cx="30" cy="30" r="23.8" fill="#cf9a35" stroke="#a8741a" stroke-width="1.2"/>'+
+      '<g fill="#a8741a">'+
+      '<path d="M12.5 44.5 l4.6 -1.6 1.1 4.4 a26 26 0 0 1 -4.9 1.4 Z"/>'+
+      '<path d="M43 42.9 l4.6 1.6 -0.8 4.3 a26 26 0 0 1 -4.9 -1.4 Z"/>'+
+      '<path d="M22.5 49.6 l4.8 -.5 .5 4.4 a26 26 0 0 1 -5.3 -.3 Z"/>'+
+      '<path d="M32.7 49.1 l4.8 .5 -.2 4.2 a26 26 0 0 1 -5.3 -.3 Z"/></g>'+
+      '<circle cx="30" cy="17.5" r="3.4" fill="#a8741a"/>'+
+      '<circle cx="30" cy="17.5" r="1.7" fill="#e3b354"/>'+
+      '<path d="M27.2 20.5 h5.6 l-.9 5.2 h-3.8 Z" fill="#a8741a"/>'+
+      '<path d="M28.1 25.7 h3.8 l2.9 2.6 c.9.8.3 2.2 -.9 2.2 h-7.8 c-1.2 0-1.8-1.4-.9-2.2 Z" fill="#a8741a"/>'+
+      '<path d="M30 33.2 c1.9 2.6 2.8 4.3 2.8 5.9 a2.8 2.8 0 1 1 -5.6 0 c0-1.6.9-3.3 2.8-5.9 Z" fill="#8fc6de" stroke="#5f97b5" stroke-width=".9"/>';
+    if(label!==null&&label!==undefined)
+      b+='<circle class="skin-plate" cx="30" cy="30" r="15" fill="#f6cd6b" stroke="#9a6b14"/>'+
+        skinNum(label,30,30.5,23,19,"#7c5200");
+  }else if(skinId==="ice"){
+    /* 氷の結晶の底（裏）: 結晶模様のみの円い面。
+       大きい結晶1つと、隅に小さい結晶を2つ */
+    b='<circle cx="30" cy="30" r="28.5" fill="#c2e5f2"/>'+
+      '<circle cx="30" cy="30" r="28.5" fill="none" stroke="#7fb3cc" stroke-width="1.6"/>'+
+      '<circle cx="30" cy="30" r="24.8" fill="none" stroke="#9fd0e6" stroke-width="1.2"/>'+
+      snowflakeArt(30,30,19,"#ffffff",1.9)+
+      snowflakeArt(12.5,13.5,5.5,"#eaf7fc",1.1)+
+      snowflakeArt(47.5,46.5,5.5,"#eaf7fc",1.1);
+    if(label!==null&&label!==undefined)
+      b+=skinNum(label,30,30.5,23,19,"#17607e",
+        "stroke:rgba(240,251,255,.75);stroke-width:2.8;paint-order:stroke;stroke-linejoin:round;");
+  }else{ /* coin */
+    /* 金貨の底: 二重の輪と中央の星 */
+    b='<circle cx="30" cy="30" r="28.5" fill="#f2b01e"/>'+
+      '<circle cx="30" cy="30" r="28.5" fill="none" stroke="#b57e10" stroke-width="1.6"/>'+
+      '<circle cx="30" cy="30" r="23.5" fill="none" stroke="#d99a12" stroke-width="1.6"/>'+
+      '<circle cx="30" cy="30" r="18.5" fill="#f6c445" stroke="#d99a12" stroke-width="1.2"/>'+
+      '<polygon points="30,22.2 32,27.7 37.9,27.9 33.2,31.5 34.9,37.2 30,33.9 25.1,37.2 26.8,31.5 22.1,27.9 28,27.7" fill="#e8a812" stroke="#b57e10" stroke-width="1" stroke-linejoin="round"/>';
+    if(label!==null&&label!==undefined)
+      b+='<circle class="skin-plate" cx="30" cy="30" r="15" fill="#f6c445" stroke="#b57e10"/>'+
+        skinNum(label,30,30.5,23,20,"#7c5200");
+  }
+  return b;
 }
 function kegSVG(text,cls){
-  return '<svg class="keg" viewBox="0 0 60 60" aria-hidden="true" focusable="false">'+
-    kegFacePaths(text,cls)+"</svg>";
+  var skinId=currentSkinId();
+  var wait=cls==="wait";
+  /* 未抽選の駒は裏（底）の絵に「？」を重ねる。数字・記号は
+     どちらもSVG内のテキストとして1つだけ描く */
+  var inner=wait?skinBackArt(skinId,"?")
+    :skinFrontArt(skinId,String(text));
+  return '<svg class="keg skin-keg skin-'+skinId+
+    '" viewBox="0 0 60 60" aria-hidden="true" focusable="false">'+
+    inner+"</svg>";
 }
-/* 駒の裏面（数字のない木の底）: 表より濃い木地に年輪と木目だけ。
-   抽選で裏向きに並ぶときと、めくれる途中の裏側に使う */
+/* 駒の裏面（数字のない面）: 抽選で裏向きに並ぶときと、
+   めくれる途中の裏側に使う。スキンの裏（底）の絵そのまま */
 function kegBackSVG(){
-  /* 裏面は同じ木目を大きく・暗く・反転して貼る */
-  var id="kegclip"+(++kegTexSeq);
-  return '<svg class="keg" viewBox="0 0 60 60" aria-hidden="true" focusable="false">'+
-    '<defs><clipPath id="'+id+'">'+
-    '<circle cx="30" cy="30" r="28.5"/></clipPath></defs>'+
-    '<circle class="keg-back-face" cx="30" cy="30" r="28.5"/>'+
-    '<g clip-path="url(#'+id+')">'+
-    '<image href="data:image/webp;base64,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" x="-40" y="-34"'+
-    ' width="112" height="112" preserveAspectRatio="xMidYMid slice"'+
-    ' transform="translate(30 30) rotate(24) scale(-1 1) translate(-30 -30)"/>'+
-    '<circle cx="30" cy="30" r="28.5" fill="rgba(146,90,28,.42)"/></g>'+
-    '<circle class="keg-back-ring" cx="30" cy="30" r="23.5"/>'+
-    '<circle class="keg-back-ring" cx="30" cy="30" r="16.5"/>'+
-    '<path class="keg-back-grain" d="M9 24 Q24 16 40 20"/>'+
-    '<path class="keg-back-grain" d="M13 43 Q28 50 45 42"/>'+
-    '<path class="keg-back-grain" d="M18 14 Q30 10 43 15"/>'+
-    '<ellipse class="keg-back-knot" cx="30" cy="30" rx="4.6" ry="3.6"/>'+
-    "</svg>";
+  var skinId=currentSkinId();
+  return '<svg class="keg skin-keg skin-'+skinId+
+    '" viewBox="0 0 60 60" aria-hidden="true" focusable="false">'+
+    skinBackArt(skinId,null)+"</svg>";
 }
 /* 駒の側面: 真ん中が少し膨らんだ短い円筒に、横方向の溝が3本。
    上の楕円が端面。数字は側面には描かれない */
@@ -12508,7 +13370,7 @@ function bigCardHTML(card,extraCls,delaySec){
     (delaySec!==null&&delaySec!==undefined
       ?' style="--deal-delay:'+delaySec+'s"':"")+'>'+
     '<div class="big-card-head"><span class="big-card-name">'+esc(d.name)+
-    '</span>'+tierChipHTML(d)+roleChipHTML(card)+"</div>"+
+    '</span>'+tierChipHTML(d)+enhChipHTML(d)+roleChipHTML(card)+"</div>"+
     '<p class="big-card-effect">'+escWithFocusIcon(effectDescFull(card))+
     (d.round?escWithFocusIcon(roundDescFull(card)):"")+"</p>"+
     '<div class="big-card-nums">'+nums+"</div></div>";
@@ -13151,7 +14013,14 @@ function publicRulesOverlayHTML(){
       '<p>魔改造版は<b>全'+CFG.maxRounds+'ラウンド</b>で、終了時点で多く稼いだ方の勝ちです。同額なら決着がつくまで延長ラウンドを続けます。真ん中のお金メーターが今の金額で、左が相手、右があなたです。完全一致で'+rub(CFG.exactScore)+'、<b>列完成で'+rub(CFG.rowScore)+'</b>が基礎の儲けで、列完成時には役の上乗せも入り、カード効果でも儲けが増えます。列をそろえられるかが勝負の中心です。</p>'+
       '<p>開始時は候補3枚から1枚選んで対戦開始（相手も同じ）。手札は1枚から始まり、上限はラウンド2で2枚、ラウンド3以降'+CFG.maxCards+'枚に増えます。進行は自動で保存されます。</p>'+
       '<h3>ステージ</h3>'+
-      '<p>魔改造版は<b>全'+STAGES.length+'ステージ</b>制で、ステージごとに相手が固定です。相手はステージごとに初期資金ボーナスを持ちます（'+STAGES.map(function(s,i){return "STAGE "+(i+1)+" "+s.ja+" +"+s.bonus+"₽";}).join("／")+'）。<b>勝つと次のステージが解禁</b>され、負けても進行（ステージ解禁・解禁済みカード）は保持されたまま、同じステージに再挑戦できます。クリア済みステージはホームのステージ選択から選んで遊び直せます。</p>'+
+      '<p>魔改造版は<b>全'+STAGES.length+'ステージ</b>制で、ステージごとに相手が固定です。相手はステージごとに初期資金ボーナスを持ちます（'+STAGES.map(function(s,i){return "STAGE "+(i+1)+" "+s.ru+" +"+s.bonus+"₽";}).join("／")+'）。<b>勝つと次のステージが解禁</b>され、負けても進行（ステージ解禁・解禁済みカード）は保持されたまま、同じステージに再挑戦できます。クリア済みステージは、ホームのステージ表示の ‹ › で切り替えて遊び直せます（未解禁のステージには切り替えられません）。</p>'+
+      '<h3>相手の専用カードと山札の傾向</h3>'+
+      '<p>相手の山札はあなたの山札とは別に組まれていて、相手ごとに<b>専用カードが1種</b>だけ入り、通常カードの構成にも傾向があります。専用カードは相手の山札にだけ入り、<b>あなたの山札・配布・補充候補には入りません</b>。相手が専用カードを持っているときは、盤面の相手カードの効果表示（見出しの「効果」）でそのまま確認できます。</p>'+
+      '<ul>'+
+      STAGES.map(function(s,i){
+        var d=foeCardDef(i);
+        return '<li class="fx-li"><b>STAGE '+(i+1)+' <span lang="ru">'+esc(s.ru)+'</span></b>：専用カード<b style="color:var(--cat-'+d.cat+')">『'+esc(d.name)+'』</b>（'+d.catLabel+'・'+tierLabel(d)+'／相手の山札に'+d.copies+'枚）：'+escWithFocusIcon(effectDescFull({def:d}))+(d.round?escWithFocusIcon(roundDescFull({def:d})):"")+'山札は<b>'+s.biasLabel+'</b>です。</li>';}).join("")+
+      '</ul>'+
       '<h3>ラウンドの流れ</h3>'+
       '<p>毎ラウンド効果 → 駒'+CFG.drawsPerRound+'個を抽選 → サイコロ（大きい目が先に選ぶ）→ 交互に駒を'+CFG.draftPicksEach+'個ずつ選ぶ（残り1個は通常使わない）→ <b>相手の予定が表示される</b> → あなたが選んだ2個の行き先を決めて「決定」を押す → 相手が予定どおりに動く → 効果発生。</p>'+
       '<p>袋には1〜'+CFG.poolMax+'の駒が各'+CFG.poolCopies+'個入っていて、引いた駒は袋に戻しません。サイコロが決めるのは駒を選ぶ順番だけで、置く順番は毎ラウンドこの形です。相手の予定には、どの駒をどこに置くかと、合計の金額の見込みが出るので、それを見て置き場所・課税・コペイカの使い方を決めてください。あなたの番では「あなたの見込み」に、今の選択で実際に入る金額とその内訳（自分の数字だけ）が出ます。</p>'+
@@ -13190,10 +14059,16 @@ function publicRulesOverlayHTML(){
       '<p>背景と上辺の色は系統です（儲け=赤／課税=青／非課税=緑／妨害=紫／複合=橙）。</p>'+
       '<h3>逆転補正</h3>'+
       '<p>'+rub(CFG.comebackGap)+'以上差が開くと、負けている側に補正が付きます。サイコロの出目1↑（'+rub(CFG.comebackGap*2)+'以上差では2↑）、かける課税が増える、補充候補で強い段階（SR・SSR）が出やすくなる、の3つです。</p>'+
+      '<h3>ポイントと駒スキン</h3>'+
+      '<p>魔改造ロトの対戦が終わると<b>ポイント</b>が付きます。勝ちは50pt＋（ステージ番号−1）×10pt（ステージ1で50pt、ステージ6で100pt）、負け・引き分けは10ptです。列完成ではポイントは付きません。ポイントは端末に残ります。ホーム（または対戦中のメニュー）の<b>駒ショップ</b>で、駒の見た目（スキン）を買ったり切り替えたりできます。スキンは通常ロト・魔改造ロト・おみくじの駒すべてに適用されます。</p>'+
+      '<h3>カード強化</h3>'+
+      '<p>ステージに<b>勝つと</b>、結果画面で強化候補が3つ提示され、1つ選んで適用できます（見送りも可）。強化したカード種は、次以降の対戦であなたの手札・候補に出たときに性質が変わります（同じカード種の強化は1段階まで。相手のカードは変わりません）。強化は必ず代償とセットの性質変化で、金額が上がる代わりに発動条件が厳しくなる、非課税でなくなる代わりに金額が上がる、といった形だけです。強化後の効果が、他のどのカードとも「発動条件×種類×金額」で同一になることはありません。</p>'+
       '<h3>カード一覧</h3><ul>'+
-      CARD_DEFS.map(function(d){var c={def:d};
-        return '<li class="fx-li"><b style="color:var(--cat-'+d.cat+')">'+esc(d.name)+'</b>（'+d.catLabel+'・'+tierLabel(d)+'）：'+escWithFocusIcon(effectDescFull(c))+
-          (d.round?escWithFocusIcon(roundDescFull(c)):"")+'</li>';}).join("")+
+      CARD_DEFS.map(function(d){
+        var effDef=ownedEnhancements[d.id]?enhancedDefFor(d):d;
+        var c={def:effDef};
+        return '<li class="fx-li"><b style="color:var(--cat-'+d.cat+')">'+esc(d.name)+'</b>（'+d.catLabel+'・'+tierLabel(d)+(effDef.enhanced?'・強化済み':'')+'）：'+escWithFocusIcon(effectDescFull(c))+
+          (effDef.round?escWithFocusIcon(roundDescFull(c)):"")+'</li>';}).join("")+
       '</ul>'+
       '<h3>ロシアンロト</h3>'+
       '<p>ホームの「ロシアンロト」は、ロシアの伝統的な遊びで、魔改造前のもとのロシア式ロトです。1〜90の木の小樽駒を布袋から1個ずつ引き、カード（3列×9マス・各列5個・計15個）の同じ数字をタップで閉じます。1列全部閉じたら小さな勝ち、15個全部閉じたら勝ちで、お金・カード効果・コペイカ・課税はありません。番号の通称（11＝ドラムスティック、90＝おじいさんなど）はロシアンロトとおみくじに出ます（魔改造版には出ません）。</p>'+
@@ -13247,7 +14122,7 @@ function specOverlayHTML(fromHome){
       '<p>不運のヤーコフ（『かもめ』最終場で瓶を持って入る使用人）は、ふつうのロトに負け続けた。そこで「魔改造しまさぁ」と作ったのが、この魔改造ロトです。</p>'+
       '<p>ホームの「ロシアンロト」では、ロシアの伝統的な遊びである、魔改造前のもとのロシア式ロトも遊べます。1〜90の木の小樽駒を布袋から1個ずつ引き、カード（3列×9マス・各列5個・計15個）の同じ数字を閉じます。1列全部閉じたら小さな勝ち、15個全部閉じたら勝ちで、お金・カード効果・コペイカ・課税はありません。普通のロトとおみくじに、番号の通称（ロシア式ロトで実際に使われる呼び名。11＝барабанные палочки／ドラムスティック、77＝топорики／小さな斧、90＝дедушка／おじいさんなど）を引いた駒の下と履歴に出します。呼び名は地域や家庭で少し違うため広く知られたものを1つだけ選び、通称が定まっていない番号は、普通のロトでは数字だけを出し、おみくじでは通称が定まっていない旨を出します。魔改造版には通称を付けません。</p>'+
       '<p><b>おみくじ</b>：ホームのおまけ。ロシアのロト占い（гадание на лото）を元に、袋から1〜90の駒を1個ランダムに引き、数字の各位を足して一桁（1〜9）にして占う。1・7・8・11・19・21・44・50・60・69・77・80・88・90は足さずに特別な意味で占う。引いた駒の番号・通称（定まっていない番号はその旨）・足し方の途中・短い占いの言葉を出す。占いの言葉は自作で、対戦・保存・強いカードの追加には影響しない。引いた履歴は開いている間だけ表示し、保存しない。</p>'+
-      '<p><b>相手の名前</b>：魔改造版・普通のロトとも、相手の名前を「相手」の横（顔／カードの横）にロシア語で出します。お金メーターは名前ではなく「相手」のままです。名前は『かもめ』最終場にいる人物、Аркадина（アルカージナ）・Тригорин（トリゴーリン）・Шамраев（シャムラーエフ）・Полина Андреевна（ポリーナ・アンドレーエヴナ）・Маша（マーシャ）・Дорн（ドールン）の6人から、対戦ごとにランダムで選びます（直前と同じ名前は避けます。ヤーコフは主人公側なので相手には出ません）。途中で離れて続きから再開したときは同じ相手のままです。魔改造版の相手アイコンは名前に対応した1人ずつの顔で、女3人（アルカージナ＝金髪の盛り髪と赤い唇／ポリーナ＝白髪まじりのまとめ髪／マーシャ＝黒いボブと黒い服）・男3人（トリゴーリン＝丸眼鏡と薄い髭／シャムラーエフ＝太い口髭／ドールン＝灰色の髪と髭）の6種類です。アイコンはおまけ表示で、大きさと置き場所は従来のまま、対戦の進行や見易さには影響しません。</p>'+
+      '<p><b>相手の名前</b>：魔改造版・普通のロトとも、相手の名前を「相手」の横（顔／カードの横）にロシア語で出します。お金メーターは名前ではなく「相手」のままです。名前は『かもめ』最終場にいる人物、Аркадина・Тригорин・Шамраев・Полина Андреевна・Маша・Дорн の6人から、対戦ごとにランダムで選びます（直前と同じ名前は避けます。ヤーコフは主人公側なので相手には出ません）。名前の表示は全箇所ロシア語表記のみで、和訳は付けません。途中で離れて続きから再開したときは同じ相手のままです。魔改造版の相手の肖像は名前に対応した1人ずつの顔で、女3人（Аркадина＝赤茶色の盛り髪と金の扇／Полина Андреевна＝茶色の盛り髪と白いレース襟／Маша＝黒髪のお団子と黒い服）・男3人（Тригорин＝波打つ茶髪と俯き顔／Шамраев＝太い口髭／Дорн＝丸眼鏡と髭）の6種類です。肖像は外部画像ファイルではなく、ページ内のSVGデータとして描くため、読み込みに失敗することはありません。アイコンはおまけ表示で、大きさと置き場所は従来のまま、対戦の進行や見易さには影響しません。</p>'+
       '<table class="spec-table"><tbody>'+
       '<tr><th>勝敗</th><td>全'+CFG.maxRounds+'ラウンド終了時点で多く稼いだ方の勝ち。同額は決着まで延長</td></tr>'+
       '<tr><th>基礎の儲け</th><td>完全一致 '+rub(CFG.exactScore)+'／列完成 '+rub(CFG.rowScore)+'＋役／ミニ役 1つ '+rub(CFG.miniRoleScore)+'</td></tr>'+
@@ -13258,6 +14133,7 @@ function specOverlayHTML(fromHome){
       '<tr><th>課税</th><td>上限 '+rub(CFG.shieldMax)+'（かける側ごとに1つ＝かけられる側への合計）。そのラウンドの儲けから引き、残りはラウンド終了で消える。すでに'+rub(5)+'かかっているところへ'+rub(3)+'追加されても増えるのは上限までの'+rub(1)+'だけで、超えた分は消える（持ち越さない）。上限に達したあとの追加は増えない。逆転補正の+'+rub(1)+'も上限の内側で数える</td></tr>'+
       '<tr><th>手札上限</th><td>ラウンド1＝1枚／ラウンド2＝2枚／ラウンド3以降＝'+CFG.maxCards+'枚</td></tr>'+
       '<tr><th>カードの段階</th><td>N＜R＜SR＜SSR。上の段階ほど強い代わりに出にくい（山札は20種・計66枚。段階ごとの合計はN28枚／R25枚／SR10枚／SSR3枚）。SRは効果+'+rub(1)+'、SSRは効果+'+rub(2)+'。強いカードは最初から出ず、最初の対戦の山札はN・Rだけ。魔改造版を1戦終えるとSR、2戦終えるとSSRが次の対戦から追加される（終わった対戦数はこの端末に残る）</td></tr>'+
+      '<tr><th>相手の山札</th><td>相手の山札はあなたの山札とは別に組む。通常カードは段階解禁の条件を共有しつつ、カテゴリごとの倍率（傾向）で枚数を寄せ（最低1枚は残す）、ステージ専用のカード1種を加える。山札・捨て札は側ごとに持ち、専用カードがあなたの山札・配布・補充候補・捨て札に混ざることはない。傾向と専用カードは下の「相手専用カード」一覧のとおり</td></tr>'+
       '<tr><th>逆転補正</th><td>'+rub(CFG.comebackGap)+'以上負けている側：サイコロの出目1↑（'+rub(CFG.comebackGap*2)+'以上で2↑）・かける課税が100₽増える・補充でSR・SSRが出やすい。判定はラウンド開始時に固定せず、各時点でそのときの金額差で見る（サイコロは結果を出す時点、課税の+100₽は課税が発生した時点、補充の重みは候補を引く時点）。途中で差が'+rub(CFG.comebackGap)+'を切れば、その後の課税には付かない</td></tr>'+
       '<tr><th>カード効果の発動</th><td>完全一致で閉じる度＝完全一致のときだけ／数字を閉じる度＝毎回／同じ列で数字を2個閉じる度＝その列の2・4個目（列完成の5個目では発動しない）／数字を3個閉じる度＝そのカードで閉じた数字の合計が3・6・9・12・15個目になったとき</td></tr>'+
       '<tr><th>おすすめ・ヒントの計算</th><td>置くマスは、選択中の駒1個について、もう1個の駒の今の選択（未定なら未定のまま）を固定して比べる。2個の組み合わせ全部は探さないので、もう1個の選択を変えるとヒントも変わる。ドラフト・補充は候補1つずつの評価</td></tr>'+
@@ -13308,6 +14184,14 @@ function specOverlayHTML(fromHome){
       CARD_DEFS.map(function(d){var c={def:d};
         return '<li class="fx-li"><b style="color:var(--cat-'+d.cat+')">'+esc(d.name)+'</b>（'+d.catLabel+'・'+tierLabel(d)+'／山札'+d.copies+'枚）：'+escWithFocusIcon(effectDescFull(c))+
           (d.round?escWithFocusIcon(roundDescFull(c)):"")+'</li>';}).join("")+
+      '</ul>'+
+      '<h3>相手専用カード（6種・相手の山札にだけ入る）</h3><ul>'+
+      STAGES.map(function(s,i){
+        var d=foeCardDef(i); var c={def:d};
+        return '<li class="fx-li"><b>STAGE '+(i+1)+' '+esc(s.ru)+'</b>：<b style="color:var(--cat-'+d.cat+')">'+esc(d.name)+'</b>（'+d.catLabel+'・'+tierLabel(d)+'／相手の山札に'+d.copies+'枚）：'+escWithFocusIcon(effectDescFull(c))+
+          (d.round?escWithFocusIcon(roundDescFull(c)):"")+'傾向は'+s.biasLabel+'（倍率：'+
+          Object.keys(s.bias).map(function(k){
+            return ({atk:"儲け",def:"課税",heal:"非課税",dis:"妨害",comp:"複合"})[k]+"×"+s.bias[k];}).join("／")+'）。</li>';}).join("")+
       '</ul></div></div>'+
       '<div class="sheet-foot">'+(fromHome?"":'<button class="btn" data-act="restart" style="flex:none;padding:8px 20px">最初から</button>')+
       '<button class="btn" data-act="copy-spec" style="flex:none;padding:8px 20px">'+
@@ -14044,36 +14928,76 @@ function peekSave(){
         :(stageIndexByRu(d.foeName)>=0?stageIndexByRu(d.foeName):0)};
   }catch(e){return null;}
 }
-/* ホームのステージ選択: 現在のステージを表示し、クリア済み
-   ステージは選んで遊び直せる。未解禁ステージは肖像を出さず、
-   ボタンも無効にして選べないようにする */
-function stageSelectHTML(){
-  var cur=currentStageIndex();
-  var cells=STAGES.map(function(s,i){
-    var unlocked=stageUnlocked(i);
-    var cleared=i<clearedStageCount;
-    var state=cleared?"クリア済み":i===cur?"挑戦中":"未解禁";
-    var cls="stage-cell"+(cleared?" cleared":i===cur?" current":"")+
-      (unlocked?"":" locked");
-    var inner=(unlocked?foePortraitHTML(s)
-        :'<span class="stage-cell-face" aria-hidden="true">？</span>')+
-      '<span class="stage-cell-num">STAGE '+(i+1)+"</span>"+
-      '<span class="stage-cell-name">'+esc(s.ja)+"</span>"+
-      '<span class="stage-cell-bonus">相手 +'+s.bonus+"₽</span>"+
-      '<span class="stage-cell-state">'+state+"</span>";
-    if(!unlocked)
-      return '<button class="'+cls+'" disabled aria-disabled="true">'+
-        inner+"</button>";
-    return '<button class="'+cls+'" data-act="stage-select" data-stage="'+i+
-      '" aria-label="STAGE '+(i+1)+" "+esc(s.ja)+"（"+state+"）で対戦する\">"+
-      inner+"</button>";
-  }).join("");
-  return '<div class="stage-select"><div class="stage-select-head">'+
-    'ステージ選択<span class="stage-current">現在 STAGE '+(cur+1)+" "+
-    esc(STAGES[cur].ja)+"</span></div>"+
-    '<div class="stage-grid">'+cells+"</div></div>";
+/* ホームのステージ切り替え: 独立した選択画面はなく、ホームの
+   ステージ表示のところで ‹ › を押して前後に切り替えるだけ。
+   動ける範囲はクリア済み＋現在のステージ（先端）までで、
+   未解禁ステージには切り替えられない（端ではボタンを無効化）。
+   「魔改造ロト」を押すと、ここで表示中のステージで始まる */
+var homeStageSel=null;
+function homeSelectedStage(){
+  var max=currentStageIndex();
+  if(homeStageSel===null||homeStageSel===undefined)return max;
+  return Math.max(0,Math.min(max,homeStageSel));
+}
+function stageSwitchHTML(){
+  var sel=homeSelectedStage();
+  var s=stageDef(sel);
+  var max=currentStageIndex();
+  var cleared=sel<clearedStageCount;
+  var state=cleared?"クリア済み":"挑戦中";
+  return '<div class="stage-switch"><div class="stage-switch-head">'+
+    'ステージ<span class="stage-switch-state'+(cleared?" cleared":"")+'">'+
+    state+"</span></div>"+
+    '<div class="stage-switch-row">'+
+    '<button class="stage-arrow" data-act="stage-prev" aria-label="前のステージ"'+
+    (sel<=0?" disabled":"")+">‹</button>"+
+    '<div class="stage-switch-main">'+foePortraitHTML(s,"stage-switch-face")+
+    '<span class="stage-switch-info">'+
+    '<span class="stage-switch-num">STAGE '+(sel+1)+" ／ "+STAGES.length+"</span>"+
+    '<span class="stage-switch-name" lang="ru">'+esc(s.ru)+"</span>"+
+    '<span class="stage-switch-sub">相手の初期資金 +'+s.bonus+"₽</span>"+
+    "</span></div>"+
+    '<button class="stage-arrow" data-act="stage-next" aria-label="次のステージ"'+
+    (sel>=max?" disabled":"")+">›</button>"+
+    "</div></div>";
 }
 var homeHTMLCache=null,homeHTMLKey=null;
+/* 駒ショップ: ポイントでスキンを買い、所持スキンを切り替える。
+   ホームと対戦中メニューの両方から開ける（状態は共通） */
+function shopOverlayHTML(){
+  var items=SKINS.map(function(s){
+    var owned=skinOwned(s.id), cur=skinState.current===s.id;
+    var btn=cur?'<span class="shop-state using">使用中</span>'
+      :owned?'<button class="btn" data-act="shop-select" data-id="'+s.id+
+        '">使う</button>'
+      :pointsBalance>=s.price
+        ?'<button class="btn primary" data-act="shop-buy" data-id="'+s.id+
+          '">'+s.price+"ptで買う</button>"
+        :'<button class="btn" disabled>'+s.price+"pt（あと"+
+          (s.price-pointsBalance)+"pt）</button>";
+    return '<div class="shop-item'+(cur?" current":"")+'">'+
+      '<span class="shop-thumbs">'+
+      '<svg class="skin-thumb" viewBox="0 0 60 60" aria-hidden="true">'+
+        skinFrontArt(s.id,null)+"</svg>"+
+      '<svg class="skin-thumb back" viewBox="0 0 60 60" aria-hidden="true">'+
+        skinBackArt(s.id,null)+"</svg></span>"+
+      '<span class="shop-info"><span class="shop-name">'+esc(s.name)+
+      "</span><small>"+(owned?"所持済み":s.price+"pt")+"</small></span>"+
+      btn+"</div>";
+  }).join("");
+  return '<div class="overlay" role="dialog" aria-modal="true" '+
+    'aria-label="駒ショップ">'+
+    '<div class="sheet menu-sheet"><div class="sheet-head"><h2>駒ショップ</h2>'+
+    '<button class="btn sheet-close" data-act="shop-close">閉じる</button></div>'+
+    '<div class="sheet-body"><p class="shop-balance">所持ポイント <b>'+
+    pointsBalance+'pt</b></p>'+
+    '<div class="shop-list">'+items+"</div>"+
+    '<p class="shop-note">ポイントは魔改造ロトの対戦で貯まります'+
+    "（勝ち50〜100pt／負け・引き分け10pt）。スキンは通常ロト・魔改造ロト・おみくじの"+
+    "駒すべてに適用されます。</p></div>"+
+    '<div class="sheet-foot"><button class="btn" data-act="shop-close" '+
+    'style="flex:none;padding:8px 26px">閉じる</button></div></div></div>';
+}
 function homeHTML(){
   var save=peekSave();
   /* 普通のロトの続き表示: メモリに状態がなければ自動保存から数える */
@@ -14087,7 +15011,9 @@ function homeHTML(){
   var key=(save?[save.round,save.player,save.enemy,save.foeName,
       save.active,save.stageIndex].join("/"):"none")+
     (seMuted?"/semute":"/seon")+"/fin"+finishedMatches+
-    "/stage"+clearedStageCount+
+    "/stage"+clearedStageCount+"/hsel"+homeSelectedStage()+
+    "/pt"+pointsBalance+"/skin"+skinState.current+
+    "/enh"+Object.keys(ownedEnhancements).length+
     (standalone?"/standalone":"")+
     (classicDrawn!==null?"/classic"+classicDrawn:"");
   if(homeHTMLCache&&homeHTMLKey===key)return homeHTMLCache;
@@ -14131,7 +15057,10 @@ function homeHTML(){
     '<span class="home-beta">β版</span></span></button>'+
     '<p class="home-bonus-story">不運のヤーコフは、ふつうのロトに負け続けた。'+
     '「魔改造しまさぁ」と作ったのが、このロト。</p>'+
-    stageSelectHTML()+
+    stageSwitchHTML()+
+    '<div class="home-points"><span class="home-points-label">ポイント</span>'+
+    '<span class="home-points-value">'+pointsBalance+'pt</span>'+
+    '<button class="btn home-shop-btn" data-act="home-shop">駒ショップ</button></div>'+
     '<div class="home-minor-row">'+
     '<button class="btn home-btn minor" data-act="home-tutorial">'+
     '<span class="home-label">チュートリアル</span></button>'+
@@ -14143,7 +15072,7 @@ function homeHTML(){
     "</nav>"+
     (standalone?"":'<p class="home-add-note">ホーム画面に追加できます'+
       '（Safariの共有ボタン →「ホーム画面に追加」）</p>')+
-    '<div class="home-version">v0.25.0</div>'+
+    '<div class="home-version">v0.27.0</div>'+
     "</main></div>";
   homeHTMLKey=key;
   return homeHTMLCache;
@@ -14152,7 +15081,7 @@ function homeConfirmHTML(){
   var rows=[["現在の対戦","終了"],["保存データ","上書き"]];
   if(homeStagePending!==null&&homeStagePending!==undefined){
     var st=stageDef(homeStagePending);
-    rows.push(["ステージ","STAGE "+(homeStagePending+1)+" "+st.ja+
+    rows.push(["ステージ","STAGE "+(homeStagePending+1)+" "+st.ru+
       "（相手 +"+st.bonus+"₽）"]);
   }
   return '<div class="overlay" role="dialog" aria-modal="true" '+
@@ -14170,6 +15099,7 @@ function startNewFromHome(){
   var idx=(homeStagePending!==null&&homeStagePending!==undefined)
     ?homeStagePending:currentStageIndex();
   homeStagePending=null;
+  homeStageSel=null;
   homeOpen=false; homeConfirm=false; homeSpec=false;
   tutorialAfterDeal=false;
   startStageGame(idx);
@@ -14181,7 +15111,7 @@ function startStageGame(idx){
   if(G&&G.dealTimer)clearTimeout(G.dealTimer);
   clearDrawTimer(); clearDraftTimer();
   classicStopAuto(); classicOpen=false;
-  homeOpen=false; homeConfirm=false; homeSpec=false; homeOmikuji=false;
+  homeOpen=false; homeConfirm=false; homeSpec=false; homeOmikuji=false; homeShop=false;
   clearSave();
   newGame(idx);
 }
@@ -14236,6 +15166,7 @@ function overlayHTML(){
       '<button class="menu-item" data-act="menu-newgame"><span class="menu-label">ニューゲーム</span></button>'+
       '<button class="menu-item" data-act="open-tutorial"><span class="menu-label">チュートリアル</span></button>'+
       '<button class="menu-item" data-act="open-log"><span class="menu-label">ログ</span></button>'+
+      '<button class="menu-item" data-act="open-shop"><span class="menu-label">駒ショップ<small>ポイントで駒の見た目を買う・切り替える（残高 '+pointsBalance+'pt）</small></span></button>'+
       '<button class="menu-item" data-act="open-public-rules"><span class="menu-label">ルール<small>勝敗・ラウンドの流れ・置き方・コペイカ・課税・カード一覧</small></span></button>'+
       '<button class="menu-item" data-act="open-spec"><span class="menu-label">仕様書<small>パスワードが必要です</small></span><span class="menu-lock">要パスワード</span></button>'+
       '<button class="menu-item" data-act="toggle-recommend" aria-pressed="'+recommendOn+'"><span class="menu-label">おすすめ・ヒント表示<small>取る駒・補充カードのおすすめは無料、置くマスのヒントはコペイカ'+CFG.focusRecommendCost+'枚で見る。OFFではボタンも出ずコストなし</small></span><span>'+(recommendOn?"ON":"OFF")+'</span></button>'+
@@ -14270,6 +15201,7 @@ function overlayHTML(){
       '<button class="btn" data-act="close-overlay" style="flex:none;padding:8px 26px">閉じる</button></div></div></div>';
   }
   if(G.overlay==="items")h+=itemsOverlayHTML();
+  if(G.overlay==="shop")h+=shopOverlayHTML();
   if(G.overlay==="public-rules")h+=publicRulesOverlayHTML();
   if(G.overlay==="spec-password")h+=specPasswordOverlayHTML();
   if(G.overlay==="spec")h+=specOverlayHTML(false);
@@ -14278,7 +15210,11 @@ function overlayHTML(){
       (G.winner==="player"?"勝利！":G.winner==="enemy"?"敗北…":"引き分け")+'</div>'+
       stageResultNoteHTML()+
       unlockNoteHTML()+
-      '<div class="sheet-body">'+resultStatsHTML()+'</div>'+
+      /* ポイント内訳と強化候補は背が高いので、スクロールする
+         .sheet-body の中に入れて、結果画面のボタンが画面外へ
+         押し出されないようにする */
+      '<div class="sheet-body">'+pointsResultHTML()+
+      enhanceOfferHTML()+resultStatsHTML()+'</div>'+
       '<div class="sheet-foot center"><button class="btn" data-act="open-home" style="flex:none;font-size:16px;padding:12px 24px">ホーム</button>'+
       stageResultButtonsHTML()+'</div></div></div>';
   }
@@ -14313,8 +15249,9 @@ function render(){
   if(homeOpen){
     var homeBoard=homeHTML();
     var homeOver=homeConfirm?homeConfirmHTML()
+      :(homeShop?shopOverlayHTML()
       :(homeOmikuji?omikujiOverlayHTML()
-      :(homeSpec?(homeSpecUnlocked?specOverlayHTML(true):specPasswordOverlayHTML()):""));
+      :(homeSpec?(homeSpecUnlocked?specOverlayHTML(true):specPasswordOverlayHTML()):"")));
     var homeApp=document.getElementById("app");
     if(!document.getElementById("boardLayer"))
       homeApp.innerHTML='<div id="boardLayer"></div><div id="overlayLayer"></div>';
@@ -14326,7 +15263,7 @@ function render(){
       document.getElementById("overlayLayer").innerHTML=homeOver;
       lastOverlayHTML=homeOver;
     }
-    if(homeFocusPending&&!homeConfirm&&!homeSpec&&!homeOmikuji){
+    if(homeFocusPending&&!homeConfirm&&!homeSpec&&!homeOmikuji&&!homeShop){
       homeFocusPending=false;
       var homeBtn=document.querySelector(
         '[data-act="home-classic"]');
@@ -14417,17 +15354,19 @@ if(!IS_SIM){
       return;
     }
     if(act==="home-start"){
-      homeStagePending=currentStageIndex();
+      homeStagePending=homeSelectedStage();
       if(peekSave()){homeConfirm=true;render();}
       else startNewFromHome();
       return;
     }
-    if(act==="stage-select"){
-      var selStage=+el.getAttribute("data-stage");
-      if(!stageUnlocked(selStage))return;
-      homeStagePending=selStage;
-      if(peekSave()){homeConfirm=true;render();}
-      else startNewFromHome();
+    if(act==="stage-prev"){
+      homeStageSel=Math.max(0,homeSelectedStage()-1);
+      render();
+      return;
+    }
+    if(act==="stage-next"){
+      homeStageSel=Math.min(currentStageIndex(),homeSelectedStage()+1);
+      render();
       return;
     }
     if(act==="stage-intro-close"){
@@ -14473,10 +15412,18 @@ if(!IS_SIM){
     if(act==="open-home"){
       if(G)G.overlay=null;
       classicStopAuto(); classicOpen=false;
-      homeOpen=true; homeConfirm=false; homeSpec=false; homeOmikuji=false;
+      homeOpen=true; homeConfirm=false; homeSpec=false; homeOmikuji=false; homeShop=false;
       homeFocusPending=true;
       saveGame(); render(); return;
     }
+    if(act==="home-shop"){homeShop=true;render();return;}
+    if(act==="shop-close"){
+      if(homeShop){homeShop=false;render();return;}
+      if(G){G.overlay="menu";render();}
+      return;
+    }
+    if(act==="shop-buy"){buySkin(el.getAttribute("data-id"));render();return;}
+    if(act==="shop-select"){selectSkin(el.getAttribute("data-id"));render();return;}
     if(act==="tut-next"){tutorialNext();return;}
     if(act==="tut-back"){tutorialBack();return;}
     if(act==="tut-skip"){endTutorial();return;}
@@ -14533,6 +15480,9 @@ if(!IS_SIM){
     else if(act==="menu-back"){G.overlay="menu";render();}
     else if(act==="newgame-confirm"){restartGame();}
     else if(act==="open-log"){G.overlay="log";render();}
+    else if(act==="open-shop"){G.overlay="shop";render();}
+    else if(act==="enh-apply"){applyEnhancementChoice(el.getAttribute("data-id"));}
+    else if(act==="enh-skip"){skipEnhancementChoice();}
     else if(act==="open-public-rules"){G.overlay="public-rules";render();}
     else if(act==="open-spec"){
       specPasswordError=false;specPasswordFocusPending=true;
