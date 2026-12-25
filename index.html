@@ -237,8 +237,8 @@ button.cell.fillable.tens{border:2px dashed var(--purple)}
 .scorerow .scorebar{height:10px;border-radius:5px}
 .badge-shield.zero{background:var(--cell-blank);color:var(--sub)}
 /* コペイカの現在量: ピザ型の円（上限5を72度ずつ5分割し、たまった欠片を
-   金1色で塗る。色は変えず、欠片の数だけで量を示す）。自分の分は
-   消費ボタンの左隣、相手の分は相手の得点行の右端。増減の飛翔表示の
+   金1色で塗る。色は変えず、欠片の数だけで量を示す）。表示場所は
+   お金メーターの「相手」「あなた」の横（meter-head）。増減の飛翔表示の
    到達先はこの円 */
 .focus-pips{display:inline-flex;align-items:center;gap:4px;flex:none;
   background:none;border:none;padding:1px 2px;font-size:11px;font-weight:700;
@@ -2121,14 +2121,6 @@ button.cell.fillable.exact{border:2.5px solid var(--gold)}
   font-variant-numeric:tabular-nums}
 .foe-avatar-label{font-family:"Zen Maru Gothic",sans-serif;font-weight:900;
   font-size:13px;color:var(--accent)}
-/* 相手のコペイカ: お金ゲージには入れず、相手の顔・名前のすぐ横に小さく
-   常時出す。円＋数字だけの控えめな表示で、盤面の邪魔にならない */
-.enemy-head-row .foe-focus{flex:none;display:inline-flex;align-items:center;
-  padding:1px 5px 1px 2px;border-radius:999px;line-height:1;
-  background:color-mix(in srgb,var(--panel2) 82%,transparent);
-  border:1px solid color-mix(in srgb,var(--line) 75%,transparent)}
-.enemy-head-row .foe-focus .focus-pizza svg{width:16px;height:16px}
-.enemy-head-row .foe-focus .focus-count{font-size:10px}
 @container (max-height:620px){
   @media (max-width:640px){
     .foe-avatar svg{width:25px;height:25px}
@@ -5470,14 +5462,14 @@ button.cell.fillable.chosen .cell-badge.chosen{
   position:relative;z-index:3;
   outline:3px solid var(--gold);outline-offset:-1px}
 
-/* ===== コペイカ一式の手元への移動（最終指定） =====
-   コペイカ関係（コペイカの表示＋ヒント・課税・残り駒・強制割当のボタン
-   一式）は中央のメーター（.center）から手元（.controls）へ移し、
-   金の枠でひとまとめにする（見出しの文字ラベルは付けない）。
+/* ===== コペイカの使い道ボタンの手元グループ（最終指定） =====
+   コペイカの使い道ボタン（ヒント・課税・残り駒・強制割当）は
+   手元（.controls）に置き、金の枠でひとまとめにする
+   （見出しの文字ラベルは付けない）。
    アイテムと駒トレイは枠で囲まず従来どおり controls の直下に並べ、
    破棄・決定だけは隣同士の操作ペアとして枠でまとめる。
-   メーター内にはコペイカの表示・ボタンを置かない（centerHTML から
-   focusBarHTML を外し、controlsHTML のコペイカグループだけに出す） */
+   コペイカ所持数の表示だけはメーター側に出す（centerHTML の
+   meter-head で「相手」「あなた」の横。ボタンはメーターに置かない） */
 .controls:has(>.hand-group-focus):has(>.piece-tray.own-only){
   flex-wrap:wrap}
 .hand-group{position:relative;display:flex;align-items:stretch;
@@ -6258,6 +6250,28 @@ button.cell.fillable.chosen .cell-badge.chosen{
     .forecast-strip{padding:1px 5px}
     .forecast-chips{min-height:12px}
   }
+}
+/* ===== コペイカ所持数はお金メーターの名前の横へ（最終指定） =====
+   所持数（円＋数字）は手元のボタンゾーンと相手の顔の横から外し、
+   お金メーターの ROUND 行で「相手」「あなた」のすぐ横に出す。
+   使い道ボタン（ヒント・課税カット・残り駒・強制割当）は
+   手元のボタンゾーンのまま変えない。
+   円は名前行の高さに収まる大きさにし、名前と円が中央の
+   ROUND 札を圧迫しないよう、横の間隔だけ詰める */
+.meter-side{gap:5px}
+.meter-side .focus-pips{flex:none;padding:1px 5px 1px 3px;gap:3px}
+.meter-side .focus-pizza svg{width:17px;height:17px}
+.meter-side .focus-pips .focus-count{font-size:10.5px}
+.center .focus-pips.fx-up .focus-pizza,
+.center .focus-pips.fx-down .focus-pizza{animation:gentlepop 1s ease-out}
+@media (max-width:400px){
+  .meter-side{gap:3px}
+  .meter-side .focus-pips{padding:1px 4px 1px 2px}
+  .meter-side .focus-pizza svg{width:15px;height:15px}
+}
+@media (prefers-reduced-motion:reduce){
+  .center .focus-pips.fx-up .focus-pizza,
+  .center .focus-pips.fx-down .focus-pizza{animation:none}
 }
 </style>
 </head>
@@ -12231,8 +12245,9 @@ function waitDotsHTML(label){
 
 /* コペイカの現在量: ピザ型の円＋枚数の数字（0でも常時表示）。欠片は金1色で、
    塗れた欠片の数と数字がそのまま量を示す（上限5）。
-   自分の分はコペイカ消費ボタンの左隣に出し、相手の分はお金ゲージには
-   入れず、相手の顔・名前の横に小さく出す（enemyHeadRowHTML）。
+   自分の分も相手の分も、お金メーターの名前の横に出す
+   （centerHTML の meter-head: 左「相手」の横／右「あなた」の横）。
+   手元のコペイカ消費ボタン群と相手の顔の横には出さない。
    コペイカが増えたときの飛翔表示・破棄の数字の飛翔先はこの円（data-focus） */
 function focusPipsHTML(actor,opts){
   opts=opts||{};
@@ -12280,8 +12295,8 @@ function raceActorData(actor,isPlayer,fx){
     (agg&&agg.shield>0?" fx-up":
      agg&&agg.shield<0?" fx-down":
      agg&&agg.notes.some(function(n){return n.indexOf("課税")===0;})?" fx-up":"");
-  /* コペイカはお金ゲージの中には出さない。自分のコペイカはコペイカ消費ボタンの
-     左隣（focusBarHTML）だけに出す。
+  /* コペイカはお金ゲージ（バー）の中には出さない。所持数はメーターの
+     名前の横（centerHTML の meter-head）だけに出す。
      課税札は課税がかかっているときだけ出す（0の札は出さない） */
   var taxHTML=shieldDisp>0
     ?'<span class="'+shieldCls+'" data-shield="'+actor.key+
@@ -12302,7 +12317,7 @@ function raceActorData(actor,isPlayer,fx){
    コペイカは「コペイカ+1」の形でバーの上に出す。課税の増減は、課税バッジが
    ある側（かけられた側）に出すので、バッジの変化と場所がそろう。
    ただし相手のコペイカだけはゲージの上に出さない（hideFocus）:
-   相手のコペイカは顔・名前の横の小さな常時表示で追えるようにする */
+   相手のコペイカはメーターの「相手」の横の常時表示で追えるようにする */
 function deltaChipHTML(ownAgg,shieldAgg,elapsed,hideFocus){
   var parts=[], cls="info";
   if(ownAgg&&ownAgg.score){parts.push("+"+rub(ownAgg.score));cls="score";}
@@ -12381,11 +12396,12 @@ function raceHTML(){
     (fx?deltaChipHTML(me.agg,foe.agg,elapsed):"")+'</span></span>'+
     "</div></div>";
 }
-/* 自分のコペイカの円＋コペイカの使い道（円は消費ボタンのすぐ左に常時表示。
-   ボタンは使えない間もグレーでコストが見える。並びは消費量順で、
-   置き場のヒント（コペイカ1枚・即時消費）だけが別枠）。
-   コペイカ関係は一式まとめてプレイヤーの手元（controlsHTML の
-   「コペイカ」グループ）に出し、中央のメーター内には置かない */
+/* コペイカの使い道ボタンだけを出す（ボタンは使えない間もグレーで
+   コストが見える。並びは消費量順で、置き場のヒント
+   （コペイカ1枚・即時消費）だけが別枠）。
+   使い道ボタンはプレイヤーの手元（controlsHTML の「コペイカ」
+   グループ）のまま。コペイカ所持数（円＋数字）の表示はここには
+   出さず、お金メーターの「あなた」の横に出す（centerHTML） */
 function focusBarHTML(){
   var p=G.player;
   var myTurn=G.phase==="player"&&!G.busy&&!G.confirming;
@@ -12405,8 +12421,6 @@ function focusBarHTML(){
      !(G.draft&&G.selectedPiece===G.draft.leftover)));
   /* 逆転補正中はコペイカの課税も100₽分増える（ボタン表示も実効量） */
   var focusShieldAmt=shieldAmount(p,CFG.focusShieldValue);
-  var pfx=(G.barFx&&Date.now()-G.barFx.ts<2850)?G.barFx.agg.player:null;
-  var pFocusFx=pfx&&pfx.focus>0?"fx-up":pfx&&pfx.focus<0?"fx-down":"";
   /* 置き場のヒントを見るボタン。メニューのおすすめ・ヒント表示がOFFの
      ときは出さない（コストもかからない）。払ったラウンドは
      選択済みの見た目で押せなくし、コペイカが足りないときは
@@ -12432,7 +12446,6 @@ function focusBarHTML(){
     '<span class="focus-label">ヒント</span>'+
     '</button>';
   return '<div class="focusbar'+(recommendOn?" has-rec":"")+'" data-tut="focus">'+
-    focusPipsHTML(p,{value:displayStat(p,"focus"),fxClass:pFocusFx})+
     recBtn+
     '<button class="focus-act shield-act'+(shieldSel?" selected":shieldReady?" ready":"")+'" data-act="focus-shield" '+
     (shieldReady?"":"disabled")+' aria-pressed="'+shieldSel+'" aria-label="コペイカ'+CFG.focusShieldCost+'枚消費で相手に課税 −'+
@@ -13358,10 +13371,9 @@ function foePiecesHTML(){
 }
 function enemyHeadRowHTML(){
   var a=G.enemy;
-  /* 相手のコペイカはお金ゲージではなく、顔・名前の横の小さな表示で出す */
+  /* 相手のコペイカ所持数はここ（顔の横）には出さない。
+     お金メーターの「相手」の横に出す（centerHTML） */
   return '<div class="enemy-head-row" data-actorarea="enemy">'+foeAvatarHTML()+
-    '<span class="foe-focus" title="相手のコペイカ">'+
-    focusPipsHTML(a,{interactive:false,value:displayStat(a,"focus")})+"</span>"+
     foePiecesHTML()+itemHoldingsHTML(a)+
     penaltyChipHTML(a)+
     '<span class="meta-btns">'+
@@ -13710,12 +13722,21 @@ function centerHTML(){
       (G.resolveSide==="player"?"あなたの効果":"相手の効果")+"</span>"
     :"";
   /* ROUND の行: 左に「相手」、中央に ROUND 表示、右に「あなた」。
-     行の左右の空きに名前を入れるので、名前だけの行は作らない */
+     行の左右の空きに名前を入れるので、名前だけの行は作らない。
+     コペイカ所持数（円＋数字）はこの行の名前の横に出す:
+     相手分は「相手」の横、自分分は「あなた」の横。
+     自分の分は従来どおりタップで説明が開くボタンにする */
   var foeName=raceActorData(G.enemy,false,null).nameHTML;
   var meName=raceActorData(G.player,true,null).nameHTML;
+  var pfx=(G.barFx&&Date.now()-G.barFx.ts<2850)?G.barFx.agg.player:null;
+  var pFocusFx=pfx&&pfx.focus>0?"fx-up":pfx&&pfx.focus<0?"fx-down":"";
+  var foeFocus=focusPipsHTML(G.enemy,{interactive:false,
+    value:displayStat(G.enemy,"focus")});
+  var meFocus=focusPipsHTML(G.player,{value:displayStat(G.player,"focus"),
+    fxClass:pFocusFx});
   return '<div class="center" id="centerBand">'+
     '<div class="turnline meter-head">'+
-    '<span class="meter-side foe">'+foeName+'</span>'+
+    '<span class="meter-side foe">'+foeName+foeFocus+'</span>'+
     '<span class="meter-center"><span class="turn-pill '+info.cls+
     '" role="img" aria-label="'+roundLabel()+
     (roundsLeftLabel()?"・"+roundsLeftLabel():"")+
@@ -13723,10 +13744,11 @@ function centerHTML(){
     pillInner+'</span>'+
     (G.over?"":G.resolveSide?sideChip:roundLeftHTML())+
     penaltyChipHTML(G.player)+'</span>'+
-    '<span class="meter-side me">'+meName+'</span></div>'+
+    '<span class="meter-side me">'+meName+meFocus+'</span></div>'+
     raceHTML()+'</div>';
-  /* コペイカ関係（表示＋ヒント等のボタン一式）は中央のメーターには
-     置かない。手元（controlsHTML のコペイカグループ）にまとめる */
+  /* コペイカの使い道ボタン（ヒント等）は中央のメーターには置かない。
+     手元（controlsHTML のコペイカグループ）のままにする。
+     メーターに出すのは所持数（円＋数字）だけ */
 }
 /* 駒トレイ。ドラフトが終わったら手元には自分が選んだ2個だけを残す
    （相手が選んだ駒は相手の顔の横に持ち駒として常時出し、
@@ -13892,15 +13914,14 @@ function controlsHTML(){
       :"待機中";
   var selNumber=G.selectedPiece!==null?G.roundDraws[G.selectedPiece]:null;
   /* 手元の並び:
-     (1)コペイカ一式=コペイカの表示＋ヒント等のコペイカを使うボタン
-       （中央のメーターからはここへ移した。金の枠でひとまとめ）
+     (1)コペイカの使い道ボタン=ヒント等のコペイカを使うボタン
+       （金の枠でひとまとめ。所持数の表示はここには置かず、
+       お金メーターの「あなた」の横に出す）
      (2)あなたの見込み（従来どおり帯1行）
      (3)駒トレイ・アイテムは枠で囲まず従来どおり controls の直下に
        並べ、破棄・決定だけは隣同士の操作ペアとして枠でまとめる
        （見出しの文字ラベルは付けない） */
   var h='<div class="controls" data-actorarea="player" data-tut="controls">'+
-    /* 手元では名前の文字ラベルは出さず、硬貨アイコン＋数字だけで示す
-       （名前はルール・チュートリアル等の説明文の中で使う） */
     '<div class="hand-group hand-group-focus" role="group" aria-label="コペイカ">'+
     focusBarHTML()+"</div>"+
     forecastHTML()+pieceTrayHTML();
