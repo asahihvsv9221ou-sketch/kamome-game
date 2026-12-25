@@ -12992,7 +12992,7 @@ function forecastHTML(){
   if(f.dice)chips.push({text:"相手の出目1↓",cls:""});
   /* 終了時の差額（相手の合計を含む数字）は出さない。
      この帯に出すのは自分の見込みとその内訳だけ */
-  var label="あなたの見込み：今の選択でこのラウンド入るのは+"+rub(f.net)+
+  var label="見込み：今の選択でこのラウンド入るのは+"+rub(f.net)+
     (f.rowCount>0?"（列完成"+f.rowCount+"回を含む）":"")+
     "（儲け"+rub(f.score)+
     (f.bonus>0?"、非課税"+rub(f.bonus):"")+
@@ -13001,7 +13001,7 @@ function forecastHTML(){
     (f.shieldEffective>0?"。相手に課税 −"+rub(f.shieldEffective)+"をかける":"")+
     (f.focusDelta!==0?"。コペイカは"+(f.focusDelta>0?"+"+f.focusDelta:f.focusDelta):"");
   return '<div class="forecast-strip" role="img" aria-label="'+esc(label)+
-    '" title="'+esc(label)+'"><span class="forecast-label">あなたの見込み</span>'+
+    '" title="'+esc(label)+'"><span class="forecast-label">見込み</span>'+
     '<span class="forecast-net">+'+rub(f.net)+"</span>"+
     '<span class="forecast-chips">'+chips.map(function(ch){
       return '<span class="forecast-chip'+ch.cls+'">'+
@@ -14988,7 +14988,7 @@ function tutorialSteps(){
        "使わない駒は<b>破棄</b>してコペイカに換えられます。"+
        "コペイカ"+CFG.focusRecommendCost+"枚の<b>「ヒント」</b>を使うと、"+
        "置けるマスに<b>置き場の印</b>が出ます。"+
-       "<b>「あなたの見込み」</b>で収入を確認し、配置を決めたら<b>「決定」</b>を押しましょう。",
+       "<b>「見込み」</b>で収入を確認し、配置を決めたら<b>「決定」</b>を押しましょう。",
      visual:'<div class="tut-match">'+
        '<div><span class="legend-chip match-exact">42</span>'+
        '<span class="tut-match-label">完全一致</span>'+
@@ -15174,7 +15174,7 @@ function publicRulesOverlayHTML(){
       '</ul>'+
       '<h3>ラウンドの流れ</h3>'+
       '<p>毎ラウンド効果 → 駒'+CFG.drawsPerRound+'個を抽選 → サイコロ（大きい目が先に選ぶ）→ 交互に駒を'+CFG.draftPicksEach+'個ずつ選ぶ（残り1個は通常使わない）→ <b>相手の予定が表示される</b> → あなたが選んだ2個の行き先を決めて「決定」を押す → 相手が予定どおりに動く → 効果発生。</p>'+
-      '<p>袋には1〜'+CFG.poolMax+'の駒が各'+CFG.poolCopies+'個入っていて、引いた駒は袋に戻しません。サイコロが決めるのは駒を選ぶ順番だけで、置く順番は毎ラウンドこの形です。相手の予定には、どの駒をどこに置くかと、合計の金額の見込みが出るので、それを見て置き場所・課税・コペイカの使い方を決めてください。あなたの番では「あなたの見込み」に、今の選択で実際に入る金額とその内訳（自分の数字だけ）が出ます。</p>'+
+      '<p>袋には1〜'+CFG.poolMax+'の駒が各'+CFG.poolCopies+'個入っていて、引いた駒は袋に戻しません。サイコロが決めるのは駒を選ぶ順番だけで、置く順番は毎ラウンドこの形です。相手の予定には、どの駒をどこに置くかと、合計の金額の見込みが出るので、それを見て置き場所・課税・コペイカの使い方を決めてください。あなたの番では「見込み」に、今の選択で実際に入る金額とその内訳（自分の数字だけ）が出ます。</p>'+
       '<h3>置き方</h3>'+
       '<p>カードは横の列3つ（各列は数字5個と空白4マス）で、数字は1枚に15個あります。駒の行き先は、カードに<b>置く（埋める）</b>か<b>破棄</b>の2つだけ。置けるのは次の3つだけで、それ以外は破棄します。</p>'+
       '<div class="match-legend"><span class="lg">駒が42の例：</span>'+
