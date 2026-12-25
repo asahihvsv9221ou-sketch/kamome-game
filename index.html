@@ -6012,6 +6012,95 @@ button.cell.fillable.chosen .cell-badge.chosen{
 .classic-card::before{
   inset:3px;border:1.5px dashed rgba(38,36,32,.55);
   background:none}
+
+/* ===== 最終訂正3: 模様は縁へ／数字の読みやすさ（枠追加後の圧迫解消） =====
+   実機で、枠の装飾が数字を圧迫して読みにくくなっていた。原因は
+   装飾の置き場所が内容エリアの内側だったこと:
+   (a) 系統の模様帯（::before）がカード内側の top:7px に入り、
+       その分だけ見出しを padding-top:17px（敵カード15px）で
+       押し下げていた
+   (b) 段階（R/SSR）の破線アウトラインが outline-offset:-10px と
+       内容側に食い込み、余白を確保するため余分な padding が要った
+   (c) 小さいカード（相手カード・非選択の自分の簡略カード）では
+       グリッドの行が細くなり、数字の上下が隣の行と重なっていた
+   対策:
+   (1) 模様帯はカードの上縁そのもの（top:0・左右いっぱい）に移し、
+       枠の帯の一部にする。破線アウトラインは枠の内リングの線
+       （-5px）に重ね、装飾はすべて枠の厚みの中に収める
+   (2) 内容の padding は枠の厚み（内リング6px＋模様帯6px）を
+       少し超えるだけに縮める。空いた縦横はグリッドへ回る
+   (3) 下の操作エリア（見込み帯・コペイカ帯・駒トレイ・
+       破棄／決定ボタン）を少しだけ細くし、空いた分を
+       相手カードの高さと簡略カードの行配分へ回す
+   (4) 小さいカードの数字は少しだけ小さくし、行の中で
+       上下に重ならない大きさにする（メイン表示の数字は変えない）。
+       点滅・震えは使わない */
+/* --- (1) 模様帯は上縁へ、破線は枠の内リング上へ --- */
+.card:not(.empty)::before,.deal-big-card::before{
+  top:0;left:0;right:0;height:6px}
+.card.tier-r,.deal-big-card.tier-r{
+  outline-offset:-5px}
+.card.tier-ssr,.deal-big-card.tier-ssr{
+  outline-offset:-5px}
+/* --- (2) padding は枠の厚み＋わずかだけに --- */
+.card:not(.empty),.cards .card:not(.empty),
+.screen.p3 .cards .card:not(.empty),
+.choice .card:not(.empty),.refill-choice .card:not(.empty){
+  padding:10px 11px 9px}
+.cards.enemy .card:not(.empty),
+.screen.p3 .cards.enemy .card:not(.empty){
+  padding:8px 9px 7px}
+.screen.p3 .cards .card:not(.empty){padding:8px 9px 7px}
+.deal-big-card{padding:13px 14px 11px}
+/* --- (3)(4) スマホ: 操作エリアを細くし、カードへ回す --- */
+@media (max-width:640px){
+  /* 操作エリア: 見込み帯・コペイカ帯・ボタン・駒を少し細く */
+  .controls{padding:5px 6px;gap:4px}
+  .controls .btn{min-height:44px}
+  .hand-group{padding:4px}
+  .forecast-strip{padding:2px 6px}
+  .forecast-net{font-size:14px}
+  .controls .focus-act{min-height:32px}
+  .piece-tray.own-only .piece-btn .piece-keg{width:26px;height:26px}
+  .screen.p3 .controls .btn{min-height:40px}
+  .screen.p3 .controls .focus-act{min-height:28px}
+  .screen.p3 .forecast-net{font-size:13px}
+  .screen.p3 .piece-tray.own-only .piece-btn .piece-keg{
+    width:23px;height:23px}
+  /* 相手カード: 細くした分だけ高さを戻し、数字は少し小さく */
+  .cards.enemy.count-3,.screen.p3 .cards.enemy.count-3{height:92px}
+  .cards.enemy.count-2,.cards.enemy.count-1{height:100px}
+  .cards.enemy .cell{font-size:11.5px;line-height:1}
+  .cards.enemy.count-3 .cell{font-size:11px}
+  /* 簡略カード: メインの取り分を少し減らして簡略側へ回し、
+     数字を少し小さくして行の重なりを解く */
+  .cards.player.focus-layout.count-3.focus-0{
+    grid-template-rows:minmax(0,1.28fr) minmax(0,1fr) minmax(0,1fr)}
+  .cards.player.focus-layout.count-3.focus-1{
+    grid-template-rows:minmax(0,1fr) minmax(0,1.28fr) minmax(0,1fr)}
+  .cards.player.focus-layout.count-3.focus-2{
+    grid-template-rows:minmax(0,1fr) minmax(0,1fr) minmax(0,1.28fr)}
+  .screen.p3 .cards.player.focus-layout.count-3.focus-0{
+    grid-template-rows:minmax(0,1.38fr) minmax(0,1fr) minmax(0,1fr)}
+  .screen.p3 .cards.player.focus-layout.count-3.focus-1{
+    grid-template-rows:minmax(0,1fr) minmax(0,1.38fr) minmax(0,1fr)}
+  .screen.p3 .cards.player.focus-layout.count-3.focus-2{
+    grid-template-rows:minmax(0,1fr) minmax(0,1fr) minmax(0,1.38fr)}
+  .cards.player.focus-layout.count-2.focus-0{
+    grid-template-rows:minmax(0,1.38fr) minmax(0,1fr)}
+  .cards.player.focus-layout.count-2.focus-1{
+    grid-template-rows:minmax(0,1fr) minmax(0,1.38fr)}
+  .mini-player .cell{font-size:11px;line-height:1}
+}
+/* 縦が極端に小さい画面では相手カードだけ少し抑える
+   （簡略カードの行が潰れないよう、操作エリア側で吸収する） */
+@container (max-height:620px){
+  @media (max-width:640px){
+    .cards.enemy.count-3,.screen.p3 .cards.enemy.count-3{height:86px}
+    .cards.enemy.count-2,.cards.enemy.count-1{height:92px}
+    .mini-player .cell{font-size:11px}
+  }
+}
 </style>
 </head>
 <body>
