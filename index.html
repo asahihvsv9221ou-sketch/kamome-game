@@ -3742,6 +3742,15 @@ body{background-image:linear-gradient(var(--veil-bg),var(--veil-bg)),var(--tex-w
 .classic-nav-btn{flex:none;min-height:38px;padding:5px 12px;font-size:13px}
 .classic-intro{margin:0;text-align:center;color:var(--sub-strong);
   font-size:12.5px;line-height:1.55;font-weight:700}
+/* 初回だけ出す説明ポップアップ: 既存のシートと同じ作りで、
+   閉じるボタンは下部に固定し、本文だけが収まる範囲で流れる */
+.classic-intro-sheet{max-width:420px}
+.classic-intro-sheet h2{font-size:21px;text-align:center;margin-bottom:10px}
+.classic-intro-text{margin:0 0 10px;font-size:14.5px;line-height:1.75;
+  color:var(--sub-strong)}
+.classic-intro-points{margin:0;font-size:14.5px;line-height:1.75;
+  font-weight:700;color:var(--ink)}
+.classic-intro-close{flex:none;font-size:16px;padding:10px 40px;min-height:50px}
 .classic-card{border:1px solid var(--line);border-radius:13px;
   box-shadow:var(--shadow);padding:6px 8px 8px;
   background-image:linear-gradient(var(--veil-panel),var(--veil-panel)),var(--tex-paper);
@@ -6654,7 +6663,7 @@ var START_SE_ACTS=["home-start-confirm","newgame-confirm","restart",
 var CLICK_SE_ACTS=["home-continue","home-omikuji","home-tutorial","home-makai",
   "stage-prev","stage-next",
   "open-home","omikuji-close","classic-auto","classic-history",
-  "classic-home","open-menu",
+  "classic-home","classic-intro-close","open-menu",
   "menu-newgame","open-log",
   "open-public-rules",
   "open-tutorial","toggle-recommend",
@@ -7683,9 +7692,9 @@ var omikujiTimer=null, omikujiFocusPending=false;
    対戦とは別で、状態は魔改造版と同じ方式で別のキーに自動保存し、
    ホームに戻っても、再読み込みしても続きから再開できる */
 var classicOpen=false, classic=null, classicTimer=null;
-/* 普通のロトの説明文（.classic-intro）は、最初に開いたときだけ出す。
-   見たかどうかは端末に残し（チュートリアルの既読と同じ方式）、
-   初回の訪問中も最初の駒を引いた時点で消す。以後は出さない */
+/* 普通のロトの説明ポップアップは、その端末で最初に開いたときだけ出す。
+   閉じるボタンを押した時点で表示済みを端末に残し（チュートリアルの
+   既読と同じ方式）、次回以降は出さない */
 var classicShowIntro=false;
 var CLASSIC_INTRO_SEEN_KEY="loto-classic-intro-seen-v1";
 function classicIntroSeen(){
@@ -14660,13 +14669,36 @@ function newClassicGame(){
 }
 function startClassic(){
   classicOpen=true;homeOpen=false;homeConfirm=false;
-  /* 説明文は最初に開いたときだけ。既読なら二度と出さず、
-     初回ならこの訪問の間だけ出し、開いた時点で既読にする */
+  /* 説明ポップアップは、その端末で最初に開いたときだけ出す。
+     表示済みフラグは、閉じるボタンを押した時点で保存する */
   classicShowIntro=!classicIntroSeen();
-  if(classicShowIntro)markClassicIntroSeen();
   /* 再読み込み後はメモリに状態がないので、まず自動保存から復元する */
   if(!classic)loadClassicSave();
   if(!classic||classic.over)newClassicGame();
+  render();
+  var btn=classicShowIntro
+    ?document.querySelector('[data-act="classic-intro-close"]')
+    :document.querySelector('[data-act="classic-draw"],[data-act="classic-restart"]');
+  if(btn&&btn.focus)btn.focus({preventScroll:true});
+}
+/* 初回説明ポップアップ: 文面は確定済みの短い版そのまま。
+   閉じると表示済みフラグを端末に保存し、通常どおりゲームが始まる */
+function classicIntroHTML(){
+  return '<div class="overlay" role="dialog" aria-modal="true" '+
+    'aria-label="ふつうのロトの説明">'+
+    '<div class="sheet classic-intro-sheet"><div class="sheet-body">'+
+    "<h2>ふつうのロト</h2>"+
+    '<p class="classic-intro-text">ビンゴに似た、ロシアの伝統的なゲーム。<br>'+
+    "袋から出た駒（バチョーナク）の数字が自分のカード（カルトーチカ）にあったら、タップして閉じます。</p>"+
+    '<p class="classic-intro-points">横一列（5個）そろえば「小さな勝ち」、15個全部を先に閉じた人の勝ちです。</p>'+
+    '</div><div class="sheet-foot center">'+
+    '<button class="btn primary classic-intro-close" '+
+    'data-act="classic-intro-close">閉じる</button>'+
+    "</div></div></div>";
+}
+function closeClassicIntro(){
+  markClassicIntroSeen();
+  classicShowIntro=false;
   render();
   var btn=document.querySelector('[data-act="classic-draw"],[data-act="classic-restart"]');
   if(btn&&btn.focus)btn.focus({preventScroll:true});
@@ -14714,7 +14746,7 @@ function classicOutcome(){
 }
 function classicDraw(){
   if(!classic||classic.over||classic.pending||!classic.bag.length)return;
-  /* 最初の駒を引いたら、初回訪問でも説明文はここで消す */
+  /* ポップアップ表示中は盤面を操作できないが、念のためここでも落とす */
   classicShowIntro=false;
   var rowsBefore=classic.rowDone.player.filter(Boolean).length+
     classic.rowDone.enemy.filter(Boolean).length;
@@ -14870,12 +14902,7 @@ function classicHTML(){
     '<button class="btn classic-nav-btn" data-act="classic-restart">最初から</button>'+
     "</div>"+
     '<div class="classic-scroll">'+
-    /* 説明文は最初に開いたとき（初回訪問の引く前）だけ */
-    ((classicShowIntro&&classic.drawn.length===0&&classic.current===null)
-      ?'<p class="classic-intro">ロシアの伝統的な遊びで、魔改造前のもとのロトです。'+
-       "お金もカード効果もなく、"+
-       "1列そろうと小さな勝ち、15個全部そろうと勝ちです。</p>"
-      :"")+
+    /* 説明は初回だけポップアップで出す（render 側の overlayLayer） */
     classicCardHTML("enemy",classicFoeLabel(),classic.enemy)+
     '<div class="classic-stage">'+
     '<div class="classic-bag" aria-hidden="true">'+bagSVG()+"</div>"+
@@ -15450,9 +15477,11 @@ function render(){
       lastBoardHTML=classicBoard;
     }
     fitClassicStage();
-    if(lastOverlayHTML!==""){
-      document.getElementById("overlayLayer").innerHTML="";
-      lastOverlayHTML="";
+    /* 初回だけ、盤面の上に説明ポップアップを重ねる */
+    var classicOver=classicShowIntro?classicIntroHTML():"";
+    if(classicOver!==lastOverlayHTML){
+      document.getElementById("overlayLayer").innerHTML=classicOver;
+      lastOverlayHTML=classicOver;
     }
     /* 魔改造版の render 末尾の saveGame と同じく、描画のたびに自動保存する */
     saveClassic();
@@ -15621,6 +15650,7 @@ if(!IS_SIM){
       if(el.classList.contains("overlay")&&e.target!==el)return;
       closeOmikuji();return;
     }
+    if(act==="classic-intro-close"){closeClassicIntro();return;}
     if(act==="classic-draw"){classicDraw();return;}
     if(act==="classic-cell"){
       classicCloseCell(+el.getAttribute("data-r"),+el.getAttribute("data-c"));
