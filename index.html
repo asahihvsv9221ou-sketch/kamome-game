@@ -3607,9 +3607,14 @@ body{background-image:linear-gradient(var(--veil-bg),var(--veil-bg)),var(--tex-w
   font-size:11.5px;font-weight:700;color:var(--sub);margin-top:1px;
   font-variant-numeric:tabular-nums}
 .home-btn .home-label{flex:1;min-width:0}
-/* おみくじボタンだけは中央揃え */
-.home-btn.omikuji{justify-content:center;text-align:center}
+/* おみくじボタン: ホーム上部、2つのモードボタンのすぐ下に置く目立つボタン。
+   初めて来た人にも見つかるよう、金地＋金の太枠で大きく見せる */
+.home-btn.omikuji{justify-content:center;text-align:center;
+  min-height:64px;font-size:20px;
+  background:var(--gold-bg);border:2px solid var(--gold);
+  color:var(--gold-ink);box-shadow:var(--shadow)}
 .home-btn.omikuji .home-label{flex:none}
+.home-btn.omikuji small{color:var(--gold-ink);opacity:.85}
 .home-story{margin:0;padding:4px 24px 0;text-align:center;
   color:var(--sub);font-size:13.5px;line-height:1.7;font-weight:700}
 .home-btn.primary{background:var(--accent);border-color:var(--accent);
@@ -3676,6 +3681,7 @@ body{background-image:linear-gradient(var(--veil-bg),var(--veil-bg)),var(--tex-w
   .home-btn{min-height:50px;font-size:16px}
   .home-btn.primary{min-height:56px;font-size:18px}
   .home-btn.bonus{min-height:54px;font-size:16.5px}
+  .home-btn.omikuji{min-height:56px;font-size:18px}
 }
 @media (prefers-reduced-motion:reduce){.home-btn:active{transform:none}}
 
@@ -15145,6 +15151,8 @@ function homeHTML(){
       :"ロシアの伝統的なゲーム")+
     "</small></span></button>"+
     "</div>"+
+    '<button class="btn home-btn omikuji" data-act="home-omikuji">'+
+    '<span class="home-label">おみくじ<small>ロシアのロト占い</small></span></button>'+
     '<div class="home-points"><span class="home-points-label">ポイント</span>'+
     '<span class="home-points-value">'+pointsBalance+'pt</span>'+
     '<button class="btn home-shop-btn" data-act="home-shop">駒ショップ</button></div>'+
@@ -15156,8 +15164,6 @@ function homeHTML(){
     '<span class="home-label">効果音</span>'+
     '<span class="home-state">'+(seMuted?"OFF":"ON")+"</span></button>"+
     "</div>"+
-    '<button class="btn home-btn omikuji" data-act="home-omikuji">'+
-    '<span class="home-label">おみくじ</span></button>'+
     "</nav>"+
     (standalone?"":'<p class="home-add-note">ホーム画面に追加できます'+
       '（Safariの共有ボタン →「ホーム画面に追加」）</p>')+
