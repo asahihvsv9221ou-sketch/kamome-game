@@ -1169,7 +1169,11 @@ button.cell.fillable.tens{border:2px dashed var(--purple)}
 .keg-grain{fill:none;stroke:rgba(180,120,40,.35);stroke-width:1.4;stroke-linecap:round}
 .keg-ring{fill:none;stroke:#26231c;stroke-width:3.8}
 .keg-ring.wait{stroke:#9a6a14;stroke-dasharray:4 3.4}
-.keg-num{font-family:"Zen Maru Gothic",sans-serif;font-weight:900;text-anchor:middle;fill:#26231c}
+/* 数字の色は skinNum() がスキンごとに fill 属性で決める。
+   ここで CSS の fill を指定すると属性より優先されて全スキンの
+   数字色が潰れてしまう（サモワールの紅茶の白数字が濃色に
+   なっていた）ため、色は指定しない */
+.keg-num{font-family:"Zen Maru Gothic",sans-serif;font-weight:900;text-anchor:middle}
 .keg-num.wait{fill:#9a6a14}
 /* 側面（膨らんだ小樽形＋横溝） */
 .keg-side-body{fill:#f7d894;stroke:#b97e1e;stroke-width:2}
@@ -2100,9 +2104,10 @@ button.cell.fillable.exact{border:2.5px solid var(--gold)}
   border-radius:12px;background:var(--panel2);padding:8px 10px}
 .shop-item.current{border-color:var(--gold);background:var(--gold-bg)}
 .shop-thumbs{display:flex;gap:5px;flex:none}
-.skin-thumb{width:46px;height:46px;display:block;border-radius:10px;
+.skin-thumb{width:42px;height:42px;display:block;border-radius:10px;
   background:#f7f1e1;border:1px solid var(--line)}
 .skin-thumb.back{opacity:.92}
+.skin-thumb.battle{border-color:var(--gold)}
 .shop-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
 .shop-name{font-family:"Zen Maru Gothic",sans-serif;font-weight:900;font-size:14.5px}
 .shop-info small{font-size:11.5px;font-weight:700;color:var(--sub-strong)}
@@ -6398,6 +6403,50 @@ button.cell.fillable.chosen .cell-badge.chosen{
 @media (orientation:landscape) and (max-height:600px){
   .screen{max-width:480px}
 }
+/* ===== 見込みは常に1行（最終指定） =====
+   「見込み」帯はラベル＋金額＋内訳チップを必ず1行に収める。
+   スマホでも2行に折り返さず、内訳チップは残り幅に合わせて
+   縮み、入りきらない分は省略表示にする（全文は帯の
+   title / aria-label に従来どおり残る）。帯の高さは
+   1行分で固定され、空いた縦はカード側へ回る */
+.forecast-strip{flex-wrap:nowrap}
+.forecast-chips{flex-wrap:nowrap}
+.forecast-chip{flex:0 1 auto;min-width:0}
+@media (max-width:640px){
+  .forecast-strip{flex-wrap:nowrap;gap:2px 4px}
+  .forecast-chips{flex:1 1 auto;order:0;flex-wrap:nowrap;min-height:0}
+  .forecast-chip{padding:0 3px}
+  .screen.p3 .forecast-strip{gap:2px 3px}
+  .screen.p3 .forecast-chips{min-height:0}
+  .screen.p3 .forecast-chip{padding:0 2px}
+}
+@container (max-height:700px){
+  @media (max-width:640px){
+    .forecast-chips{min-height:0}
+  }
+}
+/* ===== 完全一致セルの数字のはみ出し対策（最終指定） =====
+   完全一致のセルは金の二重リング（inset box-shadow）が内側に
+   食い込むぶん、数字を置ける幅が他のセルより狭い。同じ
+   フォントサイズのままでは二桁の数字がリングに重なって
+   はみ出して見えるため、完全一致セルの数字だけを一回り
+   小さくしてリングの内側に収める（他のセルの数字は変えない） */
+.cards.player.main-card button.cell.fillable.exact:has(.cell-badge) .cell-num,
+.cards.player.main-card button.cell.chosen.exact:has(.cell-badge) .cell-num,
+.cards.player.main-card .cell.pending:has(.cell-badge) .cell-num{
+  font-size:.84em;
+}
+/* ===== 結果画面のスキン入手表示／ショップの未入手表示 ===== */
+.skin-get-note{display:flex;align-items:center;gap:12px;margin:0 14px 4px;
+  padding:10px 14px;border-radius:14px;background:var(--panel);
+  border:1.5px solid var(--gold);font-weight:900;font-size:15px;
+  color:var(--ink)}
+.skin-get-note small{display:block;margin-top:2px;font-size:12px;
+  font-weight:700;color:var(--sub-strong)}
+.skin-get-thumb{flex:none;width:52px;height:52px}
+.shop-state.locked{flex:none;font-weight:900;font-size:13px;
+  color:var(--sub-strong)}
+.shop-item.locked .shop-name{color:var(--sub-strong)}
 </style>
 </head>
 <body>
@@ -6974,54 +7023,36 @@ var CARD_DEFS = [
    round:{kind:"recFree", value:1}},
   {id:"proto8",name:"コペイカ商売",  cat:"comp", catLabel:"複合",     trigger:"exact",   kind:"scoreFocus",    value:2, value2:1, tier:"N",   copies:4}
 ];
-/* ===== 第2弾: ポイント／駒スキン／勝利時のカード強化 =====
-   ポイントは魔改造ロトの対戦終了時に付与され、端末に残る。
-   勝ち: 50pt＋（ステージ番号−1）×10pt（ステージ1=50pt〜
-   ステージ6=100pt）、負け・引き分け: 10pt。
-   列完成ではポイントは付かない。
-   スキンはポイントで買い、選んだ1種が通常ロト・魔改造ロト・
+/* ===== 第2弾: 駒スキン／勝利時のカード強化 =====
+   駒スキンは魔改造ロトの対戦を1戦終えるごとに、勝敗に
+   関係なく、リストの順（氷の結晶→金貨→太鼓→かもめ→
+   サモワール→アヒル→マトリョーシカ）に未入手のものが
+   1つずつ手に入る。選んだ1種が通常ロト・魔改造ロト・
    おみくじの駒すべてに適用される。強化は勝利時に候補3つから
    1つ選んで適用でき、カード種ごとに1段階まで（重ね掛けなし）。
    強化はすべてトレードオフ型（条件を厳しくする代わりに金額を
    上げる／カテゴリを変える代わりに金額を下げる等）で、強化後の
    発動条件×種類×実効額が既存カード（未強化・強化済み含む）の
    どれとも同一にならないよう定義してある（機械照合済み） */
-var POINTS_KEY="loto-points-v1";
-var pointsBalance=(function(){
-  if(IS_SIM)return 0;
-  try{
-    var n=parseInt(localStorage.getItem(POINTS_KEY),10);
-    return (isNaN(n)||n<0)?0:n;
-  }catch(e){return 0;}
-})();
-function savePoints(){
-  try{localStorage.setItem(POINTS_KEY,String(pointsBalance));}
-  catch(e){}
-}
-function addPoints(n){
-  pointsBalance+=n;
-  savePoints();
-}
-/* 駒スキン定義（価格はpt、価格の安い順）。木の樽は初期所持・無料。
-   最も高いのはマトリョーシカ（1000pt）で、全6ステージを1周
-   クリアすると合計約450pt貯まる計算なので、2周目以降に届く額に
-   してある（購入ロックは付けず、価格のみで調整）。所持状態は id で
-   保持されるため、価格変更で購入済みのものが未所持には戻らない */
+/* 駒スキン定義（解放順）。木の樽は初期所持。対戦を1戦
+   終えるごとに、この並びの順で未入手のものが1つずつ
+   手に入る（氷の結晶→金貨→太鼓→かもめ→サモワール→
+   アヒル→マトリョーシカ） */
 var SKINS=[
-  {id:"wood",       name:"木の樽",         price:0},
-  {id:"ice",        name:"氷の結晶",       price:50},
-  {id:"coin",       name:"金貨",           price:100},
-  {id:"taiko",      name:"太鼓",           price:200},
-  {id:"seagull",    name:"かもめ",         price:400},
-  {id:"samovar",    name:"サモワール",     price:600},
-  {id:"duck",       name:"アヒル",         price:800},
-  {id:"matryoshka", name:"マトリョーシカ", price:1000}
+  {id:"wood",       name:"木の樽"},
+  {id:"ice",        name:"氷の結晶"},
+  {id:"coin",       name:"金貨"},
+  {id:"taiko",      name:"太鼓"},
+  {id:"seagull",    name:"かもめ"},
+  {id:"samovar",    name:"サモワール"},
+  {id:"duck",       name:"アヒル"},
+  {id:"matryoshka", name:"マトリョーシカ"}
 ];
 function skinById(id){
   for(var i=0;i<SKINS.length;i++)if(SKINS[i].id===id)return SKINS[i];
   return null;
 }
-var SKIN_KEY="loto-skins-v1";
+var SKIN_KEY="loto-skins-v2";
 var skinState=(function(){
   var d={owned:["wood"],current:"wood"};
   if(IS_SIM)return d;
@@ -7029,12 +7060,13 @@ var skinState=(function(){
     var raw=localStorage.getItem(SKIN_KEY);
     if(raw){
       var p=JSON.parse(raw);
-      if(p&&Array.isArray(p.owned))
-        d.owned=p.owned.filter(function(id){return !!skinById(id);});
-      if(!d.owned.length)d.owned=["wood"];
+      if(p&&Array.isArray(p.owned)){
+        p.owned.forEach(function(id){
+          if(skinById(id)&&d.owned.indexOf(id)<0)d.owned.push(id);
+        });
+      }
       if(p&&skinById(p.current)&&d.owned.indexOf(p.current)>=0)
         d.current=p.current;
-      else d.current=d.owned[0];
     }
   }catch(e){}
   return d;
@@ -7045,15 +7077,19 @@ function saveSkins(){
 }
 function currentSkinId(){return skinState.current;}
 function skinOwned(id){return skinState.owned.indexOf(id)>=0;}
-function buySkin(id){
-  var s=skinById(id);
-  if(!s||skinOwned(id)||pointsBalance<s.price)return false;
-  pointsBalance-=s.price;
-  savePoints();
-  skinState.owned.push(id);
-  skinState.current=id;
+/* 次に手に入るスキン（リストの順で最初の未入手）。なければ null */
+function nextLockedSkin(){
+  for(var i=0;i<SKINS.length;i++)
+    if(!skinOwned(SKINS[i].id))return SKINS[i];
+  return null;
+}
+/* 対戦を1戦終えたときの解放: 次のスキンを1つ手に入れる */
+function unlockNextSkin(){
+  var s=nextLockedSkin();
+  if(!s)return null;
+  skinState.owned.push(s.id);
   saveSkins();
-  return true;
+  return s;
 }
 function selectSkin(id){
   if(!skinOwned(id))return false;
@@ -8096,16 +8132,20 @@ function recordFinishedMatch(){
   if(!G||G.progressCounted)return null;
   G.progressCounted=true;
   if(IS_SIM)return null;
-  /* ポイント付与: 勝ち 50pt＋（ステージ番号−1）×10pt
-     （ステージ1=50pt〜ステージ6=100pt）、負け・引き分け 10pt。
-     列完成では付かない。内訳は結果画面で見せる。あわせて、
-     勝ったときは未強化のカード種から最大3つを強化候補として
-     用意する（選ぶ・見送るは結果画面で決める） */
-  var stageNo=(typeof G.stageIndex==="number"?G.stageIndex:0)+1;
+  /* 駒スキンの解放: 対戦を1戦終えるごとに、勝敗に関係なく
+     リストの順で未入手のスキンが1つ手に入る。結果画面で
+     知らせる。あわせて、勝ったときは未強化のカード種から
+     最大3つを強化候補として用意する（選ぶ・見送るは
+     結果画面で決める） */
   var wonMatch=G.winner==="player";
-  var ptBase=wonMatch?50+(stageNo-1)*10:10;
-  G.pointsEarned={base:ptBase,total:ptBase,won:wonMatch,draw:!G.winner};
-  addPoints(G.pointsEarned.total);
+  G.unlockedSkinId=null;
+  var newSkin=unlockNextSkin();
+  if(newSkin){
+    G.unlockedSkinId=newSkin.id;
+    var skinText="新しい駒スキン『"+newSkin.name+"』を手に入れた";
+    addLog("sys",skinText);
+    addEvent("sys",skinText);
+  }
   G.enhOffer=null; G.enhDone=false; G.enhAppliedName=null;
   if(wonMatch){
     var unenh=CARD_DEFS.filter(function(d){return !ownedEnhancements[d.id];});
@@ -8182,15 +8222,19 @@ function unlockNoteHTML(){
   return '<div class="unlock-note" role="status">'+G.unlockedTier+
     'カード追加<small>次の対戦から山札に入る：'+esc(names)+"</small></div>";
 }
-/* 結果画面のポイント内訳: 今回の獲得分と残高 */
-function pointsResultHTML(){
-  if(!G||!G.pointsEarned)return "";
-  var p=G.pointsEarned;
-  var head=p.won?"勝利 +"+p.base+"pt"
-    :p.draw?"引き分け +"+p.base+"pt":"敗北 +"+p.base+"pt";
-  return '<div class="points-note" role="status">ポイント +'+p.total+
-    "pt<small>"+head+
-    "</small><small>残高 "+pointsBalance+"pt</small></div>";
+/* 結果画面のスキン入手表示: この対戦で新しく手に入れた駒スキン */
+function skinResultHTML(){
+  if(!G||!G.unlockedSkinId)return "";
+  var sk=skinById(G.unlockedSkinId);
+  if(!sk)return "";
+  var last=G.unlockedSkinId==="matryoshka";
+  return '<div class="skin-get-note" role="status">'+
+    '<svg class="skin-get-thumb" viewBox="0 0 60 60" aria-hidden="true">'+
+    skinBattleFrontArt(sk.id,"42")+"</svg>"+
+    "<span>新しい駒スキン『"+esc(sk.name)+"』を手に入れた！"+
+    "<small>"+(last?"これで駒スキンは全種類そろいました"
+      :"対戦を終えるごとに、順に1つずつ手に入ります")+
+    "</small></span></div>";
 }
 /* 効果文（定義から生成。本文と毎ラウンド効果を並べる） */
 function defEffectText(def){
@@ -8753,7 +8797,7 @@ function newGame(stageIdx){
     stageIntroPending:!IS_SIM,
     stageNewClear:false, stageAllCleared:false,
     progressCounted:false, unlockedTier:null,
-    pointsEarned:null, enhOffer:null, enhDone:false, enhAppliedName:null,
+    unlockedSkinId:null, enhOffer:null, enhDone:false, enhAppliedName:null,
     player:makeActor("player","あなた"),
     enemy:makeActor("enemy","相手"),
     stats:{player:freshStats(), enemy:freshStats()}
@@ -9069,7 +9113,7 @@ function saveGame(){
       foeName:G.foeName||null,progressCounted:!!G.progressCounted,
       stageIndex:(typeof G.stageIndex==="number"?G.stageIndex:null),
       unlockedTier:G.unlockedTier||null,
-      pointsEarned:G.pointsEarned||null,
+      unlockedSkinId:G.unlockedSkinId||null,
       enhOffer:Array.isArray(G.enhOffer)?G.enhOffer.slice():null,
       enhDone:!!G.enhDone,enhAppliedName:G.enhAppliedName||null,
       effectQueue:G.effectQueue,pendingFills:G.pendingFills,
@@ -9258,7 +9302,7 @@ function loadGame(){
       progressCounted:!!d.progressCounted||!!d.over,
       unlockedTier:(d.unlockedTier==="SR"||d.unlockedTier==="SSR")
         ?d.unlockedTier:null,
-      pointsEarned:d.pointsEarned||null,
+      unlockedSkinId:(d.unlockedSkinId&&skinById(d.unlockedSkinId))?d.unlockedSkinId:null,
       enhOffer:Array.isArray(d.enhOffer)?d.enhOffer.slice(0,3):null,
       enhDone:!!d.enhDone,enhAppliedName:d.enhAppliedName||null,
       player:deserializeActor(d.player),enemy:deserializeActor(d.enemy),
@@ -14405,10 +14449,15 @@ function logLineHTML(e,extraCls){
      落書き顔、かもめは白い円筒に殴り描き風の正面顔（頭の面）
    - アヒルは正面顔（裏は後ろ姿）、マトリョーシカは正面の
      顔と花柄・裏はリボン結び
-   - サモワールは円い面の中にサモワールそのものの正面姿
-     （丸い胴体・蓋と煙突・蛇口・左右の取っ手・脚、数字は胴体の
-     中央）、裏は湯気の渦と胴体のシルエット（後ろ姿）、
-     氷の結晶は雪の結晶模様の氷の面（裏は結晶模様のみ）
+   - サモワールはコインの地なしで本体だけを描き（裏は後ろ姿）、
+     数字はそばのティーカップの紅茶の表面に1つだけ置く。
+     氷の結晶は雪の結晶模様の氷の面（裏は結晶模様のみ）で、
+     数字はプレートなしで、背後の曇り＋縁取りと影で読ませる
+   バトル中の駒は skinBattleFrontArt／skinBattleBackArt で
+   全スキン共通の丸い駒フェイスにし、数字を中央に大きく描く
+   （サモワール=真上から見たティーカップの紅茶、アヒル=正面
+   から見たラバーダック、マトリョーシカ=顔のアップで
+   目・口は描かず、その位置に数字）
    数字はSVG内のテキストとして描き、実際の駒の数字がそのまま
    入る（サンプル数字は存在しないので二重表示も起きない）。
    label が null のときは数字なし（ショップの見本用） */
@@ -14419,6 +14468,21 @@ function skinNum(label,x,y,fs1,fs2,fill,style){
   return '<text class="keg-num" x="'+x+'" y="'+(y+fs*0.36)+
     '" font-size="'+fs+'" fill="'+fill+'"'+
     (style?' style="'+style+'"':"")+">"+esc(String(label))+"</text>";
+}
+/* 氷スキンの数字: 下に円いプレートは敷かず、数字の背後の氷だけを
+   白く曇らせ（縁のはっきりしない放射グラデーション）、数字自体に
+   淡い太縁と影を付けて、氷の見た目のまま読めるようにする */
+function iceNum(label,x,y,fs1,fs2){
+  var gid="icef"+(++kegTexSeq);
+  return '<defs><radialGradient id="'+gid+'">'+
+    '<stop offset="0%" stop-color="#ffffff" stop-opacity=".94"/>'+
+    '<stop offset="62%" stop-color="#ffffff" stop-opacity=".68"/>'+
+    '<stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>'+
+    "</radialGradient></defs>"+
+    '<ellipse cx="'+x+'" cy="'+y+'" rx="19.5" ry="16" fill="url(#'+gid+')"/>'+
+    skinNum(label,x+0.9,y+1.1,fs1,fs2,"rgba(3,40,58,.55)")+
+    skinNum(label,x,y,fs1,fs2,"#06344a",
+      "stroke:rgba(244,251,255,.98);stroke-width:3.8;paint-order:stroke;stroke-linejoin:round;");
 }
 /* 雪の結晶: 中心から6方向に腕を伸ばし、各腕に小枝を付けた模様を
    <g> の文字列で返す（氷の結晶スキンの表・裏で共用） */
@@ -14457,7 +14521,7 @@ function skinFrontArt(skinId,label){
       '<circle cx="30" cy="30" r="28.5" fill="none" stroke="#5f3a16" stroke-width="1.6"/>';
     if(label!==null&&label!==undefined)
       b+='<circle class="skin-plate" cx="30" cy="29.5" r="17.5" fill="#f7e8c3" stroke="#8a5a1e"/>'+
-        skinNum(label,30,29.5,23,19,"#54330d");
+        skinNum(label,30,29.5,27,23,"#54330d");
   }else if(skinId==="taiko"){
     /* 太鼓の頭: 赤い縁に縫い目、白い鼓面に赤い数字 */
     b='<circle cx="30" cy="30" r="28.5" fill="#d92b1f"/>'+
@@ -14465,7 +14529,7 @@ function skinFrontArt(skinId,label){
       '<circle cx="30" cy="30" r="22" fill="#fdf6ea"/>'+
       '<circle cx="30" cy="30" r="22" fill="none" stroke="#e8d9bd" stroke-width="1"/>';
     if(label!==null&&label!==undefined)
-      b+=skinNum(label,30,30,26,22,"#d92b1f");
+      b+=skinNum(label,30,30,31,26,"#8f0e04");
   }else if(skinId==="seagull"){
     /* かもめの頭: 白い円筒の上面に殴り描きの正面顔
        （ぐちゃぐちゃの髪・点目・三角のくちばし）、数字は下 */
@@ -14479,7 +14543,7 @@ function skinFrontArt(skinId,label){
       '<path d="M30.4 19.6 L36.8 25.6 L24.8 26 Z" fill="#f08c1a" stroke="#c96a06" stroke-width="1" stroke-linejoin="round"/>'+
       '<path d="M25.6 24.4 L36.2 24.2" stroke="#c96a06" stroke-width="1"/>';
     if(label!==null&&label!==undefined)
-      b+=skinNum(label,30,42,22,18.5,"#2e2a26");
+      b+=skinNum(label,30,42,29,25,"#2e2a26");
   }else if(skinId==="duck"){
     /* アヒルの表: 正面顔。大きな黒目とオレンジのくちばし、
        数字は腹の上に（薄い光の輪郭で地から浮かせる） */
@@ -14495,11 +14559,12 @@ function skinFrontArt(skinId,label){
       '<ellipse cx="30" cy="30.3" rx="5" ry="2.2" fill="#f9a83e"/>'+
       '<path d="M23.2 27.2 Q30 30.2 36.8 27.2" stroke="#d96f06" stroke-width="1.2" fill="none"/>';
     if(label!==null&&label!==undefined)
-      b+=skinNum(label,30,43.5,24,20,"#9c4a03",
-        "stroke:rgba(255,241,196,.55);stroke-width:2.6;paint-order:stroke;stroke-linejoin:round;");
+      b+=skinNum(label,30,43.5,29,25,"#4d2400",
+        "stroke:rgba(255,248,214,.95);stroke-width:3.4;paint-order:stroke;stroke-linejoin:round;");
   }else if(skinId==="matryoshka"){
     /* マトリョーシカの表: 赤いスカーフと花柄、正面の顔。
-       数字は腹の上に輪郭付きクリーム文字 */
+       数字は腹の上にクリーム色の楕円プレートを敷き、濃赤茶で
+       大きく描く（花柄や地の赤に埋もれて読めなかったため） */
     var sil='M30 3.5 C38 3.5 42.5 9.5 42.5 17 C42.5 20.5 43.8 23.5 45.3 28 C48 36.5 47.5 48 43.5 54.5 C42 56.8 39 57.5 30 57.5 C21 57.5 18 56.8 16.5 54.5 C12.5 48 12 36.5 14.7 28 C16.2 23.5 17.5 20.5 17.5 17 C17.5 9.5 22 3.5 30 3.5 Z';
     b='<path d="'+sil+'" fill="#c0271b" stroke="#7c150d" stroke-width="1.4"/>'+
       '<g fill="#fff"><circle cx="21.5" cy="7.6" r="1.6"/><circle cx="38.5" cy="7.6" r="1.6"/><circle cx="30" cy="5" r="1.6"/></g>'+
@@ -14519,49 +14584,56 @@ function skinFrontArt(skinId,label){
       '<g fill="#f2b01e"><circle cx="21" cy="49.5" r=".85"/><circle cx="39.5" cy="51" r=".85"/></g>'+
       '<path d="M16.8 50.5 Q30 56.5 43.2 50.5" stroke="#f7e3b0" stroke-width="2" fill="none" opacity=".9"/>';
     if(label!==null&&label!==undefined)
-      b+=skinNum(label,30,42.5,18,15.5,"#fdf3d8",
-        "stroke:#5f1f0c;stroke-width:1.7;paint-order:stroke;stroke-linejoin:round;");
+      b+='<ellipse class="skin-plate" cx="30" cy="42.5" rx="16" ry="13" fill="#f7e8c3" stroke="#7c150d"/>'+
+        skinNum(label,30,42.5,25,22,"#7c150d");
   }else if(skinId==="samovar"){
-    /* サモワールの表: 円い面の中にサモワールそのものの正面姿。
-       濃い赤茶の地に真鍮色の本体（丸い胴体、上に蓋と煙突、
-       左右に取っ手、下部中央に蛇口、脚と受け台）。数字は
-       胴体の中央に大きく、薄い光の輪郭で地から浮かせる */
-    b='<circle cx="30" cy="30" r="28.5" fill="#74382a"/>'+
-      '<circle cx="30" cy="30" r="28.5" fill="none" stroke="#4e2318" stroke-width="1.6"/>'+
-      '<circle cx="30" cy="30" r="25" fill="none" stroke="#caa050" stroke-width="1" opacity=".75"/>'+
+    /* サモワールの表: コインの地は付けず、サモワールそのものの
+       正面姿だけを左に描く（丸い胴体、上に蓋と煙突、左右に
+       取っ手、下部中央に蛇口、脚）。数字は右そばに置いた
+       ティーカップの紅茶の表面に、遠近で少し潰した白い
+       文字で1つだけ描く（プレートは敷かない） */
+    b=
       /* 煙突と蓋 */
-      '<circle cx="30" cy="6.2" r="1.5" fill="#e3b354" stroke="#8a5a10" stroke-width=".9"/>'+
-      '<rect x="28.4" y="7" width="3.2" height="4.4" rx="1" fill="#c08c2a" stroke="#8a5a10" stroke-width=".9"/>'+
-      '<path d="M23.8 14.4 L36.2 14.4 L34.4 10.9 L25.6 10.9 Z" fill="#e3b354" stroke="#8a5a10" stroke-width="1" stroke-linejoin="round"/>'+
-      '<ellipse cx="28" cy="12.2" rx="3.4" ry="1" fill="#f7dc96" opacity=".6"/>'+
+      '<circle cx="20" cy="4.6" r="1.6" fill="#e3b354" stroke="#8a5a10" stroke-width=".9"/>'+
+      '<rect x="18.4" y="5.4" width="3.2" height="4.8" rx="1" fill="#c08c2a" stroke="#8a5a10" stroke-width=".9"/>'+
+      '<path d="M13.4 14.6 L26.6 14.6 L24.6 10.9 L15.4 10.9 Z" fill="#e3b354" stroke="#8a5a10" stroke-width="1" stroke-linejoin="round"/>'+
+      '<ellipse cx="18" cy="12.3" rx="3.2" ry="1" fill="#f7dc96" opacity=".6"/>'+
       /* 取っ手（左右）: 外側の輪と付け根の丸 */
-      '<path d="M18.7 24.2 C13.9 24.6 12.5 28.2 13.3 31.2 C13.9 33.7 16 35 18.5 34.7" fill="none" stroke="#8a5a10" stroke-width="2.4" stroke-linecap="round"/>'+
-      '<path d="M18.7 24.2 C13.9 24.6 12.5 28.2 13.3 31.2 C13.9 33.7 16 35 18.5 34.7" fill="none" stroke="#e3b354" stroke-width="1.2" stroke-linecap="round"/>'+
-      '<path d="M41.3 24.2 C46.1 24.6 47.5 28.2 46.7 31.2 C46.1 33.7 44 35 41.5 34.7" fill="none" stroke="#8a5a10" stroke-width="2.4" stroke-linecap="round"/>'+
-      '<path d="M41.3 24.2 C46.1 24.6 47.5 28.2 46.7 31.2 C46.1 33.7 44 35 41.5 34.7" fill="none" stroke="#e3b354" stroke-width="1.2" stroke-linecap="round"/>'+
+      '<path d="M11.5 23.5 C7.4 23.9 6.2 27.2 6.9 30 C7.4 32.3 9.3 33.5 11.4 33.2" fill="none" stroke="#8a5a10" stroke-width="2.3" stroke-linecap="round"/>'+
+      '<path d="M11.5 23.5 C7.4 23.9 6.2 27.2 6.9 30 C7.4 32.3 9.3 33.5 11.4 33.2" fill="none" stroke="#e3b354" stroke-width="1.15" stroke-linecap="round"/>'+
+      '<path d="M28.5 23.5 C32.6 23.9 33.8 27.2 33.1 30 C32.6 32.3 30.7 33.5 28.6 33.2" fill="none" stroke="#8a5a10" stroke-width="2.3" stroke-linecap="round"/>'+
+      '<path d="M28.5 23.5 C32.6 23.9 33.8 27.2 33.1 30 C32.6 32.3 30.7 33.5 28.6 33.2" fill="none" stroke="#e3b354" stroke-width="1.15" stroke-linecap="round"/>'+
       /* 胴体 */
-      '<path d="M24 14.4 C20.6 18.8 18.2 23.6 18.2 29.6 C18.2 37.6 21.4 43.7 25.2 46.9 L34.8 46.9 C38.6 43.7 41.8 37.6 41.8 29.6 C41.8 23.6 39.4 18.8 36 14.4 Z" fill="#d9a441" stroke="#8a5a10" stroke-width="1.2"/>'+
-      '<path d="M20.2 22.6 Q30 25.6 39.8 22.6" stroke="#b57e10" stroke-width="1" fill="none" opacity=".75"/>'+
-      '<ellipse cx="24.3" cy="27.5" rx="2.5" ry="7.2" fill="#f7dc96" opacity=".5" transform="rotate(-8 24.3 27.5)"/>'+
-      '<circle cx="18.6" cy="24.4" r="1.25" fill="#e3b354" stroke="#8a5a10" stroke-width=".8"/>'+
-      '<circle cx="41.4" cy="24.4" r="1.25" fill="#e3b354" stroke="#8a5a10" stroke-width=".8"/>'+
+      '<path d="M15.4 14.6 C12.4 18.7 10.4 23.2 10.4 28.9 C10.4 36.3 13.3 42 16.8 45 L23.2 45 C26.7 42 29.6 36.3 29.6 28.9 C29.6 23.2 27.6 18.7 24.6 14.6 Z" fill="#d9a441" stroke="#8a5a10" stroke-width="1.2"/>'+
+      '<path d="M12.3 21.4 Q20 24 27.7 21.4" stroke="#b57e10" stroke-width="1" fill="none" opacity=".75"/>'+
+      '<ellipse cx="15.4" cy="26.2" rx="2.3" ry="6.6" fill="#f7dc96" opacity=".5" transform="rotate(-8 15.4 26.2)"/>'+
+      '<circle cx="11.3" cy="23.7" r="1.15" fill="#e3b354" stroke="#8a5a10" stroke-width=".8"/>'+
+      '<circle cx="28.7" cy="23.7" r="1.15" fill="#e3b354" stroke="#8a5a10" stroke-width=".8"/>'+
       /* 蛇口（胴体下部中央）: ハンドルの横棒と注ぎ口 */
-      '<path d="M27.4 37.4 h5.2" stroke="#8a5a10" stroke-width="1.7" stroke-linecap="round"/>'+
-      '<circle cx="27.2" cy="37.4" r=".95" fill="#e3b354" stroke="#8a5a10" stroke-width=".7"/>'+
-      '<circle cx="32.8" cy="37.4" r=".95" fill="#e3b354" stroke="#8a5a10" stroke-width=".7"/>'+
-      '<path d="M30 37.4 v2.2" stroke="#8a5a10" stroke-width="1.6"/>'+
-      '<circle cx="30" cy="40.6" r="1.9" fill="#c08c2a" stroke="#8a5a10" stroke-width=".9"/>'+
-      '<path d="M28.9 42.2 L29.3 45.8 L30.7 45.8 L31.1 42.2 Z" fill="#c08c2a" stroke="#8a5a10" stroke-width=".8" stroke-linejoin="round"/>'+
+      '<path d="M17.6 35.6 h4.8" stroke="#8a5a10" stroke-width="1.6" stroke-linecap="round"/>'+
+      '<circle cx="17.4" cy="35.6" r=".9" fill="#e3b354" stroke="#8a5a10" stroke-width=".7"/>'+
+      '<circle cx="22.6" cy="35.6" r=".9" fill="#e3b354" stroke="#8a5a10" stroke-width=".7"/>'+
+      '<path d="M20 35.6 v2" stroke="#8a5a10" stroke-width="1.5"/>'+
+      '<circle cx="20" cy="38.6" r="1.8" fill="#c08c2a" stroke="#8a5a10" stroke-width=".9"/>'+
+      '<path d="M18.9 40.1 L19.3 43.6 L20.7 43.6 L21.1 40.1 Z" fill="#c08c2a" stroke="#8a5a10" stroke-width=".8" stroke-linejoin="round"/>'+
       /* 脚と受け台 */
-      '<path d="M24.6 46.9 l-.8 3.5 h3.1 l-.5 -3.5 Z" fill="#c08c2a" stroke="#8a5a10" stroke-width=".9" stroke-linejoin="round"/>'+
-      '<path d="M35.4 46.9 l-.8 3.5 h3.1 l-.5 -3.5 Z" fill="#c08c2a" stroke="#8a5a10" stroke-width=".9" stroke-linejoin="round"/>'+
-      '<path d="M20.5 52.2 h19" stroke="#caa050" stroke-width="1.7" stroke-linecap="round"/>';
+      '<path d="M16.6 45 l-.8 3.4 h3 l-.5 -3.4 Z" fill="#c08c2a" stroke="#8a5a10" stroke-width=".9" stroke-linejoin="round"/>'+
+      '<path d="M23.4 45 l-.8 3.4 h3 l-.5 -3.4 Z" fill="#c08c2a" stroke="#8a5a10" stroke-width=".9" stroke-linejoin="round"/>'+
+      '<path d="M12.5 50.2 h15" stroke="#caa050" stroke-width="1.6" stroke-linecap="round"/>'+
+      /* ティーカップ（右そば）: 受け皿・白いカップ・取っ手。
+         紅茶の表面は濃い茶の楕円で、数字はその上に描く */
+      '<ellipse cx="46" cy="52.6" rx="11.5" ry="2.8" fill="#f3ead2" stroke="#b09a72" stroke-width="1"/>'+
+      '<path d="M56.3 42.6 C59 43.1 59 47.2 56.1 48.1" fill="none" stroke="#a08c5a" stroke-width="1.7" stroke-linecap="round"/>'+
+      '<path d="M35.5 40.2 L56.5 40.2 C56.5 46.4 52.6 50.6 46 50.6 C39.4 50.6 35.5 46.4 35.5 40.2 Z" fill="#fdfaf2" stroke="#a08c5a" stroke-width="1.1" stroke-linejoin="round"/>'+
+      '<ellipse cx="46" cy="40.2" rx="10.5" ry="3.6" fill="#7a3d10" stroke="#5d2c08" stroke-width="1"/>'+
+      '<ellipse cx="41.8" cy="39" rx="2.8" ry=".95" fill="#a05e1e" opacity=".6"/>';
     if(label!==null&&label!==undefined)
-      b+=skinNum(label,30,29.8,23,19,"#5d3a00",
-        "stroke:rgba(247,220,150,.6);stroke-width:2.8;paint-order:stroke;stroke-linejoin:round;");
+      b+='<g transform="translate(46 40.2) scale(1 .62) translate(-46 -40.2)">'+
+        skinNum(label,46,40.2,19,16,"#ffffff")+"</g>";
   }else if(skinId==="ice"){
-    /* 氷の結晶の頭（表）: 淡い水色の氷の円い面に雪の結晶模様、
-       数字は濃い青で中央に（薄い光の輪郭で模様から浮かせる） */
+    /* 氷の結晶の頭（表）: 淡い水色の氷の円い面に雪の結晶模様。
+       数字の下にプレートは敷かず、背後の氷だけを白く曇らせ、
+       数字自体に淡い縁取りと影を付けて読めるようにする */
     b='<circle cx="30" cy="30" r="28.5" fill="#d3edf7"/>'+
       '<circle cx="30" cy="30" r="28.5" fill="none" stroke="#8fc3d9" stroke-width="1.6"/>'+
       '<circle cx="30" cy="30" r="24.8" fill="none" stroke="#aedcf0" stroke-width="1.2"/>'+
@@ -14571,8 +14643,7 @@ function skinFrontArt(skinId,label){
       '<circle cx="49" cy="15" r="1.3" fill="#ffffff"/>'+
       '<circle cx="47" cy="47" r="1" fill="#ffffff"/>';
     if(label!==null&&label!==undefined)
-      b+=skinNum(label,30,30.5,23,19,"#17607e",
-        "stroke:rgba(240,251,255,.75);stroke-width:2.8;paint-order:stroke;stroke-linejoin:round;");
+      b+=iceNum(label,30,30.5,28,24);
   }else{ /* coin */
     /* 金貨の表: 粒の縁取りと内側の輪、彫ったような数字 */
     b='<circle cx="30" cy="30" r="28.5" fill="#f2b01e"/>'+
@@ -14581,7 +14652,7 @@ function skinFrontArt(skinId,label){
       '<circle cx="30" cy="30" r="20.5" fill="#f6c445" stroke="#c07f0a" stroke-width="1.2"/>'+
       '<ellipse cx="22" cy="19" rx="10" ry="4.6" fill="#ffd95e" opacity=".5" transform="rotate(-28 22 19)"/>';
     if(label!==null&&label!==undefined)
-      b+=skinNum(label,30,30.5,23,20,"#7c5200");
+      b+=skinNum(label,30,30.5,30,26,"#3d2700");
   }
   return b;
 }
@@ -14604,7 +14675,7 @@ function skinBackArt(skinId,label){
       '<path d="M30 37.5 C30 31.5 31.5 26.5 34.5 23.5" stroke="#a96f33" stroke-width="1.3" fill="none"/>';
     if(label!==null&&label!==undefined)
       b+='<circle class="skin-plate" cx="30" cy="30" r="15" fill="#f7e8c3" stroke="#8a5a1e"/>'+
-        skinNum(label,30,29.5,23,19,"#54330d");
+        skinNum(label,30,29.5,27,22,"#54330d");
   }else if(skinId==="taiko"){
     /* 太鼓の底: 白い面に赤い輪、点目＋小さな弧の口の落書き顔 */
     b='<circle cx="30" cy="30" r="28.5" fill="#d92b1f"/>'+
@@ -14613,7 +14684,7 @@ function skinBackArt(skinId,label){
       '<circle cx="36" cy="26.5" r="1.8" fill="#33302c"/>'+
       '<path d="M24.5 33.5 Q30 37.2 35.5 33.5" stroke="#33302c" stroke-width="1.7" fill="none" stroke-linecap="round"/>';
     if(label!==null&&label!==undefined)
-      b+=skinNum(label,30,30,26,22,"#d92b1f");
+      b+=skinNum(label,30,30,31,26,"#8f0e04");
   }else if(skinId==="seagull"){
     /* かもめの底: 白い面の下半分に殴り描きの波線 */
     b='<circle cx="30" cy="30" r="28.5" fill="#fbfaf5"/>'+
@@ -14622,7 +14693,7 @@ function skinBackArt(skinId,label){
       '<path d="M9.5 39.5 C19 34.5 29 42.5 50 35.5 M13.5 46.5 C23 42.5 33 48.5 48 43.5" stroke="#8f8a7c" stroke-width="1.6" fill="none" stroke-linecap="round"/>'+
       '<path d="M21.5 52.5 l7.5 -4 l-5.5 4.2 l9.5 -3" stroke="#8f8a7c" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';
     if(label!==null&&label!==undefined)
-      b+=skinNum(label,30,26,22,18.5,"#6d675a");
+      b+=skinNum(label,30,26,29,25,"#1f1c18");
   }else if(skinId==="duck"){
     /* アヒルの裏: 後ろ頭と体、尾の膨らみと翼の線 */
     b='<ellipse cx="30" cy="45" rx="16.5" ry="12" fill="#ffc61a"/>'+
@@ -14631,8 +14702,8 @@ function skinBackArt(skinId,label){
       '<path d="M15.8 40.5 Q20 46 17.2 52.5 M44.2 40.5 Q40 46 42.8 52.5" stroke="#e0a40c" stroke-width="1.6" fill="none" stroke-linecap="round"/>'+
       '<path d="M23.5 55.5 Q30 49.5 36.5 55.5 Q30 58.5 23.5 55.5 Z" fill="#f5b915"/>';
     if(label!==null&&label!==undefined)
-      b+=skinNum(label,30,43.5,24,20,"#9c4a03",
-        "stroke:rgba(255,241,196,.55);stroke-width:2.6;paint-order:stroke;stroke-linejoin:round;");
+      b+=skinNum(label,30,43.5,29,25,"#4d2400",
+        "stroke:rgba(255,248,214,.95);stroke-width:3.4;paint-order:stroke;stroke-linejoin:round;");
   }else if(skinId==="matryoshka"){
     /* マトリョーシカの裏: 大きなリボン結びと白い野花、
        下端にクリーム色の波帯 */
@@ -14655,37 +14726,41 @@ function skinBackArt(skinId,label){
       '<ellipse cx="36" cy="39.5" rx="2.6" ry="1.5" fill="#3d7a37" transform="rotate(28 36 39.5)"/>'+
       '<path d="M15.5 48.5 Q19.5 52.8 23.5 48.8 Q27.5 52.8 31.5 48.8 Q35.5 52.8 39.5 48.8 Q43 52.3 44.8 49.8 L44.3 53.8 C38 57 22 57 15.7 53.8 Z" fill="#f7e3b0"/>';
     if(label!==null&&label!==undefined)
-      b+=skinNum(label,30,36,18,15.5,"#fdf3d8",
-        "stroke:#5f1f0c;stroke-width:1.7;paint-order:stroke;stroke-linejoin:round;");
+      b+='<ellipse class="skin-plate" cx="30" cy="36" rx="16" ry="13" fill="#f7e8c3" stroke="#7c150d"/>'+
+        skinNum(label,30,36,25,22,"#7c150d");
   }else if(skinId==="samovar"){
-    /* サモワールの裏: 後ろ姿。表と同じ地に、煙突の左右から
-       立ちのぼる湯気の渦と、蛇口のない胴体のシルエット
-       （少し濃い真鍮色、彫りの帯2本、取っ手と脚） */
-    b='<circle cx="30" cy="30" r="28.5" fill="#683126"/>'+
-      '<circle cx="30" cy="30" r="28.5" fill="none" stroke="#46200f" stroke-width="1.6"/>'+
-      '<circle cx="30" cy="30" r="25" fill="none" stroke="#caa050" stroke-width="1" opacity=".6"/>'+
+    /* サモワールの裏: 後ろ姿。コインの地は付けず、本体だけを
+       左に描く（煙突の左右から立ちのぼる湯気の渦、蛇口のない
+       胴体に彫りの帯2本、取っ手と脚）。数字は表と同じく右そばの
+       ティーカップの紅茶の表面に1つだけ描く */
+    b=
       /* 湯気の渦（左右） */
-      '<path d="M19.8 14.6 C16.4 14.1 15.2 11.6 16.3 9.5 C17.3 7.6 20 7.3 21.2 8.9 C22.2 10.3 21.3 12.2 19.7 12.1" fill="none" stroke="#f2d8a8" stroke-width="1.5" stroke-linecap="round" opacity=".9"/>'+
-      '<path d="M40.2 14.6 C43.6 14.1 44.8 11.6 43.7 9.5 C42.7 7.6 40 7.3 38.8 8.9 C37.8 10.3 38.7 12.2 40.3 12.1" fill="none" stroke="#f2d8a8" stroke-width="1.5" stroke-linecap="round" opacity=".9"/>'+
+      '<path d="M11.3 13.8 C8.6 13.4 7.7 11.3 8.6 9.5 C9.4 7.9 11.7 7.6 12.8 9 C13.7 10.2 12.9 11.8 11.4 11.7" fill="none" stroke="#caa050" stroke-width="1.4" stroke-linecap="round" opacity=".85"/>'+
+      '<path d="M28.7 13.8 C31.4 13.4 32.3 11.3 31.4 9.5 C30.6 7.9 28.3 7.6 27.2 9 C26.3 10.2 27.1 11.8 28.6 11.7" fill="none" stroke="#caa050" stroke-width="1.4" stroke-linecap="round" opacity=".85"/>'+
       /* 煙突と蓋 */
-      '<circle cx="30" cy="6.2" r="1.5" fill="#c9973a" stroke="#7c5200" stroke-width=".9"/>'+
-      '<rect x="28.4" y="7" width="3.2" height="4.4" rx="1" fill="#b57e10" stroke="#7c5200" stroke-width=".9"/>'+
-      '<path d="M23.8 14.4 L36.2 14.4 L34.4 10.9 L25.6 10.9 Z" fill="#c9973a" stroke="#7c5200" stroke-width="1" stroke-linejoin="round"/>'+
+      '<circle cx="20" cy="4.6" r="1.6" fill="#c9973a" stroke="#7c5200" stroke-width=".9"/>'+
+      '<rect x="18.4" y="5.4" width="3.2" height="4.8" rx="1" fill="#b57e10" stroke="#7c5200" stroke-width=".9"/>'+
+      '<path d="M13.4 14.6 L26.6 14.6 L24.6 10.9 L15.4 10.9 Z" fill="#c9973a" stroke="#7c5200" stroke-width="1" stroke-linejoin="round"/>'+
       /* 取っ手（後ろから見た輪） */
-      '<path d="M18.7 24.2 C13.9 24.6 12.5 28.2 13.3 31.2 C13.9 33.7 16 35 18.5 34.7" fill="none" stroke="#7c5200" stroke-width="2.2" stroke-linecap="round"/>'+
-      '<path d="M41.3 24.2 C46.1 24.6 47.5 28.2 46.7 31.2 C46.1 33.7 44 35 41.5 34.7" fill="none" stroke="#7c5200" stroke-width="2.2" stroke-linecap="round"/>'+
+      '<path d="M11.5 23.5 C7.4 23.9 6.2 27.2 6.9 30 C7.4 32.3 9.3 33.5 11.4 33.2" fill="none" stroke="#7c5200" stroke-width="2.1" stroke-linecap="round"/>'+
+      '<path d="M28.5 23.5 C32.6 23.9 33.8 27.2 33.1 30 C32.6 32.3 30.7 33.5 28.6 33.2" fill="none" stroke="#7c5200" stroke-width="2.1" stroke-linecap="round"/>'+
       /* 胴体（蛇口なし、彫りの帯2本） */
-      '<path d="M24 14.4 C20.6 18.8 18.2 23.6 18.2 29.6 C18.2 37.6 21.4 43.7 25.2 46.9 L34.8 46.9 C38.6 43.7 41.8 37.6 41.8 29.6 C41.8 23.6 39.4 18.8 36 14.4 Z" fill="#c08c2a" stroke="#7c5200" stroke-width="1.2"/>'+
-      '<path d="M20.2 22.6 Q30 25.6 39.8 22.6" stroke="#96690c" stroke-width="1.1" fill="none"/>'+
-      '<path d="M19.9 38.5 Q30 41.5 40.1 38.5" stroke="#96690c" stroke-width="1.1" fill="none"/>'+
-      '<ellipse cx="24.3" cy="28" rx="2.4" ry="6.8" fill="#e8bc62" opacity=".45" transform="rotate(-8 24.3 28)"/>'+
+      '<path d="M15.4 14.6 C12.4 18.7 10.4 23.2 10.4 28.9 C10.4 36.3 13.3 42 16.8 45 L23.2 45 C26.7 42 29.6 36.3 29.6 28.9 C29.6 23.2 27.6 18.7 24.6 14.6 Z" fill="#c08c2a" stroke="#7c5200" stroke-width="1.2"/>'+
+      '<path d="M12.3 21.4 Q20 24 27.7 21.4" stroke="#96690c" stroke-width="1.1" fill="none"/>'+
+      '<path d="M12.1 36.8 Q20 39.4 27.9 36.8" stroke="#96690c" stroke-width="1.1" fill="none"/>'+
+      '<ellipse cx="15.4" cy="26.7" rx="2.2" ry="6.2" fill="#e8bc62" opacity=".45" transform="rotate(-8 15.4 26.7)"/>'+
       /* 脚と受け台 */
-      '<path d="M24.6 46.9 l-.8 3.5 h3.1 l-.5 -3.5 Z" fill="#b57e10" stroke="#7c5200" stroke-width=".9" stroke-linejoin="round"/>'+
-      '<path d="M35.4 46.9 l-.8 3.5 h3.1 l-.5 -3.5 Z" fill="#b57e10" stroke="#7c5200" stroke-width=".9" stroke-linejoin="round"/>'+
-      '<path d="M20.5 52.2 h19" stroke="#caa050" stroke-width="1.7" stroke-linecap="round"/>';
+      '<path d="M16.6 45 l-.8 3.4 h3 l-.5 -3.4 Z" fill="#b57e10" stroke="#7c5200" stroke-width=".9" stroke-linejoin="round"/>'+
+      '<path d="M23.4 45 l-.8 3.4 h3 l-.5 -3.4 Z" fill="#b57e10" stroke="#7c5200" stroke-width=".9" stroke-linejoin="round"/>'+
+      '<path d="M12.5 50.2 h15" stroke="#caa050" stroke-width="1.6" stroke-linecap="round"/>'+
+      /* ティーカップ（右そば）: 表と同じカップと紅茶 */
+      '<ellipse cx="46" cy="52.6" rx="11.5" ry="2.8" fill="#e9dfc6" stroke="#a08c5a" stroke-width="1"/>'+
+      '<path d="M56.3 42.6 C59 43.1 59 47.2 56.1 48.1" fill="none" stroke="#8a7440" stroke-width="1.7" stroke-linecap="round"/>'+
+      '<path d="M35.5 40.2 L56.5 40.2 C56.5 46.4 52.6 50.6 46 50.6 C39.4 50.6 35.5 46.4 35.5 40.2 Z" fill="#f3eee0" stroke="#8a7440" stroke-width="1.1" stroke-linejoin="round"/>'+
+      '<ellipse cx="46" cy="40.2" rx="10.5" ry="3.6" fill="#6e350d" stroke="#522706" stroke-width="1"/>';
     if(label!==null&&label!==undefined)
-      b+=skinNum(label,30,29.8,23,19,"#4a2d00",
-        "stroke:rgba(242,216,168,.6);stroke-width:2.8;paint-order:stroke;stroke-linejoin:round;");
+      b+='<g transform="translate(46 40.2) scale(1 .62) translate(-46 -40.2)">'+
+        skinNum(label,46,40.2,19,16,"#ffffff")+"</g>";
   }else if(skinId==="ice"){
     /* 氷の結晶の底（裏）: 結晶模様のみの円い面。
        大きい結晶1つと、隅に小さい結晶を2つ */
@@ -14696,8 +14771,7 @@ function skinBackArt(skinId,label){
       snowflakeArt(12.5,13.5,5.5,"#eaf7fc",1.1)+
       snowflakeArt(47.5,46.5,5.5,"#eaf7fc",1.1);
     if(label!==null&&label!==undefined)
-      b+=skinNum(label,30,30.5,23,19,"#17607e",
-        "stroke:rgba(240,251,255,.75);stroke-width:2.8;paint-order:stroke;stroke-linejoin:round;");
+      b+=iceNum(label,30,30.5,28,24);
   }else{ /* coin */
     /* 金貨の底: 二重の輪と中央の星 */
     b='<circle cx="30" cy="30" r="28.5" fill="#f2b01e"/>'+
@@ -14707,7 +14781,211 @@ function skinBackArt(skinId,label){
       '<polygon points="30,22.2 32,27.7 37.9,27.9 33.2,31.5 34.9,37.2 30,33.9 25.1,37.2 26.8,31.5 22.1,27.9 28,27.7" fill="#e8a812" stroke="#b57e10" stroke-width="1" stroke-linejoin="round"/>';
     if(label!==null&&label!==undefined)
       b+='<circle class="skin-plate" cx="30" cy="30" r="15" fill="#f6c445" stroke="#b57e10"/>'+
-        skinNum(label,30,30.5,23,20,"#7c5200");
+        skinNum(label,30,30.5,27,22,"#3d2700");
+  }
+  return b;
+}
+/* バトル中の駒フェイス（表）: 対戦・抽選・ドラフトなど実際の駒を
+   小さく出す場面では、スキンの形そのままだと数字が小さく読めない
+   ため、全スキンを丸い駒フェイスに統一し、スキンの色とモチーフを
+   その上に載せて、数字を中央に大きく描く。ショップ見本やホームの
+   飾りなど、バトル以外は通常の形（skinFrontArt）のまま */
+function skinBattleFrontArt(skinId,label){
+  var b="";
+  if(skinId==="wood"){
+    b='<circle cx="30" cy="30" r="28.5" fill="#8a5426"/>'+
+      '<circle cx="30" cy="30" r="23.5" fill="#eebd7f"/>'+
+      '<circle cx="30" cy="30" r="20.5" fill="none" stroke="#d99e57" stroke-width="1.1" stroke-dasharray="21.47 21.47" opacity=".85"/>'+
+      '<circle cx="30" cy="30" r="20.5" fill="none" stroke="#d99e57" stroke-width="1.1" stroke-dasharray="10.74 10.74" stroke-dashoffset="5.37" opacity=".7"/>'+
+      '<path d="M7.5 24 Q14 20 20 22.5 M40 38 Q47 40 52.5 36" stroke="#d99e57" stroke-width="1.1" fill="none" opacity=".8"/>'+
+      '<circle cx="30" cy="30" r="28.5" fill="none" stroke="#5f3a16" stroke-width="1.6"/>';
+    if(label!==null&&label!==undefined)
+      b+='<circle class="skin-plate" cx="30" cy="29.5" r="17.5" fill="#f7e8c3" stroke="#8a5a1e"/>'+
+        skinNum(label,30,29.5,29,24,"#54330d");
+  }else if(skinId==="taiko"){
+    b='<circle cx="30" cy="30" r="28.5" fill="#d92b1f"/>'+
+      '<circle cx="30" cy="30" r="25.2" fill="none" stroke="#a3160d" stroke-width="2.4" stroke-dasharray="2.2 4.4"/>'+
+      '<circle cx="30" cy="30" r="22" fill="#fdf6ea"/>'+
+      '<circle cx="30" cy="30" r="22" fill="none" stroke="#e8d9bd" stroke-width="1"/>';
+    if(label!==null&&label!==undefined)
+      b+=skinNum(label,30,30,34,29,"#8f0e04");
+  }else if(skinId==="seagull"){
+    b='<circle cx="30" cy="30" r="28.5" fill="#fbfaf5"/>'+
+      '<circle cx="30" cy="30" r="28.5" fill="none" stroke="#b3aa99" stroke-width="1.6"/>'+
+      '<circle cx="30" cy="30" r="25.5" fill="none" stroke="#ddd6c4" stroke-width="1"/>'+
+      '<path d="M20.5 20.5 C19 12 24 6.3 31 5.8 C38 6.3 42.5 12 41.2 19.5" stroke="#2b2723" stroke-width="1.7" fill="none" stroke-linecap="round"/>'+
+      '<path d="M21.8 21 C21.2 15.8 23 11 27 8.6 M39.8 20.2 C40.3 15.2 38.3 10.8 34.8 8.4 M19.6 22.5 l-1.8 3.2 M41.6 21.2 l2 2.9" stroke="#2b2723" stroke-width="1.4" fill="none" stroke-linecap="round"/>'+
+      '<circle cx="25.6" cy="17.6" r="1.8" fill="#26221e"/>'+
+      '<circle cx="35" cy="17.6" r="1.8" fill="#26221e"/>'+
+      '<path d="M30.4 19.6 L36.8 25.6 L24.8 26 Z" fill="#f08c1a" stroke="#c96a06" stroke-width="1" stroke-linejoin="round"/>'+
+      '<path d="M25.6 24.4 L36.2 24.2" stroke="#c96a06" stroke-width="1"/>';
+    if(label!==null&&label!==undefined)
+      b+=skinNum(label,30,42,31,26,"#2e2a26");
+  }else if(skinId==="duck"){
+    /* 正面から見たラバーダック: 水色の丸い面に正面の頭と体。
+       数字は腹の上に大きく */
+    b='<circle cx="30" cy="30" r="28.5" fill="#bfe6f2"/>'+
+      '<circle cx="30" cy="30" r="28.5" fill="none" stroke="#7fb8cc" stroke-width="1.6"/>'+
+      '<path d="M8 49.5 Q15 46.5 22 49.5 M38 49.5 Q45 46.5 52 49.5" stroke="#ffffff" stroke-width="1.6" fill="none" opacity=".75" stroke-linecap="round"/>'+
+      '<ellipse cx="30" cy="41" rx="17" ry="12.5" fill="#ffc61a"/>'+
+      '<ellipse cx="13.2" cy="40" rx="3.2" ry="6.5" fill="#f5b915" transform="rotate(10 13.2 40)"/>'+
+      '<ellipse cx="46.8" cy="40" rx="3.2" ry="6.5" fill="#f5b915" transform="rotate(-10 46.8 40)"/>'+
+      '<ellipse cx="30" cy="43" rx="12.5" ry="8.5" fill="#ffd94d" opacity=".65"/>'+
+      '<circle cx="30" cy="20.5" r="12" fill="#ffc61a"/>'+
+      '<ellipse cx="24" cy="13" rx="4.6" ry="3" fill="#ffd94d" opacity=".85" transform="rotate(-18 24 13)"/>'+
+      '<ellipse cx="24.3" cy="18.7" rx="2.9" ry="3.6" fill="#26221e"/>'+
+      '<ellipse cx="35.7" cy="18.7" rx="2.9" ry="3.6" fill="#26221e"/>'+
+      '<circle cx="25.2" cy="16.9" r="1.1" fill="#fff"/><circle cx="36.6" cy="16.9" r="1.1" fill="#fff"/>'+
+      '<ellipse cx="30" cy="26.5" rx="7.2" ry="4.4" fill="#f58a1d"/>'+
+      '<ellipse cx="30" cy="29.5" rx="5" ry="2.2" fill="#f9a83e"/>'+
+      '<path d="M23.2 26.4 Q30 29.4 36.8 26.4" stroke="#d96f06" stroke-width="1.2" fill="none"/>';
+    if(label!==null&&label!==undefined)
+      b+=skinNum(label,30,43,33,27,"#4d2400",
+        "stroke:rgba(255,248,214,.95);stroke-width:3.8;paint-order:stroke;stroke-linejoin:round;");
+  }else if(skinId==="matryoshka"){
+    /* 顔のアップ: 赤いスカーフ（小花模様）を縁に、顔いっぱいの
+       肌色の円。前髪とほっぺは描くが目・口は描かず、その位置
+       （顔の中央）に数字を大きく置く */
+    b='<circle cx="30" cy="30" r="28.5" fill="#c0271b"/>'+
+      '<circle cx="30" cy="30" r="28.5" fill="none" stroke="#7c150d" stroke-width="1.6"/>'+
+      '<g fill="#fff"><circle cx="30" cy="5.2" r="1.7"/><circle cx="51.5" cy="17.6" r="1.7"/><circle cx="51.5" cy="42.4" r="1.7"/><circle cx="30" cy="54.8" r="1.7"/><circle cx="8.5" cy="42.4" r="1.7"/><circle cx="8.5" cy="17.6" r="1.7"/></g>'+
+      '<g fill="#f2b01e"><circle cx="30" cy="5.2" r=".85"/><circle cx="51.5" cy="17.6" r=".85"/><circle cx="51.5" cy="42.4" r=".85"/><circle cx="30" cy="54.8" r=".85"/><circle cx="8.5" cy="42.4" r=".85"/><circle cx="8.5" cy="17.6" r=".85"/></g>'+
+      '<circle cx="30" cy="31" r="21.5" fill="#ffe9d2"/>'+
+      '<circle cx="30" cy="31" r="21.5" fill="none" stroke="#e3b98c" stroke-width="1.2"/>'+
+      '<path d="M10.5 26 Q12 12.5 30 11 Q48 12.5 49.5 26 Q41 19.5 30 20.5 Q19 19.5 10.5 26 Z" fill="#8a5426"/>'+
+      '<circle cx="16.5" cy="43" r="3.2" fill="#f2a18f" opacity=".55"/>'+
+      '<circle cx="43.5" cy="43" r="3.2" fill="#f2a18f" opacity=".55"/>'+
+      '<path d="M30 52.5 L25.5 49.8 L25.8 55.2 Z M30 52.5 L34.5 49.8 L34.2 55.2 Z" fill="#e0452a" stroke="#7c150d" stroke-width=".8" stroke-linejoin="round"/>'+
+      '<circle cx="30" cy="52.5" r="1.8" fill="#e0452a" stroke="#7c150d" stroke-width=".8"/>';
+    if(label!==null&&label!==undefined)
+      b+=skinNum(label,30,32,34,29,"#7c150d");
+  }else if(skinId==="samovar"){
+    /* 真上から見たティーカップ: 受け皿の上にカップの縁と取っ手、
+       紅茶の表面そのものが丸い駒になり、数字は紅茶の中に大きく */
+    b='<circle cx="30" cy="30" r="28.5" fill="#f7f1e1"/>'+
+      '<circle cx="30" cy="30" r="28.5" fill="none" stroke="#b09a72" stroke-width="1.6"/>'+
+      '<circle cx="30" cy="30" r="25" fill="none" stroke="#d9c9a3" stroke-width="1.2"/>'+
+      '<path d="M51.3 24.6 C54.9 27.2 54.9 32.8 51.3 35.4" fill="none" stroke="#b09a72" stroke-width="2.2" stroke-linecap="round"/>'+
+      '<circle cx="30" cy="30" r="21.5" fill="#fdfaf2" stroke="#a08c5a" stroke-width="1.4"/>'+
+      '<circle cx="30" cy="30" r="18" fill="#7a3d10"/>'+
+      '<ellipse cx="24" cy="23.5" rx="6.5" ry="3.4" fill="#a05e1e" opacity=".55" transform="rotate(-24 24 23.5)"/>';
+    if(label!==null&&label!==undefined)
+      b+=skinNum(label,30,30,30,25,"#ffffff");
+  }else if(skinId==="ice"){
+    /* 氷もバトルでは丸い氷の面にし、数字はプレートなし
+       （背後の曇り＋縁取りと影）で大きく描く */
+    b='<circle cx="30" cy="30" r="28.5" fill="#d3edf7"/>'+
+      '<circle cx="30" cy="30" r="28.5" fill="none" stroke="#8fc3d9" stroke-width="1.6"/>'+
+      '<circle cx="30" cy="30" r="24.8" fill="none" stroke="#aedcf0" stroke-width="1.2"/>'+
+      '<ellipse cx="21" cy="17" rx="10" ry="4.6" fill="#ffffff" opacity=".5" transform="rotate(-28 21 17)"/>'+
+      snowflakeArt(30,30,20.5,"#8fc6de",1.7)+
+      '<circle cx="11" cy="44" r="1.3" fill="#ffffff"/>'+
+      '<circle cx="49" cy="15" r="1.3" fill="#ffffff"/>'+
+      '<circle cx="47" cy="47" r="1" fill="#ffffff"/>';
+    if(label!==null&&label!==undefined)
+      b+=iceNum(label,30,30.5,30,25);
+  }else{ /* coin */
+    b='<circle cx="30" cy="30" r="28.5" fill="#f2b01e"/>'+
+      '<circle cx="30" cy="30" r="28.5" fill="none" stroke="#b57e10" stroke-width="1.6"/>'+
+      '<circle cx="30" cy="30" r="24.8" fill="none" stroke="#d99a12" stroke-width="2.6" stroke-dasharray="0.1 5.09" stroke-linecap="round"/>'+
+      '<circle cx="30" cy="30" r="20.5" fill="#f6c445" stroke="#c07f0a" stroke-width="1.2"/>'+
+      '<ellipse cx="22" cy="19" rx="10" ry="4.6" fill="#ffd95e" opacity=".5" transform="rotate(-28 22 19)"/>';
+    if(label!==null&&label!==undefined)
+      b+=skinNum(label,30,30.5,30,26,"#3d2700");
+  }
+  return b;
+}
+/* バトル中の駒フェイス（裏）: 未抽選の「？」やめくり裏面用。
+   表と同じ丸いフェイスで、モチーフは裏側のものにし、
+   記号・数字は中央に大きく描く */
+function skinBattleBackArt(skinId,label){
+  var b="";
+  if(skinId==="wood"){
+    var wbgId="wbb"+(++kegTexSeq);
+    b='<circle cx="30" cy="30" r="28.5" fill="#d99a55"/>'+
+      '<defs><clipPath id="'+wbgId+'"><circle cx="30" cy="30" r="28.5"/></clipPath></defs>'+
+      '<g clip-path="url(#'+wbgId+')">'+
+      '<path d="M3 19 Q18 14 32 18.5 T57 17 M2.5 41 Q16 46 30 42 T57.5 43 M6 52 Q20 48 34 51.5 T54 51" stroke="#c07f3e" stroke-width="1.2" fill="none" opacity=".8"/></g>'+
+      '<circle cx="30" cy="30" r="24.5" fill="none" stroke="#b57e3e" stroke-width="1.2"/>'+
+      '<circle cx="30" cy="30" r="28.5" fill="none" stroke="#a96f33" stroke-width="1.6"/>'+
+      '<circle cx="30" cy="30" r="11" fill="#e2aa63" stroke="#a96f33" stroke-width="1.4"/>'+
+      '<path d="M30 21.5 C35.5 25 35.5 32.5 30 38.5 C24.5 32.5 24.5 25 30 21.5 Z" fill="none" stroke="#a96f33" stroke-width="1.5"/>'+
+      '<path d="M30 37.5 C30 31.5 31.5 26.5 34.5 23.5" stroke="#a96f33" stroke-width="1.3" fill="none"/>';
+    if(label!==null&&label!==undefined)
+      b+='<circle class="skin-plate" cx="30" cy="30" r="15" fill="#f7e8c3" stroke="#8a5a1e"/>'+
+        skinNum(label,30,29.5,27,22,"#54330d");
+  }else if(skinId==="taiko"){
+    b='<circle cx="30" cy="30" r="28.5" fill="#d92b1f"/>'+
+      '<circle cx="30" cy="30" r="23.5" fill="#fdf6ea"/>'+
+      '<circle cx="24" cy="26.5" r="1.8" fill="#33302c"/>'+
+      '<circle cx="36" cy="26.5" r="1.8" fill="#33302c"/>'+
+      '<path d="M24.5 33.5 Q30 37.2 35.5 33.5" stroke="#33302c" stroke-width="1.7" fill="none" stroke-linecap="round"/>';
+    if(label!==null&&label!==undefined)
+      b+=skinNum(label,30,30,34,29,"#8f0e04");
+  }else if(skinId==="seagull"){
+    b='<circle cx="30" cy="30" r="28.5" fill="#fbfaf5"/>'+
+      '<circle cx="30" cy="30" r="28.5" fill="none" stroke="#b3aa99" stroke-width="1.6"/>'+
+      '<circle cx="30" cy="30" r="25.5" fill="none" stroke="#ddd6c4" stroke-width="1"/>'+
+      '<path d="M9.5 39.5 C19 34.5 29 42.5 50 35.5 M13.5 46.5 C23 42.5 33 48.5 48 43.5" stroke="#8f8a7c" stroke-width="1.6" fill="none" stroke-linecap="round"/>'+
+      '<path d="M21.5 52.5 l7.5 -4 l-5.5 4.2 l9.5 -3" stroke="#8f8a7c" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';
+    if(label!==null&&label!==undefined)
+      b+=skinNum(label,30,26,31,26,"#1f1c18");
+  }else if(skinId==="duck"){
+    /* 裏は後ろ姿: 後ろ頭と体（目・くちばしなし）で表と区別する。
+       「？」は体の上に大きく */
+    b='<circle cx="30" cy="30" r="28.5" fill="#bfe6f2"/>'+
+      '<circle cx="30" cy="30" r="28.5" fill="none" stroke="#7fb8cc" stroke-width="1.6"/>'+
+      '<path d="M8 49.5 Q15 46.5 22 49.5 M38 49.5 Q45 46.5 52 49.5" stroke="#ffffff" stroke-width="1.6" fill="none" opacity=".75" stroke-linecap="round"/>'+
+      '<ellipse cx="30" cy="41" rx="17" ry="12.5" fill="#ffc61a"/>'+
+      '<ellipse cx="13.2" cy="40" rx="3.2" ry="6.5" fill="#f5b915" transform="rotate(10 13.2 40)"/>'+
+      '<ellipse cx="46.8" cy="40" rx="3.2" ry="6.5" fill="#f5b915" transform="rotate(-10 46.8 40)"/>'+
+      '<ellipse cx="30" cy="43" rx="12.5" ry="8.5" fill="#ffd94d" opacity=".65"/>'+
+      '<circle cx="30" cy="20.5" r="12" fill="#ffc61a"/>'+
+      '<path d="M22.5 16 Q30 11 37.5 16" stroke="#e0a40c" stroke-width="1.5" fill="none" stroke-linecap="round"/>'+
+      '<ellipse cx="24" cy="13" rx="4.6" ry="3" fill="#ffd94d" opacity=".85" transform="rotate(-18 24 13)"/>';
+    if(label!==null&&label!==undefined)
+      b+=skinNum(label,30,43,33,27,"#4d2400",
+        "stroke:rgba(255,248,214,.95);stroke-width:3.8;paint-order:stroke;stroke-linejoin:round;");
+  }else if(skinId==="matryoshka"){
+    /* 裏: スカーフの後ろ姿。全面が赤いスカーフ（小花模様）で、
+       下端に結び目。「？」はスカーフの上にクリーム色で大きく */
+    b='<circle cx="30" cy="30" r="28.5" fill="#c0271b"/>'+
+      '<circle cx="30" cy="30" r="28.5" fill="none" stroke="#7c150d" stroke-width="1.6"/>'+
+      '<g fill="#fff"><circle cx="30" cy="5.2" r="1.7"/><circle cx="51.5" cy="17.6" r="1.7"/><circle cx="51.5" cy="42.4" r="1.7"/><circle cx="8.5" cy="42.4" r="1.7"/><circle cx="8.5" cy="17.6" r="1.7"/></g>'+
+      '<g fill="#f2b01e"><circle cx="30" cy="5.2" r=".85"/><circle cx="51.5" cy="17.6" r=".85"/><circle cx="51.5" cy="42.4" r=".85"/><circle cx="8.5" cy="42.4" r=".85"/><circle cx="8.5" cy="17.6" r=".85"/></g>'+
+      '<path d="M11 21 Q30 31 49 21 M11 41 Q30 31 49 41" stroke="#a01d12" stroke-width="1.4" fill="none" opacity=".7"/>'+
+      '<path d="M30 53 L25.5 50.3 L25.8 55.7 Z M30 53 L34.5 50.3 L34.2 55.7 Z" fill="#e0452a" stroke="#7c150d" stroke-width=".8" stroke-linejoin="round"/>'+
+      '<circle cx="30" cy="53" r="1.8" fill="#e0452a" stroke="#7c150d" stroke-width=".8"/>';
+    if(label!==null&&label!==undefined)
+      b+=skinNum(label,30,29,34,29,"#ffe9d2");
+  }else if(skinId==="samovar"){
+    /* 裏も真上から見たティーカップ（紅茶は少し濃い色） */
+    b='<circle cx="30" cy="30" r="28.5" fill="#efe8d5"/>'+
+      '<circle cx="30" cy="30" r="28.5" fill="none" stroke="#a08c5a" stroke-width="1.6"/>'+
+      '<circle cx="30" cy="30" r="25" fill="none" stroke="#cfc09c" stroke-width="1.2"/>'+
+      '<path d="M51.3 24.6 C54.9 27.2 54.9 32.8 51.3 35.4" fill="none" stroke="#a08c5a" stroke-width="2.2" stroke-linecap="round"/>'+
+      '<circle cx="30" cy="30" r="21.5" fill="#f3eee0" stroke="#8a7440" stroke-width="1.4"/>'+
+      '<circle cx="30" cy="30" r="18" fill="#6e350d"/>';
+    if(label!==null&&label!==undefined)
+      b+=skinNum(label,30,30,30,25,"#ffffff");
+  }else if(skinId==="ice"){
+    b='<circle cx="30" cy="30" r="28.5" fill="#c2e5f2"/>'+
+      '<circle cx="30" cy="30" r="28.5" fill="none" stroke="#7fb3cc" stroke-width="1.6"/>'+
+      '<circle cx="30" cy="30" r="24.8" fill="none" stroke="#9fd0e6" stroke-width="1.2"/>'+
+      snowflakeArt(30,30,19,"#ffffff",1.9)+
+      snowflakeArt(12.5,13.5,5.5,"#eaf7fc",1.1)+
+      snowflakeArt(47.5,46.5,5.5,"#eaf7fc",1.1);
+    if(label!==null&&label!==undefined)
+      b+=iceNum(label,30,30.5,30,25);
+  }else{ /* coin */
+    b='<circle cx="30" cy="30" r="28.5" fill="#f2b01e"/>'+
+      '<circle cx="30" cy="30" r="28.5" fill="none" stroke="#b57e10" stroke-width="1.6"/>'+
+      '<circle cx="30" cy="30" r="23.5" fill="none" stroke="#d99a12" stroke-width="1.6"/>'+
+      '<circle cx="30" cy="30" r="18.5" fill="#f6c445" stroke="#d99a12" stroke-width="1.2"/>'+
+      '<polygon points="30,22.2 32,27.7 37.9,27.9 33.2,31.5 34.9,37.2 30,33.9 25.1,37.2 26.8,31.5 22.1,27.9 28,27.7" fill="#e8a812" stroke="#b57e10" stroke-width="1" stroke-linejoin="round"/>';
+    if(label!==null&&label!==undefined)
+      b+='<circle class="skin-plate" cx="30" cy="30" r="15" fill="#f6c445" stroke="#b57e10"/>'+
+        skinNum(label,30,30.5,27,22,"#3d2700");
   }
   return b;
 }
@@ -14716,8 +14994,8 @@ function kegSVG(text,cls){
   var wait=cls==="wait";
   /* 未抽選の駒は裏（底）の絵に「？」を重ねる。数字・記号は
      どちらもSVG内のテキストとして1つだけ描く */
-  var inner=wait?skinBackArt(skinId,"?")
-    :skinFrontArt(skinId,String(text));
+  var inner=wait?skinBattleBackArt(skinId,"?")
+    :skinBattleFrontArt(skinId,String(text));
   return '<svg class="keg skin-keg skin-'+skinId+
     '" viewBox="0 0 60 60" aria-hidden="true" focusable="false">'+
     inner+"</svg>";
@@ -14728,7 +15006,14 @@ function kegBackSVG(){
   var skinId=currentSkinId();
   return '<svg class="keg skin-keg skin-'+skinId+
     '" viewBox="0 0 60 60" aria-hidden="true" focusable="false">'+
-    skinBackArt(skinId,null)+"</svg>";
+    skinBattleBackArt(skinId,null)+"</svg>";
+}
+/* 見本用の駒: バトル以外（ホームの飾りなど）は通常の形のまま */
+function kegSampleSVG(n){
+  var skinId=currentSkinId();
+  return '<svg class="keg skin-keg skin-'+skinId+
+    '" viewBox="0 0 60 60" aria-hidden="true" focusable="false">'+
+    skinFrontArt(skinId,String(n))+"</svg>";
 }
 /* 駒の側面: 真ん中が少し膨らんだ短い円筒に、横方向の溝が3本。
    上の楕円が端面。数字は側面には描かれない */
@@ -15561,8 +15846,8 @@ function publicRulesOverlayHTML(){
       '<p>背景と上辺の色は系統です（儲け=赤／課税=青／非課税=緑／妨害=紫／複合=橙）。</p>'+
       '<h3>逆転補正</h3>'+
       '<p>'+rub(CFG.comebackGap)+'以上差が開くと、負けている側に補正が付きます。サイコロの出目1↑（'+rub(CFG.comebackGap*2)+'以上差では2↑）、かける課税が増える、補充候補で強い段階（SR・SSR）が出やすくなる、の3つです。</p>'+
-      '<h3>ポイントと駒スキン</h3>'+
-      '<p>魔改造ロトの対戦が終わると<b>ポイント</b>が付きます。勝ちは50pt＋（ステージ番号−1）×10pt（ステージ1で50pt、ステージ6で100pt）、負け・引き分けは10ptです。列完成ではポイントは付きません。ポイントは端末に残ります。ホーム（または対戦中のメニュー）の<b>駒ショップ</b>で、駒の見た目（スキン）を買ったり切り替えたりできます。スキンは通常ロト・魔改造ロト・おみくじの駒すべてに適用されます。</p>'+
+      '<h3>駒スキン</h3>'+
+      '<p>魔改造ロトの対戦を<b>1戦終えるごとに</b>、勝敗に関係なく、駒の見た目（スキン）が1つ手に入ります。順番は決まっていて、氷の結晶→金貨→太鼓→かもめ→サモワール→アヒル→マトリョーシカの順に、未入手のものが解放されます。ホーム（または対戦中のメニュー）の<b>駒ショップ</b>で、所持しているスキンを切り替えられます（未入手のものも姿は見られます）。スキンは通常ロト・魔改造ロト・おみくじの駒すべてに適用されます。</p>'+
       '<h3>カード強化</h3>'+
       '<p>ステージに<b>勝つと</b>、結果画面で強化候補が3つ提示され、1つ選んで適用できます（見送りも可）。強化したカード種は、次以降の対戦であなたの手札・候補に出たときに性質が変わります（同じカード種の強化は1段階まで。相手のカードは変わりません）。強化は必ず代償とセットの性質変化で、金額が上がる代わりに発動条件が厳しくなる、非課税でなくなる代わりに金額が上がる、といった形だけです。強化後の効果が、他のどのカードとも「発動条件×種類×金額」で同一になることはありません。</p>'+
       '<h3>カード一覧</h3><ul>'+
@@ -16421,39 +16706,41 @@ function stageSwitchHTML(){
     "</div></div>";
 }
 var homeHTMLCache=null,homeHTMLKey=null;
-/* 駒ショップ: ポイントでスキンを買い、所持スキンを切り替える。
+/* 駒ショップ: 所持スキンを切り替える。全スキンの姿が見られ、
    ホームと対戦中メニューの両方から開ける（状態は共通） */
 function shopOverlayHTML(){
+  var remain=0;
   var items=SKINS.map(function(s){
     var owned=skinOwned(s.id), cur=skinState.current===s.id;
+    if(!owned)remain++;
     var btn=cur?'<span class="shop-state using">使用中</span>'
       :owned?'<button class="btn" data-act="shop-select" data-id="'+s.id+
         '">使う</button>'
-      :pointsBalance>=s.price
-        ?'<button class="btn primary" data-act="shop-buy" data-id="'+s.id+
-          '">'+s.price+"ptで買う</button>"
-        :'<button class="btn" disabled>'+s.price+"pt（あと"+
-          (s.price-pointsBalance)+"pt）</button>";
-    return '<div class="shop-item'+(cur?" current":"")+'">'+
+      :'<span class="shop-state locked">未入手</span>';
+    return '<div class="shop-item'+(cur?" current":"")+(owned?"":" locked")+'">'+
       '<span class="shop-thumbs">'+
       '<svg class="skin-thumb" viewBox="0 0 60 60" aria-hidden="true">'+
         skinFrontArt(s.id,null)+"</svg>"+
       '<svg class="skin-thumb back" viewBox="0 0 60 60" aria-hidden="true">'+
-        skinBackArt(s.id,null)+"</svg></span>"+
+        skinBackArt(s.id,null)+"</svg>"+
+      '<svg class="skin-thumb battle" viewBox="0 0 60 60" aria-hidden="true">'+
+        skinBattleFrontArt(s.id,"42")+"</svg></span>"+
       '<span class="shop-info"><span class="shop-name">'+esc(s.name)+
-      "</span><small>"+(owned?"所持済み":s.price+"pt")+"</small></span>"+
+      "</span><small>"+(owned?"所持済み":"あと"+remain+"戦で入手")+"</small></span>"+
       btn+"</div>";
   }).join("");
   return '<div class="overlay" role="dialog" aria-modal="true" '+
     'aria-label="駒ショップ">'+
     '<div class="sheet menu-sheet"><div class="sheet-head"><h2>駒ショップ</h2>'+
     '<button class="btn sheet-close" data-act="shop-close">閉じる</button></div>'+
-    '<div class="sheet-body"><p class="shop-balance">所持ポイント <b>'+
-    pointsBalance+'pt</b></p>'+
+    '<div class="sheet-body"><p class="shop-balance">所持スキン <b>'+
+    skinState.owned.length+"/"+SKINS.length+'種</b></p>'+
     '<div class="shop-list">'+items+"</div>"+
-    '<p class="shop-note">ポイントは魔改造ロトの対戦で貯まります'+
-    "（勝ち50〜100pt／負け・引き分け10pt）。スキンは通常ロト・魔改造ロト・おみくじの"+
-    "駒すべてに適用されます。</p></div>"+
+    '<p class="shop-note">魔改造ロトの対戦を1戦終えるごとに、勝敗に'+
+    "関係なく、新しい駒スキンがこの並びの順に1つずつ手に入ります"+
+    "（氷の結晶→金貨→太鼓→かもめ→サモワール→アヒル→マトリョーシカ）。"+
+    "スキンは通常ロト・魔改造ロト・おみくじの駒すべてに適用されます。"+
+    "見本は左から表・裏・対戦中の姿です。</p></div>"+
     '<div class="sheet-foot"><button class="btn" data-act="shop-close" '+
     'style="flex:none;padding:8px 26px">閉じる</button></div></div></div>';
 }
@@ -16534,7 +16821,7 @@ function homeHTML(){
       save.active,save.stageIndex].join("/"):"none")+
     (seMuted?"/semute":"/seon")+"/fin"+finishedMatches+
     "/stage"+clearedStageCount+"/hsel"+homeSelectedStage()+
-    "/pt"+pointsBalance+"/skin"+skinState.current+
+    "/skins"+skinState.owned.length+"/skin"+skinState.current+
     "/enh"+Object.keys(ownedEnhancements).length+
     (standalone?"/standalone":"")+
     (classicDrawn!==null?"/classic"+classicDrawn:"");
@@ -16542,8 +16829,8 @@ function homeHTML(){
   homeHTMLCache='<div class="home-screen"><main class="home-panel" '+
     'aria-label="スタート画面">'+
     '<div class="home-cloth" aria-hidden="true">'+
-    '<div class="home-kegs">'+kegSVG(42)+
-    kegSVG(7)+kegSVG(88)+"</div></div>"+
+    '<div class="home-kegs">'+kegSampleSVG(42)+
+    kegSampleSVG(7)+kegSampleSVG(88)+"</div></div>"+
     '<h1 class="home-title">'+
     '<span class="home-seagull" aria-hidden="true">'+
     '<svg viewBox="0 0 120 48" fill="none" aria-hidden="true">'+
@@ -16574,8 +16861,8 @@ function homeHTML(){
     "</div>"+
     '<button class="btn home-btn omikuji" data-act="home-omikuji">'+
     '<span class="home-label">おみくじ<small>ロシアのロト占い</small></span></button>'+
-    '<div class="home-points"><span class="home-points-label">ポイント</span>'+
-    '<span class="home-points-value">'+pointsBalance+'pt</span>'+
+    '<div class="home-points"><span class="home-points-label">駒スキン</span>'+
+    '<span class="home-points-value">'+skinState.owned.length+"/"+SKINS.length+'種</span>'+
     '<button class="btn home-shop-btn" data-act="home-shop">駒ショップ</button></div>'+
     '<div class="home-minor-row">'+
     '<button class="btn home-btn minor" data-act="home-tutorial">'+
@@ -16589,7 +16876,7 @@ function homeHTML(){
     "</nav>"+
     (standalone?"":'<p class="home-add-note">ホーム画面に追加できます'+
       '（Safariの共有ボタン →「ホーム画面に追加」）</p>')+
-    '<div class="home-version">v0.29.0</div>'+
+    '<div class="home-version">v0.30.0</div>'+
     '<div class="home-footer">'+
     '<a class="home-contact" href="https://forms.gle/dXEMHCRG3FUAVSfN7" '+
     'target="_blank" rel="noopener">バグ報告・お問い合わせ</a>'+
@@ -16687,7 +16974,7 @@ function overlayHTML(){
       '<button class="menu-item" data-act="menu-newgame"><span class="menu-label">ニューゲーム</span></button>'+
       '<button class="menu-item" data-act="open-tutorial"><span class="menu-label">チュートリアル</span></button>'+
       '<button class="menu-item" data-act="open-log"><span class="menu-label">ログ</span></button>'+
-      '<button class="menu-item" data-act="open-shop"><span class="menu-label">駒ショップ<small>ポイントで駒の見た目を買う・切り替える（残高 '+pointsBalance+'pt）</small></span></button>'+
+      '<button class="menu-item" data-act="open-shop"><span class="menu-label">駒ショップ<small>駒の見た目を切り替える（対戦を終えるごとに新しい駒が手に入る）</small></span></button>'+
       '<button class="menu-item" data-act="open-public-rules"><span class="menu-label">ルール<small>勝敗・ラウンドの流れ・置き方・コペイカ・課税・カード一覧</small></span></button>'+
       '<button class="menu-item" data-act="toggle-recommend" aria-pressed="'+recommendOn+'"><span class="menu-label">おすすめ・ヒント表示<small>取る駒・補充カードのおすすめは無料、置くマスのヒントはコペイカ'+CFG.focusRecommendCost+'枚で見る。OFFではボタンも出ずコストなし</small></span><span>'+(recommendOn?"ON":"OFF")+'</span></button>'+
       '<button class="menu-item" data-act="open-sound"><span class="menu-label">サウンド設定<small>効果音とBGMのオン・オフと音量を別々に設定する</small></span><span>›</span></button>'+
@@ -16731,7 +17018,7 @@ function overlayHTML(){
       /* ポイント内訳と強化候補は背が高いので、スクロールする
          .sheet-body の中に入れて、結果画面のボタンが画面外へ
          押し出されないようにする */
-      '<div class="sheet-body">'+pointsResultHTML()+
+      '<div class="sheet-body">'+skinResultHTML()+
       enhanceOfferHTML()+resultStatsHTML()+'</div>'+
       /* 勝利時だけ、結果をシェアする大きめの促しボタンを出す。
          負け・引き分けはフットの控えめなシェボタンだけ */
@@ -16990,7 +17277,6 @@ if(!IS_SIM){
       if(G){G.overlay="menu";render();}
       return;
     }
-    if(act==="shop-buy"){buySkin(el.getAttribute("data-id"));render();return;}
     if(act==="shop-select"){selectSkin(el.getAttribute("data-id"));render();return;}
     if(act==="tut-next"){tutorialNext();return;}
     if(act==="tut-back"){tutorialBack();return;}
