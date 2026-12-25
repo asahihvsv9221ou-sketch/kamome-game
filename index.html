@@ -5668,6 +5668,120 @@ button.cell.fillable.chosen .cell-badge.chosen{
   background-color:#fdfcf6;background-image:none;
   color:#1c1a17;
   font-family:Georgia,"Times New Roman",serif;font-weight:700}
+
+/* ===== ふつうのロトのマス罫線: 重ね方式をやめる（最終訂正） =====
+   スマホ実機でマスの線が途切れたり、隣のマスに隠れて四方を
+   囲めていなかった。原因は汎用マス指定（「隙間なし」の訂正
+   ブロック）の margin-right:-1px／margin-bottom:-1px で、
+   マス同士を1pxずつ重ねる方式が用紙デザインの上にも効いた
+   ままになっていたこと。重なった分だけ隣マスの白い地が
+   線の上に被さり、小数ピクセルの列幅では被さり方が列ごとに
+   ずれて線が消える。ふつうのロトのマスだけ重ねをやめ、
+   各マスの上辺・左辺の線＋グリッドの右辺・下辺の線で
+   四方を閉じる（隣と重ならないので線が隠れない）。
+   線の色・太さ（1pxの細い罫）と用紙の意匠は従来どおり。
+   魔改造ロト側のマスには触れない */
+.classic-grid .cl-cell{margin-right:0;margin-bottom:0}
+
+/* ===== 魔改造ロトのカードも用紙デザインにそろえる（最終指定） =====
+   ふつうのロトのカードと同じ、白い紙・二重の装飾枠・細い罫線・
+   黒い数字にする。テーマ（ライト／ダーク）によらず実物どおり
+   白い用紙にし、カード内の文字も紙の上で読める印刷色に固定する。
+   レア度（段階）の区別は従来どおり付けるが、色だけに頼らず
+   縁の模様でも分かるようにする:
+   ・N=グレーの細い二重線だけ（模様なし）
+   ・R=青の二重線＋内側に青い破線の帯
+   ・SR=紫の三重線（二重の内リング）
+   ・SSR=金の太い枠＋金の破線の帯＋外側の金のリング
+   系統（カテゴリ）の上辺の模様帯（::before）と左辺のミシン目
+   （::after）、段階チップの文字表示は従来どおり残す。
+   マスの状態表示（完全一致の金・割り当て済みの濃茶＋取り消し線・
+   仮置き・直近・置けるマスの枠など）は変えないため、地色を持つ
+   状態クラスは対象から外し、通常マスだけを白い紙にする */
+/* --- 用紙と二重枠（全段階共通の下地） --- */
+.card:not(.empty),.deal-big-card{
+  background-color:#fdfcf6;background-image:none;
+  border:1.5px solid #3f3b34;border-radius:2px;
+  color:#26231c;
+  box-shadow:
+    inset 0 0 0 5px #fdfcf6,
+    inset 0 0 0 6px rgba(38,36,32,.72),
+    0 2px 8px rgba(30,25,15,.28);
+}
+/* --- 段階ごとの縁: 色＋模様 --- */
+/* N: グレーの二重線だけ（模様なし） */
+.card.tier-n,.deal-big-card.tier-n{
+  border:1.5px solid #97917f;
+  box-shadow:
+    inset 0 0 0 5px #fdfcf6,
+    inset 0 0 0 6px rgba(120,114,98,.55),
+    0 2px 8px rgba(30,25,15,.28);
+}
+/* R: 青の二重線＋内側に青い破線の帯 */
+.card.tier-r,.deal-big-card.tier-r{
+  background-color:#fdfcf6;
+  background-image:
+    repeating-linear-gradient(90deg,rgba(47,111,159,.65) 0 3px,transparent 3px 6px),
+    repeating-linear-gradient(90deg,rgba(47,111,159,.65) 0 3px,transparent 3px 6px),
+    repeating-linear-gradient(0deg,rgba(47,111,159,.65) 0 3px,transparent 3px 6px),
+    repeating-linear-gradient(0deg,rgba(47,111,159,.65) 0 3px,transparent 3px 6px);
+  background-size:100% 3px,100% 3px,3px 100%,3px 100%;
+  background-position:0 2px,0 calc(100% - 2px),2px 0,calc(100% - 2px) 0;
+  background-repeat:repeat-x,repeat-x,repeat-y,repeat-y;
+  border:2px solid #2f6f9f;
+  box-shadow:
+    inset 0 0 0 5px #fdfcf6,
+    inset 0 0 0 6px rgba(47,111,159,.7),
+    0 2px 8px rgba(30,25,15,.28);
+}
+/* SR: 紫の三重線（内リングを2本にする） */
+.card.tier-sr,.deal-big-card.tier-sr{
+  background-color:#fdfcf6;background-image:none;
+  border:2px solid #8e44ad;
+  box-shadow:
+    inset 0 0 0 5px #fdfcf6,
+    inset 0 0 0 6px rgba(142,68,173,.7),
+    inset 0 0 0 8px #fdfcf6,
+    inset 0 0 0 9px rgba(142,68,173,.55),
+    0 2px 8px rgba(30,25,15,.28);
+}
+/* SSR: 金の太い枠＋金の破線の帯＋外側の金のリング */
+.card.tier-ssr,.deal-big-card.tier-ssr{
+  background-color:#fdfcf6;
+  background-image:
+    repeating-linear-gradient(90deg,rgba(176,138,62,.8) 0 3px,transparent 3px 6px),
+    repeating-linear-gradient(90deg,rgba(176,138,62,.8) 0 3px,transparent 3px 6px),
+    repeating-linear-gradient(0deg,rgba(176,138,62,.8) 0 3px,transparent 3px 6px),
+    repeating-linear-gradient(0deg,rgba(176,138,62,.8) 0 3px,transparent 3px 6px);
+  background-size:100% 3px,100% 3px,3px 100%,3px 100%;
+  background-position:0 2px,0 calc(100% - 2px),2px 0,calc(100% - 2px) 0;
+  background-repeat:repeat-x,repeat-x,repeat-y,repeat-y;
+  border:2.5px solid #c98a12;
+  outline:1.5px solid rgba(201,138,18,.65);outline-offset:2px;
+  box-shadow:
+    inset 0 0 0 5px #fdfcf6,
+    inset 0 0 0 6px rgba(176,138,62,.8),
+    0 2px 8px rgba(30,25,15,.28);
+}
+/* --- 紙の上で読める文字色に固定（テーマ色の文字は白紙では読めない） --- */
+.card .effect,.deal-big-card .big-card-effect{color:#4a463c}
+.card .progress,.deal-big-card .progress{color:#6d675a}
+.card .tier-chip.tier-n,.deal-big-card .tier-chip.tier-n{color:#4a463c}
+.card .effect-btn{background:#f3efe2;border-color:#b9b2a0;color:#26231c}
+/* --- 通常マス: 白い紙・細い罫線・黒い数字（ふつうのロトと同じ） ---
+   地色や印を持つ状態クラス（埋まった・仮置き・直近・置ける・
+   脅威・一致の印など）は :not で外し、従来の表示をそのまま残す */
+.card .grid .cell:not(.filled):not(.pending):not(.last):not(.fillable):not(.threat):not(.no-fill):not(.chosen-mark):not(.exact-mark):not(.match-ones):not(.match-tens):not(.match-exact),
+.card .hand-grid .cell:not(.filled):not(.pending):not(.last):not(.fillable):not(.threat):not(.no-fill):not(.chosen-mark):not(.exact-mark):not(.match-ones):not(.match-tens):not(.match-exact),
+.deal-big-card .big-num-chip:not(.filled){
+  background-color:#fdfcf6;background-image:none;
+  border-color:#8f8a7d;color:#1c1a17;
+  font-family:Georgia,"Times New Roman",serif;font-weight:700}
+/* 置けるマス（ボタン）も地は白い紙にする。枠の色（緑・金の
+   完全一致・紫の破線）は従来どおり残す */
+.card .grid button.cell.fillable:not(.exact):not(.chosen),
+.card .hand-grid button.cell.fillable:not(.exact):not(.chosen){
+  background-color:#fdfcf6;color:#1c1a17}
 </style>
 </head>
 <body>
@@ -6953,11 +7067,143 @@ function bgmStop(){
   /* 鳴らす音はどれも0.3秒以内に減衰するので、止めれば自然に消える */
 }
 /* ホーム表示中・BGM ON・タップ済み・画面が見えている、の全部が
-   そろったときだけ鳴らす。画面遷移のたびに render から呼ばれる */
+   そろったときだけ鳴らす。画面遷移のたびに render から呼ばれる。
+   魔改造ロトの対戦画面では対戦BGM（下の「My Song 45」）に切り替え、
+   ホームに戻るとホームBGMに戻す。通常ロトの画面ではどちらも鳴らさない */
 function bgmSync(){
   var want=(typeof homeOpen!=="undefined")&&homeOpen&&!bgmMuted&&
     bgmUnlocked&&document.visibilityState!=="hidden";
   if(want)bgmStart(); else bgmStop();
+  var inBattle=(typeof homeOpen!=="undefined")&&!homeOpen&&
+    !(typeof classicOpen!=="undefined"&&classicOpen)&&
+    !bgmMuted&&bgmUnlocked&&document.visibilityState!=="hidden";
+  if(!inBattle){
+    bbgmArmAt=0;
+    if(bbgmWakeTimer){clearTimeout(bbgmWakeTimer);bbgmWakeTimer=null;}
+    bbgmStop();
+    return;
+  }
+  /* 対戦BGMは入ってすぐには鳴らさない。対戦画面に入ってから
+     BBGM_DELAY_MS が経ち、かつステージ紹介ポップアップが
+     閉じられてから鳴り始める（スタート音や導入の演出に
+     被さらないようにする）。途中でホーム等へ戻ったら数え直し */
+  if(bbgmStarted)return;
+  var introUp=(typeof G!=="undefined"&&G&&G.stageIntroPending);
+  /* 紹介ポップアップが出ている間は数え直し続ける。つまり
+     遅延は「ポップアップが閉じてから」数え、閉じるタップで
+     鳴るスタート音（stage-intro-close の seStart）と
+     BGM が同じ瞬間に重ならないようにする */
+  if(introUp||!bbgmArmAt)bbgmArmAt=Date.now();
+  var waited=Date.now()-bbgmArmAt;
+  if(!introUp&&waited>=BBGM_DELAY_MS){bbgmStart();return;}
+  if(!bbgmWakeTimer){
+    var rest=introUp?400:Math.max(0,BBGM_DELAY_MS-waited);
+    bbgmWakeTimer=setTimeout(function(){
+      bbgmWakeTimer=null;bgmSync();
+    },rest+30);
+  }
+}
+/* ===== 対戦BGM: ユーザーの自作曲「My Song 45」のパーカッションを、
+   元の音源の実測パターンをもとに Web Audio で合成してループ
+   再生する（グロッケンシュピールは外し、パーカッションのみ）。
+   80 BPM・4/4・8小節ループ。16分音符グリッドで全128ステップ
+   （1ステップ=0.1875秒、1周24秒）。鳴らすのは魔改造ロトの
+   対戦画面だけ。オン・オフと音量はホームBGMと同じサウンド設定
+   （bgmMuted／bgmVolume／bgmGain）をそのまま使う。
+   鳴り始めは対戦画面に入ってすぐではなく、対戦の導入
+   （ステージ紹介ポップアップを閉じたあと＋少しの間）が済んで
+   からにする。スタートボタンの効果音がBGMに被さらないように
+   するためでもある ===== */
+var BBGM_STEP_DUR=60/80/4; /* 16分音符1ステップの長さ（秒） */
+var BBGM_DELAY_MS=2600; /* 対戦画面に入ってから鳴り始めるまでの間 */
+var bbgmTimer=null,bbgmStarted=false,bbgmStep=0,bbgmNextTime=0;
+var bbgmArmAt=0,bbgmWakeTimer=null;
+/* パーカッション用のノイズ（ホームBGMと別に用意する） */
+var bbgmNoiseBuf=null;
+function bbgmNoise(){
+  var ctx=seCtx;
+  if(!bbgmNoiseBuf){
+    bbgmNoiseBuf=ctx.createBuffer(1,ctx.sampleRate*0.1,ctx.sampleRate);
+    var d=bbgmNoiseBuf.getChannelData(0);
+    for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  }
+  var src=ctx.createBufferSource(); src.buffer=bbgmNoiseBuf;
+  return src;
+}
+/* ヒット: スナップ風の短いノイズの粒（実測パターンの表の打点） */
+function bbgmSnap(t){
+  var ctx=seCtx,src=bbgmNoise();
+  var bp=ctx.createBiquadFilter(); bp.type="bandpass";
+  bp.frequency.value=1900; bp.Q.value=1.1;
+  var g=ctx.createGain();
+  g.gain.setValueAtTime(0.0001,t);
+  g.gain.exponentialRampToValueAtTime(0.11,t+0.004);
+  g.gain.exponentialRampToValueAtTime(0.001,t+0.05);
+  src.connect(bp); bp.connect(g); g.connect(bgmGain);
+  src.start(t); src.stop(t+0.07);
+}
+/* 弱い刻み: 低いサイン波の短い粒（実測パターンの裏の打点） */
+function bbgmLowTick(t){
+  var ctx=seCtx;
+  var osc=ctx.createOscillator(); osc.type="sine";
+  osc.frequency.setValueAtTime(190,t);
+  osc.frequency.exponentialRampToValueAtTime(120,t+0.07);
+  var g=ctx.createGain();
+  g.gain.setValueAtTime(0.0001,t);
+  g.gain.exponentialRampToValueAtTime(0.07,t+0.006);
+  g.gain.exponentialRampToValueAtTime(0.001,t+0.09);
+  osc.connect(g); g.connect(bgmGain);
+  osc.start(t); osc.stop(t+0.11);
+}
+/* 1ステップぶんの予約。step は 0〜127（16分音符グリッド。
+   小節=step/16、小節内の位置=step%16）。パターンは元の音源の
+   実測（2小節サイクル）:
+   ・奇数小節（1・3・5・7）: 0と1（組）、8と9（組）にヒット。
+     2・6・14 に弱い刻み
+   ・偶数小節（2・4・6）: 1・6・11・14 にヒット
+   ・小節8: 1・9 にヒット
+   均等な8分音符のシェイカーは入れない（食い気味の不均等な
+   パターンが元の曲の刻み） */
+function bbgmScheduleStep(step,t){
+  var bar=Math.floor(step/16),off=step%16;
+  if(bar===7){
+    if(off===1||off===9)bbgmSnap(t);
+  }else if(bar%2===0){
+    if(off===0||off===1||off===8||off===9)bbgmSnap(t);
+    if(off===2||off===6||off===14)bbgmLowTick(t);
+  }else{
+    if(off===1||off===6||off===11||off===14)bbgmSnap(t);
+  }
+}
+function bbgmTick(){
+  if(!bbgmStarted||!seCtx)return;
+  if(seCtx.state!=="running"){
+    bgmResume();
+    bbgmNextTime=seCtx.currentTime+0.06;
+    return;
+  }
+  while(bbgmNextTime<seCtx.currentTime+0.3){
+    bbgmScheduleStep(bbgmStep,bbgmNextTime);
+    bbgmNextTime+=BBGM_STEP_DUR;
+    bbgmStep=(bbgmStep+1)%128;
+  }
+}
+function bbgmStart(){
+  if(bgmMuted||IS_SIM)return;
+  if(!audioCtxEnsure())return;
+  if(!bgmEnsureGain())return;
+  bgmResume();
+  if(bbgmStarted)return;
+  bbgmStarted=true;
+  bbgmStep=0;
+  bbgmNextTime=seCtx.currentTime+0.06;
+  bbgmTimer=setInterval(bbgmTick,90);
+  bbgmTick();
+}
+function bbgmStop(){
+  if(bbgmTimer){clearInterval(bbgmTimer);bbgmTimer=null;}
+  bbgmStarted=false;
+  bbgmStep=0;
 }
 /* 相手の名前: 『かもめ』最終場（第四幕の終わり、ロトのあとの
    場面）にいる人物から、対戦ごとにランダムで選ぶ。最終場にいるのは
@@ -14973,7 +15219,7 @@ function classicHTML(){
     controls='<button class="btn primary classic-draw" data-act="classic-draw"'+
       (classic.pending?" disabled":"")+">"+
       (classic.pending?"数字をタップして閉じる":"袋から引く")+
-      "<small>袋に残り"+classic.bag.length+"個</small></button>"+
+      "<small>"+classic.bag.length+"</small></button>"+
       '<button class="btn classic-auto" data-act="classic-auto" aria-pressed="'+
       classic.auto+'">自動で引く<small>'+(classic.auto?"ON":"OFF")+"</small></button>";
   }
@@ -14996,15 +15242,15 @@ function classicHTML(){
     (classic.current===null?"":classic.current+"番")+"</div>"+
     (classic.current===null?"":classicCallHTML(classic.current))+
     '<p class="classic-message" aria-live="polite">'+esc(classic.message)+"</p>"+
-    '<div class="classic-counts">引いた駒 '+classic.drawn.length+
-    "個／袋に残り"+classic.bag.length+"個</div>"+
+    '<div class="classic-counts">'+classic.drawn.length+
+    "/"+(classic.drawn.length+classic.bag.length)+"</div>"+
     "</div></div>"+
     classicCardHTML("player","あなた",classic.player)+
     '<div class="classic-history" aria-label="引いた駒'+
     (classic.drawn.length?"（直近5個）"+classic.drawn.slice(-5).map(
       function(n){var c=classicCallName(n);
         return n+(c?"（"+c+"）":"");}).join("・"):"")+'">'+
-    '<span class="classic-history-label">引いた駒</span>'+chips+historyToggle+"</div>"+
+    chips+historyToggle+"</div>"+
     olderBlock+
     "</div>"+
     '<div class="classic-controls">'+controls+"</div>"+
