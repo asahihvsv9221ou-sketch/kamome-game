@@ -5840,6 +5840,44 @@ button.cell.fillable.chosen .cell-badge.chosen{
 .deal-choice .deal-big-card{height:100%}
 .refill-choice .card{height:100%}
 .deal-big-card .big-card-nums{flex:1}
+
+/* ===== 用紙枠と内容の干渉を解く（最終訂正） =====
+   実機で (1)数字グリッドの罫線が消える箇所がある (2)グリッドや
+   文字・ボタンがカード外側の枠・装飾帯に重なる、という崩れが
+   出ていた。原因は2つ:
+   (a) マスの margin-right:-1px／margin-bottom:-1px（重ね方式）が
+       用紙デザインの上にも効いたままで、隣マスの白い地が罫線の
+       上に被さり、小数ピクセルの列幅では列ごとに被さり方が
+       ずれて線が消えていた（ふつうのロトで直したのと同じ原因。
+       そちらと同じく重ねをやめ、各マスの上辺・左辺の線＋
+       グリッド側の右辺・下辺の線で四方を閉じる）
+   (b) カードの padding（5〜7px）が、枠の装飾が届く範囲
+       （二重リングは内側9pxまで、上辺の模様帯は下端約9.5pxまで、
+       左辺のミシン目は幅7px）より小さく、内容が装飾の上に
+       乗っていた。padding を装飾の外側まで広げ、見出しの
+       追加余白は外して、名前・効果文・効果ボタン・グリッド・
+       フッターの全内容を枠の内側に収める */
+/* --- (b) 内容は枠の内側に: 余白を装飾の届く範囲より広く --- */
+.card:not(.empty),.cards .card:not(.empty),
+.screen.p3 .cards .card:not(.empty),
+.choice .card:not(.empty),.refill-choice .card:not(.empty){
+  padding:12px 13px 11px}
+.cards.enemy .card:not(.empty){padding:10px 11px 9px}
+.card .card-head{padding-top:0;padding-left:0}
+.cards.enemy .card-head{padding-top:0}
+/* --- (a) グリッドの罫: 重ね方式をやめ、四方を閉じる --- */
+.card .grid .cell,.card .hand-grid .cell{
+  margin-right:0;margin-bottom:0}
+.card .grid .cell:not(.fillable),.card .hand-grid .cell:not(.fillable){
+  border-width:1px 0 0 1px;border-style:solid}
+.card .grid,.card .hand-grid{
+  border-right:1px solid #8f8a7d;border-bottom:1px solid #8f8a7d}
+/* 配布カードの数字チップも同じ方式にそろえる */
+.big-num-row .big-num-chip{
+  margin-right:0;margin-bottom:0;
+  border-width:1px 0 0 1px;border-style:solid}
+.big-num-row{border-right:1px solid #8f8a7d}
+.big-card-nums{border-bottom:1px solid #8f8a7d}
 </style>
 </head>
 <body>
