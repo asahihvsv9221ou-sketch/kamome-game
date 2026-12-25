@@ -3752,6 +3752,8 @@ body{background-image:linear-gradient(var(--veil-bg),var(--veil-bg)),var(--tex-w
   line-height:1.55}
 .omikuji-calc{font-size:12px;font-weight:700;color:var(--sub);
   font-variant-numeric:tabular-nums}
+.omikuji-daily-note{margin-top:6px;font-size:12px;font-weight:700;
+  color:var(--sub);line-height:1.5}
 .omikuji-history{display:flex;flex-wrap:wrap;gap:5px;align-items:center;
   justify-content:center;margin-top:9px}
 .omikuji-draw-btn{width:100%;min-height:56px;font-size:17px;
@@ -8616,8 +8618,9 @@ var homeOpen=!IS_SIM, homeConfirm=false, homeOmikuji=false, homeShop=false, home
 /* ホームで選んだステージ（開始確認を挟む場合に保持する） */
 var homeStagePending=null;
 var homeFocusPending=!IS_SIM, tutorialAfterDeal=false;
-/* おみくじ（おまけ）の状態。対戦・保存とは別で、履歴は開いている
-   間だけ残る（保存しない） */
+/* おみくじ（おまけ）の状態。1日1回だけ引ける。当日引いた結果は
+   端末に保存し（OMIKUJI_DAILY_KEY）、その日は開き直しても同じ結果を
+   表示し続けて引き直しはできない。日付が変わればまた引ける */
 var omikuji={phase:"ready",num:null,history:[]};
 var omikujiTimer=null, omikujiFocusPending=false;
 /* 普通のロト（魔改造前のもとのロシア式ロト）の状態。魔改造版の
@@ -15525,7 +15528,7 @@ function publicRulesOverlayHTML(){
       '<p>ホームの「ロシアンロト」は、ロシアの伝統的な遊びで、魔改造前のもとのロシア式ロトです。1〜90の木の小樽駒を布袋から1個ずつ引き、カード（3列×9マス・各列5個・計15個）の同じ数字をタップで閉じます。1列全部閉じたら小さな勝ち、15個全部閉じたら勝ちで、お金・カード効果・コペイカ・課税はありません。番号の通称（11＝ドラムスティック、90＝おじいさんなど）はロシアンロトとおみくじに出ます（魔改造版には出ません）。</p>'+
       '<p>相手の名前は「相手」の横にロシア語で出ます（お金メーターは「相手」のままです）。対戦ごとに変わります。</p>'+
       '<h3>おみくじ</h3>'+
-      '<p>ホームの「おみくじ」はおまけで、ロシアのロト占い（гадание на лото）を元にしています。袋から駒を1個引き、数字の各位を足して一桁にして占います。1・7・8・11・19・21・44・50・60・69・77・80・88・90は足さずに、特別な数字としてそのまま占います。引いた駒の番号と通称、短い占いの言葉が出ます。対戦には影響しません。</p>'+
+      '<p>ホームの「おみくじ」はおまけで、ロシアのロト占い（гадание на лото）を元にしています。袋から駒を1個引き、数字の各位を足して一桁にして占います。1・7・8・11・19・21・44・50・60・69・77・80・88・90は足さずに、特別な数字としてそのまま占います。引いた駒の番号と通称、短い占いの言葉が出ます。1日1回だけ引けて、引いた結果は端末に保存されてその日ずっと表示されます。日付が変わるとまた引けます。対戦には影響しません。</p>'+
       '</div></div>'+
       '<div class="sheet-foot"><button class="btn" data-act="close-overlay" style="flex:none;padding:8px 26px">閉じる</button></div></div></div>';
 }
@@ -16117,6 +16120,8 @@ window.addEventListener("resize",function(){
 });
 
 /* ===== おみくじ（おまけ） =====
+   1日1回だけ引ける。引いた日付と番号は端末に保存し、その日は
+   結果を表示し続けて引き直しできない。日付が変わればまた引ける。
    ロシアのロト占い（гадание на лото）を元にした形。袋から駒を
    1個引き、数字の各位を足して一桁にして占う。ただし
    1・7・8・11・19・21・44・50・60・69・77・80・88・90は
@@ -16171,7 +16176,49 @@ function omikujiCalcText(num){
   }
   return steps.join(" → ")+" で占う";
 }
+/* 1日1回の保存: 引いた日付（端末のローカル日付）と番号を端末に残す */
+var OMIKUJI_DAILY_KEY="loto-omikuji-daily-v1";
+function omikujiToday(){
+  var d=new Date();
+  var m=d.getMonth()+1,day=d.getDate();
+  return d.getFullYear()+"-"+(m<10?"0":"")+m+"-"+(day<10?"0":"")+day;
+}
+function loadOmikujiDaily(){
+  try{
+    var raw=localStorage.getItem(OMIKUJI_DAILY_KEY);
+    if(!raw)return null;
+    var d=JSON.parse(raw);
+    if(!d||typeof d.date!=="string"||
+       typeof d.num!=="number"||d.num<1||d.num>90)return null;
+    return d;
+  }catch(e){return null;}
+}
+function saveOmikujiDaily(num){
+  try{
+    localStorage.setItem(OMIKUJI_DAILY_KEY,
+      JSON.stringify({date:omikujiToday(),num:num}));
+  }catch(e){}
+}
+/* 保存と現在の状態をそろえる: 今日引いた分があれば結果表示にし、
+   日付が変わっていたら引ける状態に戻す。揺らしている最中は触らない */
+function syncOmikujiDaily(){
+  if(omikuji.phase==="shaking")return;
+  var saved=loadOmikujiDaily();
+  if(saved&&saved.date===omikujiToday()){
+    omikuji.num=saved.num;
+    omikuji.phase="revealed";
+    omikuji.history=[saved.num];
+  }else if(omikuji.phase==="revealed"){
+    omikuji.phase="ready";
+    omikuji.num=null;
+    omikuji.history=[];
+  }else if(saved){
+    omikuji.num=null;
+    omikuji.history=[];
+  }
+}
 function openOmikuji(){
+  syncOmikujiDaily();
   homeOmikuji=true;
   omikujiFocusPending=true;
   render();
@@ -16185,7 +16232,8 @@ function closeOmikuji(){
   if(btn&&btn.focus)btn.focus({preventScroll:true});
 }
 function drawOmikuji(){
-  if(omikuji.phase==="shaking")return;
+  syncOmikujiDaily();
+  if(omikuji.phase!=="ready")return;
   omikuji.num=1+Math.floor(Math.random()*90);
   omikuji.phase="shaking";
   seDraw();
@@ -16196,12 +16244,14 @@ function drawOmikuji(){
     omikujiTimer=null;
     omikuji.phase="revealed";
     seReveal();
-    omikuji.history.push(omikuji.num);
+    saveOmikujiDaily(omikuji.num);
+    omikuji.history=[omikuji.num];
     omikujiFocusPending=true;
     render();
   },reduced?60:950);
 }
 function omikujiOverlayHTML(){
+  syncOmikujiDaily();
   var phase=omikuji.phase,num=omikuji.num;
   var stageCls=phase==="shaking"?"spinning":
     phase==="revealed"?"revealed":"pre";
@@ -16219,7 +16269,8 @@ function omikujiOverlayHTML(){
       esc(fortune[0])+
       (special?'<span class="omikuji-special-chip">特別な数字</span>':"")+
       '</div><p class="omikuji-phrase">'+esc(fortune[1])+"</p></div>"+
-      '<div class="omikuji-calc">'+esc(omikujiCalcText(num))+"</div>";
+      '<div class="omikuji-calc">'+esc(omikujiCalcText(num))+"</div>"+
+      '<div class="omikuji-daily-note">今日のおみくじです。日付が変わるとまた引けます。</div>';
   }else if(phase==="shaking"){
     result='<p class="omikuji-wait">袋を揺らしている…</p>';
   }else{
@@ -16246,7 +16297,7 @@ function omikujiOverlayHTML(){
     '<div class="sheet-body">'+
     '<p class="omikuji-intro">ロシアのロト占い <span class="ru" lang="ru">'+
     "гадание на лото</span> を元にしたおまけ。袋から駒を1個引き、"+
-    "各位を足して一桁にする。特別な数字は足さずそのまま。</p>"+
+    "各位を足して一桁にする。特別な数字は足さずそのまま。1日1回だけ。</p>"+
     '<div class="draw-stage omikuji-stage '+stageCls+'" aria-hidden="true">'+
     bagSVG()+'<div class="draw-ball">'+
     (phase==="revealed"&&num!==null?kegSVG(num):kegSVG("?","wait"))+
@@ -16255,9 +16306,9 @@ function omikujiOverlayHTML(){
     history+
     "</div>"+
     '<div class="sheet-foot"><button class="btn primary omikuji-draw-btn" '+
-    'data-act="omikuji-draw"'+(phase==="shaking"?" disabled":"")+">"+
+    'data-act="omikuji-draw"'+(phase!=="ready"?" disabled":"")+">"+
     (phase==="shaking"?"袋を揺らしている…":
-     phase==="revealed"?"もう一度引く":"駒を引く")+
+     phase==="revealed"?"今日はもう引けません":"駒を引く")+
     "</button></div></div></div>";
 }
 
@@ -16708,7 +16759,7 @@ function render(){
     }
     if(homeOmikuji&&omikujiFocusPending){
       omikujiFocusPending=false;
-      var omiBtn=document.querySelector(omikuji.phase==="shaking"
+      var omiBtn=document.querySelector(omikuji.phase!=="ready"
         ?'.omikuji-sheet [data-act="omikuji-close"]'
         :'[data-act="omikuji-draw"]');
       if(omiBtn&&omiBtn.focus)omiBtn.focus({preventScroll:true});
