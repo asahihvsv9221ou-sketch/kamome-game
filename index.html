@@ -36,7 +36,14 @@
   --band-a:#f0e7d2; --band-b:#e0d0ab; --band-line:#c4b184;
   --shadow:0 2px 10px rgba(60,50,20,.14);
   --bottombar:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
-  --usable:calc(100dvh - var(--bottombar));
+  /* 上端の空け幅: iPhoneのフル画面（ホーム画面アプリ等）では画面の
+     上端にiOSのすりガラス状フェードが被さり、相手ヘッダーがボケて
+     見える（実機スクショで上端から約80ptがフェード範囲と測定）。
+     セーフエリア分＋フェードの尾（最大34px）を空け、ホスト側で
+     セーフエリアが返らない場合でも最低34pxは空けて、1行目の内容が
+     フェードの下に来ないようにする */
+  --topbar:max(34px,calc(env(safe-area-inset-top,0px) + min(env(safe-area-inset-top,0px),34px)));
+  --usable:calc(100dvh - var(--bottombar) - var(--topbar));
 }
 @media (prefers-color-scheme: dark){
   :root{
@@ -59,7 +66,7 @@ button{font:inherit;cursor:pointer;color:inherit}
 h2,.maru{font-family:"Zen Maru Gothic",sans-serif}
 #app{height:100dvh}
 .screen{height:100%;max-width:1080px;margin:0 auto;
-  padding:6px 8px calc(6px + var(--bottombar));
+  padding:calc(6px + var(--topbar)) 8px calc(6px + var(--bottombar));
   display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:6px;
   container-type:size}
 
@@ -760,7 +767,7 @@ button.cell.fillable.tens{border:2px dashed var(--purple)}
   }
 /* ===== スマホ縦画面（iPhone基準）: 一画面・大きい数字とボタン ===== */
 @media (max-width:640px){
-  .screen{padding:6px 8px calc(6px + var(--bottombar));gap:6px}
+  .screen{padding:calc(6px + var(--topbar)) 8px calc(6px + var(--bottombar));gap:6px}
   /* 上段: 相手＋メニュー */
   .enemy-head-row{min-height:34px;gap:6px;margin-bottom:3px;flex-wrap:nowrap}
   .enemy-head-row .actor-name{font-size:15px}
