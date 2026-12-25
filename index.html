@@ -2976,7 +2976,8 @@ button.cell.fillable.exact{border:2.5px solid var(--gold)}
 .cards.enemy .cell.intent-row{outline:2.5px solid var(--accent);
   background:var(--gold-bg);
   box-shadow:inset 0 0 0 2px var(--gold)}
-/* 残り駒が相手の予定に入っている間、自分のコペイカボタンは使えない */
+/* 残り駒が相手の予定に入っていて、1000₽以上勝っている時だけ
+   自分のコペイカボタンは使えない（それ以外は先に取れる） */
 .focus-act.reserved{opacity:.55}
 @media (max-width:640px){
   .intent-strip{font-size:11px;padding:3px 6px;margin-top:4px;gap:3px 4px}
@@ -3875,6 +3876,7 @@ button.cl-cell:disabled{cursor:default}
   background:var(--accent);color:#fff;font-size:9px;font-weight:900;
   line-height:1.5;padding:0 6px;border-radius:999px;white-space:nowrap;
   pointer-events:none}
+.focus-tag.stealable{background:var(--good)}
 .focusbar .rec-act{flex:1.02}
 .focusbar .shield-act,.focusbar.has-rec .shield-act{flex:1.42}
 .focusbar .left-act,.focusbar.has-rec .left-act{flex:.74}
@@ -9181,10 +9183,14 @@ function loadGame(){
         ensureEnemyPlan(false);
       /* 相手の番の旧保存は、再開時に残りの駒から予定を決める */
     }
-    if(G.enemyPlan&&G.phase==="player"&&planReservedLeftover()&&
+    if(G.enemyPlan&&G.phase==="player"&&planBlocksLeftover()&&
        G.choice.focusLeftover){
-      /* 予定と食い違う選択が残っていたら、残り駒の選択だけ戻す */
+      /* 1000₽以上勝っていて予定と食い違う選択が残っていたら戻す */
       untakeLeftoverChoice();
+    }else if(G.enemyPlan&&G.phase==="player"&&
+       G.choice.focusLeftover&&canStealReservedLeftover()){
+      /* 差が1000₽未満なら、先取りした選択に合わせて相手の予定を取り消す */
+      cancelEnemyLeftoverPlan();
     }
     /* v5保存の移行: ストック破壊・保持不可の効果は発生させず、
        ストックに触れるログ行も残さない。保持の選択は sanitizeChoice で
@@ -11185,7 +11191,7 @@ function sanitizeChoice(raw){
       G.draft.leftoverTakenBy=null;
     }
   }
-  else if(raw.focusLeftover&&!planReservedLeftover()&&
+  else if(raw.focusLeftover&&!planBlocksLeftover()&&
      G.player.focus>=CFG.focusCost&&G.draft&&
      G.draft.leftoverTakenBy==="player"&&
      ownPickIndices("player").indexOf(G.draft.leftover)>=0)
@@ -11268,6 +11274,10 @@ function applyAction(actor,action){
         G.draft.picks[actor.key].push(leftIdx);
       G.draft.leftoverTakenBy=actor.key;
     }
+    /* あなたが相手の予定の残り駒を先に取ったら、相手のその予定は
+       取り消し（相手はコペイカを消費しない）。選択時に取り消し済み
+       なら何もしない */
+    if(actor.key==="player")cancelEnemyLeftoverPlan();
     var focusSentenceId=beginSentence(who,null,"コペイカ"+CFG.focusCost+"枚を消費"+
       " 残り駒"+(leftIdx!==null&&leftIdx!==undefined?G.roundDraws[leftIdx]:"")+"を取る");
     recordDelta(focusSentenceId,actor.key,"focus",-CFG.focusCost);
@@ -11385,8 +11395,9 @@ function decideFocus(actor,allowLeftover,remaining){
     actor.shield<CFG.shieldMax&&!actor.focusShieldUsedTurn;
   var opp=foe(actor);
   if(!remaining)remaining=ownPickIndices(actor.key);
-  /* 残り駒が相手の予定に入っていたら、あなたは取れない */
-  if(actor.key==="player"&&planReservedLeftover())allowLeftover=false;
+  /* 残り駒が相手の予定に入っていても、1000₽以上勝っている時だけ取れない。
+     それ以外は先手のあなたが先に取れる */
+  if(actor.key==="player"&&planBlocksLeftover())allowLeftover=false;
   /* 予定が見えている側（シミュレーションのあなた側AI）だけが使う、
      相手の儲けの見込み */
   var intentScore=(actor.key==="player"&&G.enemyPlan&&
@@ -11543,9 +11554,11 @@ function decideNextPiece(actor,remaining){
    入る金額の見込み（儲け・非課税・課税・コペイカ・列完成・役）を
    覚えておく。あなたの操作で相手の予定が成り立たなくなることは
    ない: 効果は両者の操作が終わってからまとめて発生するので、
-   あなたの課税やコペイカ奪取で相手の置き場所が変わることはなく、
-   残り駒だけは予定に入っていたらあなたは取れない形にして、
-   予定どおりに動けるようにする */
+   あなたの課税やコペイカ奪取で相手の置き場所が変わることはない。
+   残り駒だけは例外で、あなたが1000₽以上勝っている時だけ予定が
+   優先してあなたは取れない。それ以外（差が1000₽未満か負けている
+   時）は、置く順で先手のあなたが先に取れて、その場合は相手の
+   残り駒の予定だけが取り消しになる（相手はコペイカを消費しない） */
 function cloneActorForPlan(actor){
   var c=makeActor(actor.key,actor.name);
   c.score=actor.score; c.shield=actor.shield; c.focus=actor.focus;
@@ -11698,10 +11711,73 @@ function planEnemyTurn(remainingOverride){
   }
   return plan;
 }
-/* 残り駒が相手の予定に入っているか（入っていたらあなたは取れない） */
+/* 残り駒が相手の予定に入っているか */
 function planReservedLeftover(){
   return !!(G&&G.enemyPlan&&G.enemyPlan.reservedLeftover&&
     !G.enemyPlan.executed);
+}
+/* あなたが1000₽（CFG.comebackGap=10点）以上勝っているか。
+   このときだけ相手の予定が優先し、残り駒は取れない */
+function playerLeadingBig(){
+  return !!(G&&G.player&&G.enemy&&
+    (G.player.score-G.enemy.score>=CFG.comebackGap));
+}
+/* 相手の予定が残り駒取りを実際に阻むか（1000₽以上勝っている時だけ） */
+function planBlocksLeftover(){
+  return planReservedLeftover()&&playerLeadingBig();
+}
+/* 差が1000₽未満の拮抗か負けている時は、置く順で先手のあなたが
+   相手の予定より先に残り駒を取れる（相手の予定は取り消しになる） */
+function canStealReservedLeftover(){
+  return planReservedLeftover()&&!playerLeadingBig();
+}
+function recomputePlanTotals(plan){
+  if(!plan)return;
+  plan.totalScore=0; plan.totalBonus=0; plan.totalShield=0;
+  plan.totalFocus=0; plan.rowCount=0; plan.roleTotal=0;
+  plan.actions.forEach(function(e){
+    plan.totalScore+=e.score||0; plan.totalBonus+=e.bonus||0;
+    plan.totalShield+=e.shield||0; plan.totalFocus+=e.focus||0;
+    if(e.rowDone){plan.rowCount++; plan.roleTotal+=e.roleTotal||0;}
+  });
+}
+/* あなたが残り駒を先に取ったとき、相手のその予定を取り消す。
+   取り消した手は覚えておき、あなたが取りを取り消したら戻せる。
+   相手はまだ実行していないのでコペイカは消費しない */
+function cancelEnemyLeftoverPlan(){
+  var plan=G&&G.enemyPlan;
+  if(!plan||plan.executed||!plan.reservedLeftover)return false;
+  var li=leftoverIndex();
+  if(li===null||li===undefined)return false;
+  var removed=[], kept=[];
+  plan.actions.forEach(function(e,i){
+    if(e.type==="focus"||e.piece===li)removed.push({index:i,entry:e});
+    else kept.push(e);
+  });
+  if(!removed.length)return false;
+  plan.cancelledLeftover=removed;
+  plan.leftoverStolen=true;
+  if(G)G.leftoverStolenPlan=true;
+  plan.actions=kept;
+  plan.reservedLeftover=false;
+  recomputePlanTotals(plan);
+  return true;
+}
+function restoreEnemyLeftoverPlan(){
+  var plan=G&&G.enemyPlan;
+  if(!plan||!plan.cancelledLeftover||!plan.cancelledLeftover.length)
+    return false;
+  var removed=plan.cancelledLeftover.slice().sort(function(a,b){
+    return a.index-b.index;});
+  removed.forEach(function(r){
+    plan.actions.splice(Math.min(r.index,plan.actions.length),0,r.entry);
+  });
+  plan.cancelledLeftover=null;
+  plan.leftoverStolen=false;
+  if(G)G.leftoverStolenPlan=false;
+  plan.reservedLeftover=true;
+  recomputePlanTotals(plan);
+  return true;
 }
 /* 予定の1手を実際の操作に直す。予定どおりが原則で、盤面が
    食い違っていた場合（旧保存からの再開など）だけ、その駒の
@@ -12054,6 +12130,30 @@ function clearWildChoice(){
 function untakeLeftoverChoice(){
   if(!G.choice.focusLeftover)return;
   var li=leftoverIndex();
+  /* 先取りで取り消していた相手の予定は、取りを取り消したら戻す。
+     トリック等で予定が作り直されて取り消し分が残っていない場合は、
+     予定を決め直して残り駒の予定も戻す */
+  if(!restoreEnemyLeftoverPlan()&&G.leftoverStolenPlan&&
+     G.phase==="player"&&G.enemyPlan&&!G.enemyPlan.executed){
+    var oldPlan=G.enemyPlan;
+    var trickEntry=oldPlan.actions.filter(function(e){
+      return e.type==="itemTrick";})[0]||null;
+    G.draft.picks.player=G.draft.picks.player.filter(function(i){
+      return i!==li;});
+    if(G.draft.leftoverTakenBy==="player")G.draft.leftoverTakenBy=null;
+    G.enemyPlan=planEnemyTurn();
+    if(trickEntry)G.enemyPlan.actions.unshift(trickEntry);
+    G.leftoverStolenPlan=false;
+    G.choice.focusLeftover=false;
+    if(li!==null&&li!==undefined){
+      unassignPiece(li);
+      if(G.selectedPiece===li){
+        G.selectedPiece=firstUnassignedPiece();
+        G.drawn=G.roundDraws[G.selectedPiece];
+      }
+    }
+    return;
+  }
   G.choice.focusLeftover=false;
   if(li!==null&&li!==undefined){
     unassignPiece(li);
@@ -12069,17 +12169,26 @@ function playerFocus(){
   if(!playerCanSelect())return;
   if(G.choice.focusLeftover){
     untakeLeftoverChoice();
+    G.toast=null;
   }else{
     if(G.player.focus<CFG.focusCost||!leftoverAvailable()||
-       planReservedLeftover())return;
+       planBlocksLeftover())return;
     var li=leftoverIndex();
+    var stealing=canStealReservedLeftover();
     clearWildChoice();
     G.choice.focusLeftover=true; G.choice.focusShield=false;
     G.draft.picks.player.push(li);
     G.draft.leftoverTakenBy="player";
       G.selectedPiece=li; G.drawn=G.roundDraws[li];
+    if(stealing&&cancelEnemyLeftoverPlan()){
+      var stealText="相手の予定を取り消し：残り駒"+G.roundDraws[li]+
+        "をあなたが先に取った（相手はコペイカを消費しない）";
+      addLog("me",stealText);
+      addEvent("me",stealText);
+      G.toast={text:stealText,ts:Date.now()};
+    }else G.toast=null;
   }
-  G.toast=null; render();
+  render();
 }
 function playerFocusShield(){
   if(!playerCanSelect())return;
@@ -12411,7 +12520,10 @@ function focusBarHTML(){
     (p.focus>=CFG.focusShieldCost&&p.shield<CFG.shieldMax));
   var leftIdx=leftoverIndex();
   var leftNum=(leftIdx!==null&&leftIdx!==undefined)?G.roundDraws[leftIdx]:null;
-  var leftReserved=planReservedLeftover();
+  /* 相手の予定が実際に阻むのは1000₽以上勝っている時だけ。
+     それ以外は予定があっても先に取れ、取ると予定は取り消しになる */
+  var leftReserved=planBlocksLeftover();
+  var leftStealable=canStealReservedLeftover();
   var leftReady=myTurn&&(leftSel||
     (p.focus>=CFG.focusCost&&leftoverAvailable()&&!leftReserved));
   var selNum=(G.selectedPiece!==null&&G.selectedPiece!==undefined)
@@ -12454,13 +12566,15 @@ function focusBarHTML(){
     '<button class="focus-act left-act'+(leftSel?" selected":leftReady?" ready":"")+
     (leftReserved?" reserved":"")+'" data-act="focus" '+
     (leftReady?"":"disabled")+' aria-pressed="'+leftSel+'" aria-label="'+
-    (leftReserved?"残り駒"+(leftNum!==null?leftNum:"")+"は相手が取る予定"
+    (leftReserved?"残り駒"+(leftNum!==null?leftNum:"")+"は相手が取る予定。"+rub(CFG.comebackGap)+"以上勝っているため取れません"
+      :leftStealable?"残り駒"+(leftNum!==null?leftNum:"")+"は相手が取る予定ですが、差が"+rub(CFG.comebackGap)+"未満なのでコペイカ"+CFG.focusCost+"枚で先に取れます。取ると相手の予定は取り消され、相手はコペイカを消費しません"
       :"コペイカ"+CFG.focusCost+'枚消費で残り駒'+(leftNum!==null?leftNum:"")+'を取る')+'">'+
     focusCostHTML(CFG.focusCost,leftSel)+
     (leftNum!==null
       ?'<span class="left-keg '+(leftNum%2?"odd":"even")+'">'+leftNum+'</span>'
       :'<span class="left-num">—</span>')+
-    (leftReserved?'<span class="focus-tag">相手の予定</span>':"")+
+    (leftReserved?'<span class="focus-tag">相手の予定</span>'
+      :leftStealable?'<span class="focus-tag stealable">先に取れる</span>':"")+
     '</button>'+
     '<button class="focus-act wild-act'+(wildSel?" selected":wildReady?" ready":"")+
     '" data-act="focus-wild" '+
@@ -14997,7 +15111,9 @@ function tutorialSteps(){
     {target:"enemy",pos:"bottom",title:"相手の予定を確認する",
      body:"駒を取り終えると、相手の<b>配置予定</b>と<b>獲得見込み</b>が表示されます。"+
        "相手が大きく稼ぐときは、<b>課税</b>で儲けを減らすか、"+
-       "自分も稼いで対抗しましょう。",
+       "自分も稼いで対抗しましょう。"+
+       "相手が残り駒を使う予定でも、大きく勝っているとき以外は"+
+       "コペイカで先に取って予定を取り消せます。",
      visual:'<div class="tut-facts"><span>42→42 完全一致</span>'+
        '<span>列完成</span><span>合計見込み +'+rub(CFG.rowScore+CFG.exactScore)+
        '</span></div>'},
@@ -15035,7 +15151,10 @@ function tutorialSteps(){
        '<span>◆ミニ役 +'+rub(CFG.miniRoleScore)+'</span></div>'},
     {target:"focus",pos:"bottom",title:"コペイカの使い道",
      body:"<b>コペイカ</b>は破棄や十の位一致などで獲得できる資源です。"+
-       "コペイカバーから以下の機能を使えます。",
+       "コペイカバーから以下の機能を使えます。"+
+       "残り駒が相手の予定に入っていても、<b>"+rub(CFG.comebackGap)+
+       "以上勝っているとき以外</b>は先に取れて、相手の予定は取り消しに"+
+       "なります（相手はコペイカを消費しません）。",
      visual:'<div class="tut-opts"><div class="tut-opt"><b>'+
        focusPizzaHTML(CFG.focusRecommendCost)+CFG.focusRecommendCost+
        '枚</b>置き場のヒント</div><div class="tut-opt"><b>'+
@@ -15218,6 +15337,7 @@ function publicRulesOverlayHTML(){
       '<p>課税は、かけられた側がそのラウンドに稼ぐ儲けからその分だけ引かれます。引かれた分だけ課税も減り、残りはラウンド終了で消えます。上限は'+rub(CFG.shieldMax)+'で、超えた分はその場で消えます。緑の<b>非課税</b>だけは課税で引かれません。カードには%で決まるものもあります（比例課税は相手のそのラウンドの儲けの50%、出来高払いは自分のそのラウンドの儲けの40%が追加）。</p>'+
       '<h3>コペイカ</h3>'+
       '<p>破棄1個ごとにコペイカ'+focusPizzaHTML(CFG.focusMax,{mini:true,after:true})+'+1、十の位一致でコペイカ'+focusPizzaHTML(CFG.focusMax,{mini:true,after:true})+'+1（1ラウンド1回まで）、カード効果でも増えます（上限'+CFG.focusMax+'枚）。円と数字が今の枚数です。使い道は1ラウンドに1つまでで、'+CFG.focusShieldCost+'枚で課税 −'+rub(CFG.focusShieldValue)+'、'+CFG.focusCost+'枚でドラフトの残り駒を取って3個目として使え、'+CFG.focusWildCost+'枚で選択中の駒を好きなマスへ強制割当して、完全一致で置けます。</p>'+
+      '<p>残り駒を相手も使う予定のときは、金額差で優先が決まります。<b>あなたが'+rub(CFG.comebackGap)+'以上勝っているときは相手の予定が優先</b>し、その駒は取れません。それ以外（差が'+rub(CFG.comebackGap)+'未満の拮抗、またはあなたが負けているとき）は、置く順で先手のあなたが相手の予定より先にコペイカ'+CFG.focusCost+'枚で取れます。あなたが取った場合、相手のその予定は取り消しになり、<b>相手はコペイカを消費しません</b>。取りを取り消せば相手の予定は戻ります。</p>'+
       '<p>これとは別枠で、コペイカ'+CFG.focusRecommendCost+'枚をその場で払うと、そのラウンドの置き場のヒントが見られます。ドラフトで取る駒と補充カードのおすすめは無料で、強い候補に青緑の「おすすめ」マークが付き、置き場のヒントは同じ青緑の「ヒント」マークで出ます。表示はメニューの「おすすめ・ヒント表示」で消せます。</p>'+
       '<h3>アイテム</h3>'+
       '<p>アイテムは3種で、開始時にあなたと相手がランダムで1個ずつ持ち、<b>列完成したときにもう1個</b>もらえます（上限'+CFG.itemMax+'個。同じものを重ねて持てます）。手元の「アイテム」グループのボタンに持っている印（↻／⇄／×'+CFG.doubleRate+'）が出て、押すと一覧が開きます。相手の持ち物は相手の顔の横の札で分かり、相手が使うときは「相手の予定」に出ます。</p>'+
@@ -16679,7 +16799,7 @@ if(!IS_SIM){
         ["獲得","破棄／十の位一致（1ラウンドに1回）／毎ラウンド効果"],
         [CFG.focusRecommendCost+"枚を消費","置き場のヒントを見る（そのラウンドの置き場判断の間。即時消費で、他の使い道とは別枠）"],
         [CFG.focusShieldCost+"枚を消費","課税 −"+rub(shieldAmount(G.player,CFG.focusShieldValue))+"（相手の儲けから引く）"],
-        [CFG.focusCost+"枚を消費","残り駒を取る"],
+        [CFG.focusCost+"枚を消費","残り駒を取る（相手の予定の駒も、"+rub(CFG.comebackGap)+"以上勝っているとき以外は先に取れる。取ると相手の予定は取り消しで、相手は消費しない）"],
         [CFG.focusWildCost+"枚を消費","選択中の駒を好きなマスへ強制割当する（完全一致で置ける）"]];
       G.overlay="info";render();
     }
