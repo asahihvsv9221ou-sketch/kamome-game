@@ -6216,6 +6216,49 @@ button.cell.fillable.chosen .cell-badge.chosen{
     .screen.p3 .cards.player .main-card .cell{font-size:12.5px}
   }
 }
+/* ===== 見込み帯の圧縮（最終） =====
+   「あなたの見込み」帯をもう一段低くし、空いた縦をカード側
+   （.screen の 1fr 行）へ回す。詰めるのは余白・行間・間隔と
+   文字のひと回りだけで、ラベル・合計金額・内訳チップは
+   すべて残し、省略や非表示はしない（チップは従来どおり
+   折り返して全文読める）。コペイカチップ内の小さい円も
+   帯の高さを決めていたので、帯の中だけ少し小さくする */
+.forecast-strip{padding:2px 6px;gap:3px 5px;font-size:11px;
+  line-height:1.25;border-width:1px}
+.forecast-net{font-size:14.5px;line-height:1.15}
+.forecast-chips{gap:2px}
+.forecast-chip{padding:0 5px;line-height:1.5;border-radius:6px}
+.forecast-chip .focus-pizza.mini{vertical-align:-2px;margin-right:2px}
+.forecast-chip .focus-pizza.mini svg{width:12px;height:12px}
+@media (max-width:640px){
+  /* スマホは従来どおり2行（1行目=ラベル＋金額、2行目=内訳）。
+     各行の余白と行間だけを詰める */
+  .forecast-strip{padding:2px 5px;gap:1px 4px;font-size:10px;
+    line-height:1.25}
+  .forecast-net{font-size:13.5px}
+  .forecast-chips{gap:2px;min-height:13px}
+  .forecast-chip{padding:0 4px;line-height:1.45}
+  /* 3枚時はさらに一段だけ詰める */
+  .screen.p3 .forecast-strip{padding:1px 5px;gap:1px 4px;
+    font-size:9.5px}
+  .screen.p3 .forecast-net{font-size:12.5px}
+  .screen.p3 .forecast-chips{min-height:12px}
+  .screen.p3 .forecast-chip{padding:0 3px}
+}
+@media (max-width:400px){
+  .forecast-net{font-size:13px}
+  .screen.p3 .forecast-net{font-size:12px}
+}
+@media (min-width:641px){
+  .screen.p3 .forecast-strip{padding:1px 6px}
+  .screen.p3 .forecast-net{font-size:13.5px}
+}
+@container (max-height:700px){
+  @media (max-width:640px){
+    .forecast-strip{padding:1px 5px}
+    .forecast-chips{min-height:12px}
+  }
+}
 </style>
 </head>
 <body>
