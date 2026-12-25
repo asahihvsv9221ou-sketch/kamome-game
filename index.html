@@ -3618,16 +3618,17 @@ body{background-image:linear-gradient(var(--veil-bg),var(--veil-bg)),var(--tex-w
 .home-btn.primary .home-label{flex:none}
 .home-btn.primary small{color:rgba(255,255,255,.88)}
 /* 魔改造ロトはホーム上部の本編（v0.29.0で並びを反転）。
-   金の実線枠＋薄い金の地色で目立たせる見せ方は従来どおり。
+   本編の主ボタンとして赤地＋白文字で目立たせる。
    「おまけ」の区切りは下の伝統ロト側の上に出る */
 .home-bonus{display:flex;align-items:center;gap:10px;margin:10px 2px 0;
   color:var(--gold-ink);font-size:12px;font-weight:900;letter-spacing:.18em}
 .home-bonus::before,.home-bonus::after{content:"";flex:1;
   border-top:1.5px dashed var(--gold)}
 .home-btn.bonus{min-height:60px;font-size:18px;padding:10px 14px;
-  background:var(--gold-bg);border:2px solid var(--gold);color:var(--ink);
+  background:var(--accent);border:2px solid var(--accent);
+  color:var(--accent-ink);
   box-shadow:var(--shadow)}
-.home-btn.bonus small{font-size:11.5px;color:var(--sub-strong)}
+.home-btn.bonus small{font-size:11.5px;color:rgba(255,255,255,.88)}
 .home-btn.bonus .home-beta{background:var(--panel2)}
 .home-bonus-story{margin:0;padding:0 10px;text-align:center;
   color:var(--sub-strong);font-size:12px;line-height:1.6;font-weight:700}
