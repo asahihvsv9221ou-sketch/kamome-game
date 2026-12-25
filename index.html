@@ -2608,15 +2608,9 @@ button.cell.fillable.exact{border:2.5px solid var(--gold)}
 
 /* ===== リザルトは側ごとにまとめて見せる =====
    あなたの効果を全部見せてから、相手の効果を全部見せる。
-   どちらの分を見せているかは中央のラベル（緑=あなた／赤=相手）と、
-   反対側のカードを静かに落とすことで分かるようにする。
+   どちらの分を見せているかは、反対側のカードを静かに落とすことで
+   分かるようにする（「あなたの効果／相手の効果」のラベルは出さない）。
    点滅・震えは使わず、切り替えはゆっくりしたフェードだけ */
-.resolve-side{flex:none;font-family:"Zen Maru Gothic",sans-serif;
-  font-weight:900;font-size:13.5px;line-height:1.55;color:#fff;
-  border-radius:999px;padding:2px 14px;white-space:nowrap;
-  box-shadow:var(--shadow)}
-.resolve-side.me{background:var(--good)}
-.resolve-side.foe{background:var(--accent)}
 .cards{transition:opacity .7s ease,filter .7s ease}
 .screen.resolve-me .cards.enemy,
 .screen.resolve-foe .cards.player{opacity:.52;filter:saturate(.65)}
@@ -10255,8 +10249,8 @@ function resolveQueueSync(){
    チップと金額を読み取れるまで待ってから次へ進む（タップで早送り可）。
    バーのスライドと金額の数え上がりはどちらもFX_SLIDE_MS。
    見せ方は側ごとにまとめる: あなたの効果を全部見せてから、
-   相手の効果を全部見せる（中央に「あなたの効果／相手の効果」の
-   ラベルを出し、反対側のカードは静かに落とす）。
+   相手の効果を全部見せる（ラベルは出さず、反対側のカードは
+   静かに落とす）。
    ただし効果の計算そのものは従来の順序（課税・非課税・コペイカ→
    儲け→妨害）で先に確定させる。先にあなたの分だけ計算すると、
    相手がかけた課税があなたの儲けから引かれなくなるなど、
@@ -13829,12 +13823,9 @@ function turnInfo(){
 function centerHTML(){
   var info=turnInfo();
   var pillInner=G.over?esc(info.pill):roundLabel();
-  /* リザルト再生中は、どちらの効果を見せているかを短く出す */
-  var sideChip=G.resolveSide
-    ?'<span class="resolve-side '+
-      (G.resolveSide==="player"?"me":"foe")+'" role="status">'+
-      (G.resolveSide==="player"?"あなたの効果":"相手の効果")+"</span>"
-    :"";
+  /* リザルト再生中は「あなたの効果／相手の効果」のラベルは出さない
+     （どちら側の効果かは反対側のカードを落とす演出だけで示す） */
+  var sideChip="";
   /* ROUND の行: 左に「相手」、中央に ROUND 表示、右に「あなた」。
      行の左右の空きに名前を入れるので、名前だけの行は作らない。
      コペイカ所持数（円＋数字）はこの行の名前の横に出す:
