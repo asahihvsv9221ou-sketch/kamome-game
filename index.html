@@ -6176,19 +6176,19 @@ function addPoints(n){
   savePoints();
 }
 /* 駒スキン定義（価格はpt、価格の安い順）。木の樽は初期所持・無料。
-   かもめが最レア（1000pt）で、全6ステージを1周クリアすると
-   合計約450pt貯まる計算なので、2周目に入る頃に届く額にしてある
-   （購入ロックは付けず、価格のみで調整）。所持状態は id で
+   最も高いのはマトリョーシカ（1000pt）で、全6ステージを1周
+   クリアすると合計約450pt貯まる計算なので、2周目以降に届く額に
+   してある（購入ロックは付けず、価格のみで調整）。所持状態は id で
    保持されるため、価格変更で購入済みのものが未所持には戻らない */
 var SKINS=[
   {id:"wood",       name:"木の樽",         price:0},
-  {id:"taiko",      name:"太鼓",           price:50},
-  {id:"duck",       name:"アヒル",         price:150},
-  {id:"matryoshka", name:"マトリョーシカ", price:250},
-  {id:"samovar",    name:"サモワール",     price:350},
-  {id:"coin",       name:"金貨",           price:500},
-  {id:"ice",        name:"氷の結晶",       price:700},
-  {id:"seagull",    name:"かもめ",         price:1000}
+  {id:"ice",        name:"氷の結晶",       price:50},
+  {id:"coin",       name:"金貨",           price:100},
+  {id:"taiko",      name:"太鼓",           price:200},
+  {id:"seagull",    name:"かもめ",         price:400},
+  {id:"samovar",    name:"サモワール",     price:600},
+  {id:"duck",       name:"アヒル",         price:800},
+  {id:"matryoshka", name:"マトリョーシカ", price:1000}
 ];
 function skinById(id){
   for(var i=0;i<SKINS.length;i++)if(SKINS[i].id===id)return SKINS[i];
