@@ -6624,8 +6624,14 @@ var BGM_CHORDS={
   8:[57,62,65],10:[57,62,65],12:[57,62,65],14:[57,62,65],
   16:[56,59,62,64],18:[56,59,62,64],20:[56,59,62,64],22:[56,59,62,64],
   24:[57,60,64],26:[57,60,64],28:[57,60,64],30:[57,60,64]};
-/* 撥弦（Pipa風メロディ）: 指定ステップに短い撥弦音を1音ずつ置く */
-var BGM_MELODY={1:76,3:74,4:76,8:77,9:74,11:74,15:74,20:74,25:76,28:73};
+/* 撥弦（Pipa風メロディ）: ユーザーが送った GarageBand の Pipa
+   トラックのピアノロールから読み取った正確な旋律（18音）。
+   8分音符32ステップ中、指定ステップにだけ1音ずつ置く。
+   ステップ8の F5 は少し長めに鳴らす */
+var BGM_MELODY={0:69,1:71,2:72,3:74,4:76,6:76,7:76,8:77,10:76,12:74,
+  16:76,18:74,19:72,20:74,22:72,23:71,24:72,26:71};
+/* メロディの長さ倍率（通常1）。ステップ8だけ少し長く */
+var BGM_MELODY_DUR={8:1.8};
 var BGM_STEP_DUR=60/110/2; /* 8分音符1ステップの長さ（秒） */
 var bgmTimer=null,bgmStarted=false,bgmUnlocked=false;
 var bgmStep=0,bgmNextTime=0,bgmGain=null;
@@ -6664,8 +6670,8 @@ function bgmBassNote(midi,t){
   sub.start(t); sub.stop(t+dur+0.02);
 }
 /* 和音: 短く減衰する撥弦風の音。和音の各音はわずかにずらして弾く */
-function bgmPluck(midi,t){
-  var ctx=seCtx,freq=bgmFreq(midi),dur=0.27;
+function bgmPluck(midi,t,durScale){
+  var ctx=seCtx,freq=bgmFreq(midi),dur=0.27*(durScale||1);
   var lp=ctx.createBiquadFilter(); lp.type="lowpass";
   lp.frequency.value=2300; lp.Q.value=0.4;
   lp.connect(bgmGain);
@@ -6738,7 +6744,7 @@ function bgmScheduleStep(step,t){
   if(chord)for(var i=0;i<chord.length;i++)
     bgmOrgan(chord[i],t);
   var mel=BGM_MELODY[step];
-  if(mel)bgmPluck(mel,t);
+  if(mel)bgmPluck(mel,t,BGM_MELODY_DUR[step]);
   if(step%2===1)bgmPerc(t);
 }
 /* 先読みスケジューラ: 少し先まで予約し、32ステップでループする */
