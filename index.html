@@ -3639,6 +3639,20 @@ body{background-image:linear-gradient(var(--veil-bg),var(--veil-bg)),var(--tex-w
 .home-modes{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 .home-btn.mode{justify-content:center;text-align:center}
 .home-btn.mode .home-label{flex:none}
+/* 魔改造ロト（本編）のオススメバッジ: ボタン右上の隅に重ねる。
+   赤地のボタンに対して金地＋濃い文字＋白縁で目立たせ、
+   ふつうのロト側には付けない */
+.home-btn.bonus.mode{position:relative;overflow:visible}
+.home-rec-badge{position:absolute;top:-10px;right:8px;z-index:2;
+  font-family:"Zen Maru Gothic",sans-serif;font-weight:900;
+  font-size:11px;line-height:1.5;letter-spacing:.06em;white-space:nowrap;
+  color:#3d2c04;background:var(--gold);
+  border:1.5px solid #fff;border-radius:999px;padding:1px 9px;
+  box-shadow:0 2px 6px rgba(60,40,0,.35);transform:rotate(-4deg);
+  pointer-events:none}
+@media (prefers-color-scheme: dark){
+  .home-rec-badge{border-color:var(--panel2)}
+}
 /* 魔改造ロトのサブ画面（シート） */
 .makai-actions{display:grid;gap:9px;margin-top:10px}
 .makai-sheet .stage-switch{margin:10px 0 0}
@@ -15122,6 +15136,7 @@ function homeHTML(){
        （「山札は…」等）。再開の状態表示（引いた駒数）は出す */
     '<div class="home-modes">'+
     '<button class="btn home-btn bonus mode" data-act="home-makai">'+
+    '<span class="home-rec-badge">オススメ</span>'+
     '<span class="home-label">魔改造ロト<small>β版</small></span></button>'+
     '<button class="btn home-btn primary mode" data-act="home-classic">'+
     '<span class="home-label">ふつうのロト<small>'+
