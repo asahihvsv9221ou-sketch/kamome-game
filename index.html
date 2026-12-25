@@ -3617,9 +3617,9 @@ body{background-image:linear-gradient(var(--veil-bg),var(--veil-bg)),var(--tex-w
   font-size:20px;min-height:64px}
 .home-btn.primary .home-label{flex:none}
 .home-btn.primary small{color:rgba(255,255,255,.88)}
-/* 魔改造ロトはホーム下部のおまけ扱いのまま、もう少し目立たせる:
-   区切りの下に置く位置は変えず、金の実線枠＋薄い金の地色で
-   おみくじと同じくらいの大きさにする（上の「はじめる」が主役） */
+/* 魔改造ロトはホーム上部の本編（v0.29.0で並びを反転）。
+   金の実線枠＋薄い金の地色で目立たせる見せ方は従来どおり。
+   「おまけ」の区切りは下の伝統ロト側の上に出る */
 .home-bonus{display:flex;align-items:center;gap:10px;margin:10px 2px 0;
   color:var(--gold-ink);font-size:12px;font-weight:900;letter-spacing:.18em}
 .home-bonus::before,.home-bonus::after{content:"";flex:1;
@@ -5575,7 +5575,14 @@ button.cell.fillable.chosen .cell-badge.chosen{
 <script>
 "use strict";
 var IS_SIM = (typeof __LOTO_SIM__ !== "undefined" && __LOTO_SIM__ === true);
-/* ===== 設定（v0.28.0: 相手ごとの専用カードと山札の傾向を
+/* ===== 設定（v0.29.0: ホームの並びを反転した。魔改造ロトを
+   上（本編の位置）に置き、ステージ表示・ポイント・駒ショップ・
+   チュートリアルは魔改造側に付けたままにした。伝統的な
+   ロシアンロト（はじめる）とおみくじは「おまけ」の区切りの
+   下へ移し、「はじめる」の説明文は「ロシアの伝統的な遊び」の
+   まま。金の実線枠の見せ方も従来どおり。機能・保存・数値は
+   変えていない。
+   v0.28.0: 相手ごとの専用カードと山札の傾向を
    実装した。山札・捨て札を側ごとに分け、相手の山札は通常
    カードのカテゴリ構成に傾向（STAGES の bias）を付けたうえで、
    その相手専用のカード1種（FOE_CARD_DEFS）を加えて組む。
@@ -14902,9 +14909,10 @@ function omikujiOverlayHTML(){
 }
 
 /* ===== スタート画面（ホーム） =====
-   入口は、上の方にロシアンロト／おみくじ、下の方におまけとして
-   魔改造ロト（はじめる／続きから）／チュートリアル／効果音
-   だけ（仕様書は対戦中
+   入口は、上の方に本編の魔改造ロト（ボタン／続きから・
+   ステージ表示・ポイントと駒ショップ・チュートリアル・効果音）、
+   下の方に「おまけ」の区切りの下へ、伝統的なロシアンロト
+   （はじめる）とおみくじだけ（仕様書は対戦中
    メニューの中だけ）。
    見たら分かる説明文は置かない。保存は「続きから」を
    選ぶまで読み込まないので、ホームで待っている間に対戦が進む
@@ -15039,18 +15047,13 @@ function homeHTML(){
     '<span class="home-title-sub">ロシアンロトシミュレーター</span>'+
     "</h1>"+
     '<nav class="home-menu" aria-label="スタートメニュー">'+
-    /* ボタンの下の説明文はホームには出さない（「山札は…」等）。
+    /* 並びは v0.29.0 で反転: 上が本編の魔改造ロト（続きから・
+       ステージ表示・ポイントと駒ショップ・チュートリアル・
+       効果音）、下が「おまけ」の区切りの下に伝統的なロシアン
+       ロト（はじめる）とおみくじ。
+       ボタンの下の説明文はホームには出さない（「山札は…」等）。
        例外は「はじめる」の「ロシアの伝統的な遊び」だけ残す。
        再開の状態表示（続きから・引いた駒数）は従来どおり出す */
-    '<button class="btn home-btn primary" data-act="home-classic">'+
-    '<span class="home-label">はじめる<small>'+
-    (classicDrawn!==null
-      ?"続きから・引いた駒"+classicDrawn+"個"
-      :"ロシアの伝統的な遊び")+
-    "</small></span></button>"+
-    '<button class="btn home-btn omikuji" data-act="home-omikuji">'+
-    '<span class="home-label">おみくじ</span></button>'+
-    '<div class="home-bonus" aria-hidden="true"><span>おまけ</span></div>'+
     cont+
     '<button class="btn home-btn bonus" data-act="home-start">'+
     '<span class="home-label">魔改造ロト'+
@@ -15069,10 +15072,19 @@ function homeHTML(){
     '<span class="home-label">効果音</span>'+
     '<span class="home-state">'+(seMuted?"OFF":"ON")+"</span></button>"+
     "</div>"+
+    '<div class="home-bonus" aria-hidden="true"><span>おまけ</span></div>'+
+    '<button class="btn home-btn primary" data-act="home-classic">'+
+    '<span class="home-label">はじめる<small>'+
+    (classicDrawn!==null
+      ?"続きから・引いた駒"+classicDrawn+"個"
+      :"ロシアの伝統的な遊び")+
+    "</small></span></button>"+
+    '<button class="btn home-btn omikuji" data-act="home-omikuji">'+
+    '<span class="home-label">おみくじ</span></button>'+
     "</nav>"+
     (standalone?"":'<p class="home-add-note">ホーム画面に追加できます'+
       '（Safariの共有ボタン →「ホーム画面に追加」）</p>')+
-    '<div class="home-version">v0.27.0</div>'+
+    '<div class="home-version">v0.29.0</div>'+
     "</main></div>";
   homeHTMLKey=key;
   return homeHTMLCache;
