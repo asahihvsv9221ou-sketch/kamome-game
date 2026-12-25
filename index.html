@@ -3630,6 +3630,9 @@ body{background-image:linear-gradient(var(--veil-bg),var(--veil-bg)),var(--tex-w
   box-shadow:var(--shadow)}
 .home-btn.bonus small{font-size:11.5px;color:rgba(255,255,255,.88)}
 .home-btn.bonus .home-beta{background:var(--panel2)}
+.home-makai-heading{margin:2px 0 0;text-align:center;
+  font-family:"Zen Maru Gothic",sans-serif;font-weight:900;
+  font-size:21px;line-height:1.3;letter-spacing:.02em;color:var(--ink)}
 .home-bonus-story{margin:0;padding:0 10px;text-align:center;
   color:var(--sub-strong);font-size:12px;line-height:1.6;font-weight:700}
 .home-minor-row{display:grid;grid-template-columns:1.1fr 1fr .9fr;gap:9px}
@@ -15056,9 +15059,9 @@ function homeHTML(){
        例外は「はじめる」の「ロシアの伝統的な遊び」だけ残す。
        再開の状態表示（続きから・引いた駒数）は従来どおり出す */
     cont+
+    '<h2 class="home-makai-heading">魔改造ロトβ版</h2>'+
     '<button class="btn home-btn bonus" data-act="home-start">'+
-    '<span class="home-label">魔改造ロト'+
-    '<span class="home-beta">β版</span></span></button>'+
+    '<span class="home-label">はじめる</span></button>'+
     '<p class="home-bonus-story">不運のヤーコフは、ふつうのロトに負け続けた。'+
     '「魔改造しまさぁ」と作ったのが、このロト。</p>'+
     stageSwitchHTML()+
@@ -15075,10 +15078,10 @@ function homeHTML(){
     "</div>"+
     '<div class="home-bonus" aria-hidden="true"><span>おまけ</span></div>'+
     '<button class="btn home-btn primary" data-act="home-classic">'+
-    '<span class="home-label">はじめる<small>'+
+    '<span class="home-label">ふつうのロト<small>'+
     (classicDrawn!==null
       ?"続きから・引いた駒"+classicDrawn+"個"
-      :"ロシアの伝統的な遊び")+
+      :"ロシアの伝統的なゲーム")+
     "</small></span></button>"+
     '<button class="btn home-btn omikuji" data-act="home-omikuji">'+
     '<span class="home-label">おみくじ</span></button>'+
