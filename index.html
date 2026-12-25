@@ -5616,6 +5616,58 @@ button.cell.fillable.chosen .cell-badge.chosen{
   .center .turnline.meter-head{gap:4px}
   .meter-center{gap:4px}
 }
+
+/* ===== ふつうのロトのカードを用紙そのものの見た目にする（最終指定） =====
+   実物のロシアンロトのカード（白い用紙・細い罫線のマス目・外周の
+   二重枠と内側の小さな模様の縁取り・黒い数字だけ）に寄せる。
+   対象はふつうのロトのカード（.classic-card）だけで、魔改造ロト側の
+   カード意匠には触れない。閉じたマス（.closed＝濃茶の地＋クリーム色の
+   数字＋金の取り消し線）、仮置き（.pending）、直近（.last）、列完成
+   （.rowdone）の表示は従来どおりで、ここでは変えない。
+   紙はテーマ（ライト／ダーク）によらず実物どおり白い用紙にする */
+/* --- 用紙: 白い紙・二重枠（外の線＋模様の帯＋内の線） --- */
+.classic-card{
+  position:relative;
+  background-color:#fdfcf6;background-image:none;
+  border:1.5px solid #3f3b34;border-radius:2px;
+  color:#26231c;
+  padding:11px 12px 12px;
+  box-shadow:
+    inset 0 0 0 6px #fdfcf6,
+    inset 0 0 0 7px rgba(38,36,32,.72),
+    0 2px 8px rgba(30,25,15,.28);
+}
+/* 二重枠のあいだの小さな模様の縁取り: 細い破線の帯を四辺に引く */
+.classic-card::before{
+  content:"";position:absolute;inset:2px;pointer-events:none;
+  background-image:
+    repeating-linear-gradient(90deg,rgba(38,36,32,.55) 0 3px,transparent 3px 6px),
+    repeating-linear-gradient(90deg,rgba(38,36,32,.55) 0 3px,transparent 3px 6px),
+    repeating-linear-gradient(0deg,rgba(38,36,32,.55) 0 3px,transparent 3px 6px),
+    repeating-linear-gradient(0deg,rgba(38,36,32,.55) 0 3px,transparent 3px 6px);
+  background-size:100% 3px,100% 3px,3px 100%,3px 100%;
+  background-position:top left,bottom left,top left,top right;
+  background-repeat:repeat-x,repeat-x,repeat-y,repeat-y;
+}
+/* --- 見出し: 白い紙の上でも読める印刷色に固定する --- */
+.classic-card-name.foe{color:#b3382c}
+.classic-card-name.me{color:#2e7d4f}
+.classic-progress{color:#6d675a}
+.classic-smallwin{background:#fbeecb;color:#8a5d06;border-color:#c98a12}
+/* --- マス目: 隙間なしの細い罫線でつながった格子にする。
+   罫は各マスの上辺と左辺で引き、右端と下端はグリッド側の線で閉じる --- */
+.classic-grid{gap:0;margin-top:3px;
+  border-right:1px solid #8f8a7d;border-bottom:1px solid #8f8a7d}
+.classic-grid .cl-cell{
+  border:1px solid #8f8a7d;border-width:1px 0 0 1px;border-radius:0}
+/* 空白マスも同じ白い紙・同じ罫線（実物のカードは空白にも格子がある） */
+.classic-grid .cl-cell.blank{
+  background-color:#fdfcf6;background-image:none;border-color:#8f8a7d}
+/* --- 通常の数字: 黒くシンプルに、印刷された数字の字形で --- */
+.classic-grid .cl-cell:not(.closed):not(.pending){
+  background-color:#fdfcf6;background-image:none;
+  color:#1c1a17;
+  font-family:Georgia,"Times New Roman",serif;font-weight:700}
 </style>
 </head>
 <body>
