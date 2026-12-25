@@ -9141,25 +9141,36 @@ function previewBadge(actor,card,ci,r,c,number,otherFills,selfOrder){
   var cell=card.rows[r][c];
   var exact=cell.num===number;
   var tensOnly=!exact&&tensMatch(cell.num,number);
+  var myOrder=(selfOrder===undefined||selfOrder===null)?Infinity:selfOrder;
   var otherInRow=0, otherInCard=0;
   (otherFills||[]).forEach(function(f){
     if(f.ci===ci){otherInCard++; if(f.r===r)otherInRow++;}
   });
   var rowDone=rowFilledCount(card,r)+otherInRow===4;
-  var extraFilled0={};
+  /* 効果の発動判定は、実際の解決と同じく選択順に1個ずつ埋めたものとして
+     数える。この埋め方より先に選んだ埋め方だけが「埋めた後の個数」に
+     入り、あとから選んだ埋め方はまだ埋まっていないものとして扱う。
+     全部まとめて数えると、同じ列の2マスを同じターンに閉じたとき、
+     途中で踏むはずの「同じ列で数字を2個閉じる度」（2・4個目）や
+     「数字を3個閉じる度」の判定が両方のマスで外れてしまい、
+     効果が付かないように見える */
+  var earlierInRow=0, earlierInCard=0, earlierFilled={};
   (otherFills||[]).forEach(function(f){
-    if(f.ci===ci)extraFilled0[f.r+"-"+f.c]=true;});
+    if(f.ci!==ci||!(f.order<myOrder))return;
+    earlierInCard++; if(f.r===r)earlierInRow++;
+    earlierFilled[f.r+"-"+f.c]=true;});
   var adj=adjacentFilled(card,r,c)||
     [[-1,0],[1,0],[0,-1],[0,1]].some(function(dir){
-      return extraFilled0[(r+dir[0])+"-"+(c+dir[1])];});
+      return earlierFilled[(r+dir[0])+"-"+(c+dir[1])];});
+  var rowCompletedNow=!card.rowDone[r]&&
+    rowFilledCount(card,r)+earlierInRow+1===5;
   var effect=(rowDone&&actor.cards.some(function(c){
       return c.def.trigger==="rowDoneAny";}))||
     fillTriggerFires(card,exact,number,
-      rowFilledCount(card,r)+otherInRow+1,
-      cardFilledCount(card)+otherInCard+1,adj,rowDone);
+      rowFilledCount(card,r)+earlierInRow+1,
+      cardFilledCount(card)+earlierInCard+1,adj,rowCompletedNow);
   /* 一の位・十の位ボーナスは1ラウンド1回で、選択順で先の駒が取る。
      先に選んだ別の駒が取る場合は、このマスでは付かない */
-  var myOrder=(selfOrder===undefined||selfOrder===null)?Infinity:selfOrder;
   var onesClaimedEarlier=(otherFills||[]).some(function(f){
     return f.order<myOrder&&f.cellNum!==f.number&&
       onesMatch(f.cellNum,f.number);});
@@ -9184,11 +9195,10 @@ function previewBadge(actor,card,ci,r,c,number,otherFills,selfOrder){
   if(effectMatters)parts.push("効果");
   if(onesBonus)parts.push("課税 −"+(shieldAmount(actor,1)*100));
   if(tensBonus&&!tensFull)parts.push("コペイカ+1");
-  /* ミニ役: 一緒に選んでいる他の埋め方と合わせてそろう分も数える */
-  var extraFilled={};
-  (otherFills||[]).forEach(function(f){
-    if(f.ci===ci)extraFilled[f.r+"-"+f.c]=true;});
-  var miniCount=miniCompleteCount(card,r,c,extraFilled);
+  /* ミニ役: 解決の順序どおり、この埋め方より先に選んだ埋め方と
+     合わせてそろう分だけを数える（あとの埋め方でそろう分は、
+     その埋め方自身のバッジに出る） */
+  var miniCount=miniCompleteCount(card,r,c,earlierFilled);
   if(miniCount>0)parts.push("◆+"+(miniCount*CFG.miniRoleScore*dbl*100));
   var info={text:parts.length?parts.join("・"):null,cls:cls,exact:exact,tensOnly:tensOnly,
     dim:dim&&parts.length===1,rowDone:rowDone,effect:effectMatters,
