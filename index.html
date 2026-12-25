@@ -13724,7 +13724,7 @@ function centerHTML(){
   /* ROUND の行: 左に「相手」、中央に ROUND 表示、右に「あなた」。
      行の左右の空きに名前を入れるので、名前だけの行は作らない。
      コペイカ所持数（円＋数字）はこの行の名前の横に出す:
-     相手分は「相手」の横、自分分は「あなた」の横。
+     相手分は「相手」の右横、自分分は「あなた」の左横（コペイカが先）。
      自分の分は従来どおりタップで説明が開くボタンにする */
   var foeName=raceActorData(G.enemy,false,null).nameHTML;
   var meName=raceActorData(G.player,true,null).nameHTML;
@@ -13744,7 +13744,7 @@ function centerHTML(){
     pillInner+'</span>'+
     (G.over?"":G.resolveSide?sideChip:roundLeftHTML())+
     penaltyChipHTML(G.player)+'</span>'+
-    '<span class="meter-side me">'+meName+meFocus+'</span></div>'+
+    '<span class="meter-side me">'+meFocus+meName+'</span></div>'+
     raceHTML()+'</div>';
   /* コペイカの使い道ボタン（ヒント等）は中央のメーターには置かない。
      手元（controlsHTML のコペイカグループ）のままにする。
