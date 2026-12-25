@@ -6104,6 +6104,16 @@ button.cell.fillable.chosen .cell-badge.chosen{
     .mini-player .cell{font-size:11px}
   }
 }
+
+/* ===== 装飾の削除（最終） =====
+   (1) カード左辺のミシン目（チケットの切り離し線の穴並び）を
+       削除する。::after はミシン目専用の装飾なので丸ごと消す。
+       上辺の系統模様帯（::before）は残す
+   (2) SSRカードを囲んでいる破線のアウトラインを削除する。
+       金の太い枠と内側の金のリング（二重線の box-shadow）は
+       レア度の区別として残す。Rの破線アウトラインも残す */
+.card:not(.empty)::after,.deal-big-card::after{content:none}
+.card.tier-ssr,.deal-big-card.tier-ssr{outline:none}
 </style>
 </head>
 <body>
