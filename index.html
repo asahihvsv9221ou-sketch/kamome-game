@@ -5782,6 +5782,64 @@ button.cell.fillable.chosen .cell-badge.chosen{
 .card .grid button.cell.fillable:not(.exact):not(.chosen),
 .card .hand-grid button.cell.fillable:not(.exact):not(.chosen){
   background-color:#fdfcf6;color:#1c1a17}
+
+/* ===== 候補カードの大きさ統一と用紙枠の訂正（最終） =====
+   (1) 候補カード（配布・補充）の大きさは効果文の長さで決めない。
+   外枠（.flip-choice）の高さを固定し、表も裏もその大きさに
+   そろえる。補充の効果文は見出しの外の専用行（.choice-effect）
+   に出し、効果文が長いぶんは数字グリッドが縮んで引き受ける
+   ので、どの候補も同じ大きさになり、めくる前後でも
+   大きさが変わらない。効果文自体は省略しない
+   (2) 系統の模様帯（::before）が用紙の二重枠の上に被さり、
+   枠の線を切って見えたので、帯を枠の内側に寄せ、見出しの
+   上余白を広げて帯と名前が重ならないようにする
+   (3) 段階の色ベール（R/SR/SSR）が見出しの後ろにだけ残り、
+   紙の地と二段に割れて見えたので、カード全面を用紙の白に
+   そろえる（段階の区別は枠の色と模様のまま）
+   (4) 配布カードの段階の破線帯（R/SSR）は白い内枠の影に
+   隠れて見えなかったので、枠の内側の位置に移す。SSR候補の
+   外側リングはめくり面（overflow:hidden）に切られるので、
+   内側の二重リングで置き換える */
+/* --- (2) 模様帯は枠の内側へ --- */
+.card:not(.empty)::before,.deal-big-card::before{
+  top:3px;left:8px;right:8px;height:5px}
+.deal-big-card::before{left:12px;right:12px}
+.card-head{padding-top:7px}
+.cards.enemy .card-head{padding-top:7px}
+/* --- (3) 段階カードも全面を用紙の白に --- */
+.card.tier-r:not(.empty),.card.tier-sr:not(.empty),
+.card.tier-ssr:not(.empty){
+  background-color:#fdfcf6;background-image:none}
+/* --- (4) 配布カード: 余白と破線帯の位置 --- */
+.deal-big-card{padding:15px 16px 12px}
+.deal-big-card.tier-r,.deal-big-card.tier-ssr{
+  background-position:0 8px,0 calc(100% - 8px),8px 0,calc(100% - 8px) 0}
+.refill-choice .card.tier-ssr,.deal-choice .deal-big-card.tier-ssr{
+  outline:none;
+  box-shadow:
+    inset 0 0 0 5px #fdfcf6,
+    inset 0 0 0 6px rgba(176,138,62,.8),
+    inset 0 0 0 8px #fdfcf6,
+    inset 0 0 0 9px rgba(201,138,18,.65),
+    0 2px 8px rgba(30,25,15,.28)}
+/* --- (1) 候補の効果文の専用行と、固定した外枠 --- */
+.choice-effect{flex:none;margin:0;padding:0 1px;font-size:10.5px;
+  font-weight:600;line-height:1.35;color:#4a463c}
+@media (max-width:640px){
+  .choice-effect{font-size:10px}
+}
+.big-card-effect{font-size:11px;line-height:1.5}
+.deal-big-card .big-num-chip{line-height:1.5}
+.deal-choice{height:192px}
+.refill-choice{height:164px}
+@media (min-width:760px){
+  .refill-choice{height:184px}
+}
+.deal-choice .flip-inner,.refill-choice .flip-inner{height:100%}
+.deal-choice .flip-face,.refill-choice .flip-face{height:100%}
+.deal-choice .deal-big-card{height:100%}
+.refill-choice .card{height:100%}
+.deal-big-card .big-card-nums{flex:1}
 </style>
 </head>
 <body>
@@ -12936,16 +12994,23 @@ function cardHTML(card,ci,actor,activeNumber,extraClass){
     (isPlayer?enhChipHTML(d):"")+
     rowNearChipHTML(nearRows)+
     (ci<0
-      ?'<span class="effect">'+escWithFocusIcon(effectShort(card))+
-        (d.round?'<span class="effect-round-inline">・'+
-          escWithFocusIcon(roundShort(card))+'</span>':"")+'</span>'
+      ?""
       :'<button class="effect-btn" data-act="card-info" data-side="'+
         actor.key+'" data-ci="'+ci+'" aria-label="'+
         (isPlayer?"あなたの":"相手の")+'カード『'+esc(d.name)+
         '』の効果を見る。'+esc(effectShort(card))+
         (d.round?"。"+esc(roundShort(card)):"")+
         '">効果</button>')+
-    '</div><div class="grid'+rowNearGridClass(nearRows)+'">';
+    '</div>'+
+    /* 候補カード（ci<0）の効果文は見出しの外の専用行に出す。
+       見出しの中で折り返すと、効果文の長さで見出しの高さが変わり、
+       カード（紙）全体の大きさまで変わってしまうため */
+    (ci<0
+      ?'<p class="choice-effect">'+escWithFocusIcon(effectShort(card))+
+        (d.round?'<span class="effect-round-inline">・'+
+          escWithFocusIcon(roundShort(card))+'</span>':"")+'</p>'
+      :"")+
+    '<div class="grid'+rowNearGridClass(nearRows)+'">';
   /* 相手カードには、自分の駒との完全一致・一の位・十の位の
      強調は付けない。付けるのは相手の予定で置くマスの印と、
      埋まり具合・役の金の線・役チップだけ */
