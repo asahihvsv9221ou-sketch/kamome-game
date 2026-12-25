@@ -6603,22 +6603,30 @@ function seGameEnd(kind){
     seTone(0,784,0.16,0.4); seTone(0.16,784,0.16,0.55);
   }
 }
-/* ===== ホームBGM: ユーザーの自作曲「My Song 44」の解析データをもとに、
+/* ===== ホームBGM: ユーザーの自作曲「My Song 44」の GarageBand
+   プロジェクト（.band）を解析して得た正確なデータをもとに、
    音源ファイルを使わず Web Audio で合成してループ再生する。
-   108 BPM・8分音符32ステップ＝4小節。低音は各ステップのルート、
-   和音はステップごとのアルペジオ音（MIDIノート番号）。
+   110 BPM・Aマイナー・4/4拍子・8分音符32ステップ＝4小節。
+   コード進行は Am → Dm → E7 → Am（最後にD→Eのターンアラウンド）。
+   楽器構成は Cheap Organ（和音）・Pipa＝琵琶（撥弦メロディ）・
+   Upright（コントラバスの低音）・Coffee Shop（軽いパーカッション）。
    再生はホーム画面だけ。効果音と同じ AudioContext／マスターを共有し、
    効果音OFF（seMuted）なら鳴らさない。開始はブラウザの自動再生制限に
    合わせて、最初のタップ（pointerdown）以降に限る ===== */
-var BGM_BASS=[45,45,40,40,45,45,40,40,45,45,40,40,45,39,40,40,
-  45,39,40,40,45,39,40,44,45,39,40,44,45,39,45,45];
+/* 低音（Upright）: 4分音符で A2(45) と E2(40) を交互に。
+   最後の2ステップだけ D2(38) → E3(52) のターンアラウンド */
+var BGM_BASS=[45,45,40,40,45,45,40,40,45,45,40,40,45,45,40,40,
+  45,45,40,40,45,45,40,40,45,45,40,40,45,45,38,52];
+/* 和音（Organ）: 各拍の頭（偶数ステップ）でコードを短く刻む。
+   小節1は Am と E を拍ごとに交互、小節2＝Dm、小節3＝E7、小節4＝Am */
 var BGM_CHORDS={
-  1:[48,52,57],2:[52],3:[48,52,57],5:[48,52,57],6:[52],7:[48,52,57],
-  9:[53,57,62],11:[53,57,62],13:[53,57,62],15:[53,57,62],
-  17:[56,59,62],19:[56,59,64],20:[64],21:[52,59,64],23:[56,59],
-  24:[57],25:[52],26:[52,57],
-  28:[48,52,57,64],29:[48,52,57],30:[48,52,57,60],31:[49]};
-var BGM_STEP_DUR=60/108/2; /* 8分音符1ステップの長さ（秒） */
+  0:[57,60,64],2:[56,59,64],4:[57,60,64],6:[56,59,64],
+  8:[57,62,65],10:[57,62,65],12:[57,62,65],14:[57,62,65],
+  16:[56,59,62,64],18:[56,59,62,64],20:[56,59,62,64],22:[56,59,62,64],
+  24:[57,60,64],26:[57,60,64],28:[57,60,64],30:[57,60,64]};
+/* 撥弦（Pipa風メロディ）: 指定ステップに短い撥弦音を1音ずつ置く */
+var BGM_MELODY={1:76,3:74,4:76,8:77,9:74,11:74,15:74,20:74,25:76,28:73};
+var BGM_STEP_DUR=60/110/2; /* 8分音符1ステップの長さ（秒） */
 var bgmTimer=null,bgmStarted=false,bgmUnlocked=false;
 var bgmStep=0,bgmNextTime=0,bgmGain=null;
 function bgmFreq(midi){return 440*Math.pow(2,(midi-69)/12);}
@@ -6678,11 +6686,60 @@ function bgmPluck(midi,t){
   osc2.connect(g2); g2.connect(lp);
   osc2.start(t); osc2.stop(t+dur+0.02);
 }
+/* 和音（Organ）: オルガン風に少し持続する柔らかい音。拍の頭で
+   コードを短く刻むので、長さはほぼ1拍ぶんに抑える */
+function bgmOrgan(midi,t){
+  var ctx=seCtx,freq=bgmFreq(midi),dur=BGM_STEP_DUR*1.9;
+  var lp=ctx.createBiquadFilter(); lp.type="lowpass";
+  lp.frequency.value=1400; lp.Q.value=0.3;
+  lp.connect(bgmGain);
+  var g=ctx.createGain();
+  g.gain.setValueAtTime(0.0001,t);
+  g.gain.exponentialRampToValueAtTime(0.085,t+0.035);
+  g.gain.setValueAtTime(0.085,t+dur*0.55);
+  g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+  g.connect(lp);
+  var osc=ctx.createOscillator(); osc.type="triangle";
+  osc.frequency.value=freq;
+  osc.connect(g); osc.start(t); osc.stop(t+dur+0.02);
+  var osc2=ctx.createOscillator(); osc2.type="sine";
+  osc2.frequency.value=freq;
+  var g2=ctx.createGain();
+  g2.gain.setValueAtTime(0.0001,t);
+  g2.gain.exponentialRampToValueAtTime(0.05,t+0.035);
+  g2.gain.setValueAtTime(0.05,t+dur*0.55);
+  g2.gain.exponentialRampToValueAtTime(0.001,t+dur);
+  osc2.connect(g2); g2.connect(lp);
+  osc2.start(t); osc2.stop(t+dur+0.02);
+}
+/* パーカッション: 8分音符の裏拍にごく小さなシェイカー風のノイズ。
+   目立たせないよう音量はごく低く、長さも短くする */
+var bgmNoiseBuf=null;
+function bgmPerc(t){
+  var ctx=seCtx;
+  if(!bgmNoiseBuf){
+    bgmNoiseBuf=ctx.createBuffer(1,ctx.sampleRate*0.1,ctx.sampleRate);
+    var d=bgmNoiseBuf.getChannelData(0);
+    for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  }
+  var src=ctx.createBufferSource(); src.buffer=bgmNoiseBuf;
+  var bp=ctx.createBiquadFilter(); bp.type="bandpass";
+  bp.frequency.value=6500; bp.Q.value=0.7;
+  var g=ctx.createGain();
+  g.gain.setValueAtTime(0.0001,t);
+  g.gain.exponentialRampToValueAtTime(0.028,t+0.008);
+  g.gain.exponentialRampToValueAtTime(0.001,t+0.07);
+  src.connect(bp); bp.connect(g); g.connect(bgmGain);
+  src.start(t); src.stop(t+0.09);
+}
 function bgmScheduleStep(step,t){
   bgmBassNote(BGM_BASS[step],t);
   var chord=BGM_CHORDS[step];
   if(chord)for(var i=0;i<chord.length;i++)
-    bgmPluck(chord[i],t+i*0.018);
+    bgmOrgan(chord[i],t);
+  var mel=BGM_MELODY[step];
+  if(mel)bgmPluck(mel,t);
+  if(step%2===1)bgmPerc(t);
 }
 /* 先読みスケジューラ: 少し先まで予約し、32ステップでループする */
 function bgmTick(){
