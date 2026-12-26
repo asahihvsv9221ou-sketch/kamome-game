@@ -2249,6 +2249,8 @@ button.cell.fillable.exact{border:2.5px solid var(--gold)}
    考えること・盤面の名称と意味だけにし、数値の細かい条件や
    内部の計算は出さない */
 .tutorial-layer{position:fixed;inset:0;z-index:90}
+.tutorial-layer.guide{pointer-events:none}
+.tutorial-layer.guide .tutorial-coach{pointer-events:auto}
 .tutorial-spot{position:absolute;border:3px solid var(--gold);border-radius:14px;
   pointer-events:none;
   box-shadow:0 0 0 9999px rgba(12,12,16,.42),0 0 0 0 rgba(201,138,18,0);
