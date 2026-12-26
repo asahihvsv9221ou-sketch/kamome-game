@@ -9738,7 +9738,7 @@ function firstTutorialSteps(){
         "明るいマスをタップすると配置できます。マスの下の表示で、置いたときの結果を確認できます。",
       visual:'<div class="tut-facts"><span>明るいマス＝配置可能</span><span>×＝配置不可</span></div>'}
     :{target:"controls",pos:"top",title:"配置の結果を確認",
-      body:"配置しました。マスの下に出た表示が、この配置の結果です。残りの駒も配置するか、使わない駒は<b>「破棄」</b>。最後に<b>「決定」</b>を押します。",
+      body:"1個目の駒を処理しました。配置した場合は、マスの下の表示で結果を確認できます。残りの駒も配置するか、使わない駒は<b>「破棄」</b>。最後に<b>「決定」</b>を押します。",
       visual:'<div class="tut-facts"><span>配置する</span><span>または破棄</span><span>最後に決定</span></div>'};
 }
 function tutorialHTML(){
@@ -11445,7 +11445,7 @@ if(!IS_SIM){
       G.infoRows=[
         ["あなたの小銭",G.player.focus+"枚／"+CFG.focusMax+"枚"],
         ["相手の小銭",G.enemy.focus+"枚／"+CFG.focusMax+"枚"],
-        ["表示","小銭（小銭）の円と数字。欠片の数と数字が枚数"],
+        ["表示","円と数字が小銭の枚数を表します"],
         ["獲得","破棄／十の位一致（1ラウンドに1回）／毎ラウンド効果"],
         [CFG.focusRecommendCost+"枚を消費","置き場のヒントを見る（そのラウンドの置き場判断の間。即時消費で、他の使い道とは別枠）"],
         [CFG.focusShieldCost+"枚を消費","課税 −"+rub(shieldAmount(G.player,CFG.focusShieldValue))+"（相手の儲けから引く）"],
