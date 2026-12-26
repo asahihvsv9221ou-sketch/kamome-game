@@ -3688,6 +3688,12 @@ function makeDraftPick(actorKey,index){
 }
 function playerDraftPick(index){
   if(G.phase!=="draft"||currentDraftPicker()!=="player")return;
+  if(tutorial&&tutorial.first&&G.round===1&&actorHasItem(G.player,"reroll")&&
+     G.stats.player.itemUse===0&&
+     G.draft.picks.player.length>=CFG.draftPicksEach-1){
+    G.toast={text:"最後の駒を選ぶ前に、未選択の駒を1つリロールしてください",ts:Date.now()};
+    render();return;
+  }
   if(!makeDraftPick("player",index))return;
   render();
   scheduleCpuDraftPick();
@@ -3720,11 +3726,6 @@ function cpuDraftPick(){
 }
 function finishDraft(){
   if(G.phase!=="draft"||!G.draft||!G.draft.complete)return;
-  if(tutorial&&tutorial.first&&G.round===1&&actorHasItem(G.player,"reroll")&&
-     G.stats.player.itemUse===0){
-    G.toast={text:"初回の練習：未選択の駒を1つリロールしてください",ts:Date.now()};
-    render();return;
-  }
   draftHandsOpen=false;
   clearDraftTimer();
   G.busy=false;
@@ -9757,10 +9758,10 @@ function firstTutorialSteps(){
         "サイコロを振って、先に選ぶ側を決めましょう。",
       visual:'<div class="tut-facts"><span>大きい目が先攻</span><span>同点は振り直し</span></div>'};
   if(G.phase==="draft"){
-    if(actorHasItem(G.player,"reroll")&&G.round===1)
+    if(actorHasItem(G.player,"reroll")&&G.round===1&&currentDraftPicker()==="player")
       return {target:"center",pos:"bottom",title:"駒を選ぶ・リロール",
         body:"サイコロで決まった順に交互に駒を取ります。自分に必要な数字だけでなく、相手に渡したくない数字も考えてください。"+
-          "今回は<b>リロール</b>を持っています。まだ誰も選んでいない駒の↻を押すと、別の数字に引き直せます。まず1回使ってみましょう。"+
+          "今回は<b>リロール</b>を持っています。まだ誰も選んでいない駒の↻を押すと、別の数字に引き直せます。最後の駒を選ぶ前に1回使ってみましょう。"+
           "「おすすめ」は候補の目印です。「手札を見る」から相手のカードも確認できます。",
         visual:'<div class="tut-facts"><span>交互に選ぶ</span><span>↻＝引き直し</span><span>残り1個は通常使わない</span></div>'};
     return {target:"center",pos:"bottom",title:"駒を選ぶ",
@@ -11496,11 +11497,23 @@ if(!IS_SIM){
     if(G&&Date.now()-(G.skipTapAt||0)<400)return;
     if(act==="focus-card")selectFocusCard(+el.getAttribute("data-ci"));
     else if(act==="fill"){
+      if(tutorial&&tutorial.first&&G.round===1&&G.stats.player.itemUse===0&&
+         actorItems(G.player).some(function(id){return id==="trick"||id==="double";})&&
+         !G.choice.doubleItem){
+        G.toast={text:"配置を決める前に、最初のアイテムを使ってください",ts:Date.now()};
+        render();return;
+      }
       if(tutorial&&tutorial.first) tutorial.step=1;
       playerFill(+el.getAttribute("data-ci"),+el.getAttribute("data-r"),+el.getAttribute("data-c"));
     }
     else if(act==="piece")selectPiece(+el.getAttribute("data-i"));
     else if(act==="discard"){
+      if(tutorial&&tutorial.first&&G.round===1&&G.stats.player.itemUse===0&&
+         actorItems(G.player).some(function(id){return id==="trick"||id==="double";})&&
+         !G.choice.doubleItem){
+        G.toast={text:"破棄を決める前に、最初のアイテムを使ってください",ts:Date.now()};
+        render();return;
+      }
       if(tutorial&&tutorial.first) tutorial.step=1;
       playerDiscard();
     }
