@@ -189,6 +189,7 @@ button.cell.fillable .cell-num,.cards.player .cell.pending .cell-num{font-size:i
 button.cell.fillable.exact{border:2.5px solid var(--gold);background:var(--gold-bg);color:var(--ink);
   box-shadow:0 0 0 2px rgba(201,138,18,.35)}
 button.cell.fillable.tens{border:2px dashed var(--purple)}
+button.cell.fillable.ones{border:2px solid var(--teal)}
 .cell-badge{flex:none;width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;
   font-size:7.5px;font-weight:700;line-height:1.4;padding:0 1px;
   background:#8a8271;color:#fff;pointer-events:none}
