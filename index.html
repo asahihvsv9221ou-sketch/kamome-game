@@ -9728,7 +9728,34 @@ function tutorialSteps(){
        '<span style="white-space:normal">逆転補正＝出目+1・課税増加・強いカードが出やすい</span></div>'}
   ];
 }
+function firstTutorialSteps(){
+  var number=G&&G.selectedPiece!==null&&G.roundDraws
+    ?G.roundDraws[G.selectedPiece]:null;
+  return tutorial.step===0
+    ?{target:"cards",pos:"bottom",title:"置けるマスを選ぶ",
+      body:(number!==null&&number!==undefined
+        ?"選択中の駒は<b>"+number+"</b>です。":"駒トレイから駒を選んでください。")+
+        "明るいマスをタップすると配置できます。マスの下の表示で、置いたときの結果を確認できます。",
+      visual:'<div class="tut-facts"><span>明るいマス＝配置可能</span><span>×＝配置不可</span></div>'}
+    :{target:"controls",pos:"top",title:"配置の結果を確認",
+      body:"配置しました。マスの下に出た表示が、この配置の結果です。残りの駒も配置するか、使わない駒は<b>「破棄」</b>。最後に<b>「決定」</b>を押します。",
+      visual:'<div class="tut-facts"><span>配置する</span><span>または破棄</span><span>最後に決定</span></div>'};
+}
 function tutorialHTML(){
+  if(tutorial.first){
+    if(!G||G.phase!=="player"||G.overlay||G.over)return "";
+    var step=firstTutorialSteps();
+    return '<div class="tutorial-layer guide" role="note" aria-label="初回プレイ案内">'+
+      '<div class="tutorial-spot" id="tutorialSpot" aria-hidden="true"></div>'+
+      '<div class="tutorial-coach pos-'+step.pos+'" id="tutorialCoach">'+
+      '<div class="tut-head"><span class="tut-count">はじめての対戦</span>'+
+      '<button class="tut-skip" data-act="tut-skip">案内を閉じる</button></div>'+
+      '<div class="tut-scroll"><div aria-live="polite">'+
+      '<div class="tut-title">'+esc(step.title)+'</div>'+
+      '<div class="tut-body">'+step.body+'</div></div>'+
+      (step.visual?'<div class="tut-visual">'+step.visual+'</div>':"")+
+      '</div></div></div>';
+  }
   var steps=tutorialSteps();
   var i=Math.max(0,Math.min(steps.length-1,tutorial.step));
   var step=steps[i], last=i===steps.length-1;
@@ -9746,7 +9773,7 @@ function tutorialHTML(){
     (i>0?'<button class="btn tut-back" data-act="tut-back">戻る</button>'
         :'<span class="tut-spacer"></span>')+
     '<button class="btn primary tut-next" data-act="tut-next">'+
-    (last?(tutorial.first?"始める":"対戦に戻る"):"次へ")+"</button>"+
+    (last?"対戦に戻る":"次へ")+"</button>"+
     "</div></div></div>";
 }
 /* スポットライトを対象の場所へ合わせ、説明カードは対象に
@@ -9759,8 +9786,8 @@ function positionTutorial(){
   var spot=document.getElementById("tutorialSpot");
   if(!spot)return;
   var coach=document.getElementById("tutorialCoach");
-  var steps=tutorialSteps();
-  var step=steps[Math.max(0,Math.min(steps.length-1,tutorial.step))];
+  var steps=tutorial.first?[firstTutorialSteps()]:tutorialSteps();
+  var step=steps[0];
   var board=document.getElementById("boardLayer");
   var target=board?board.querySelector('[data-tut="'+step.target+'"]'):null;
   if(!target&&step.target==="center")
@@ -10973,7 +11000,7 @@ function startStageGame(idx){
   newGame(idx);
 }
 function overlayHTML(){
-  if(tutorial)return tutorialHTML();
+  if(tutorial&&!tutorial.first)return tutorialHTML();
   var h="";
   if(G.stageIntroPending)return stageIntroHTML();
   if(G.phase==="dealing")h+=dealOverlayHTML();
@@ -11081,6 +11108,7 @@ function overlayHTML(){
       stageResultButtonsHTML()+'</div></div></div>';
   }
   if(shareOpen)h+=shareSheetHTML();
+  if(tutorial&&tutorial.first)h+=tutorialHTML();
   return h;
 }
 /* 盤面と重ね画面を別々の層に置き、内容が変わった層だけを作り直す。
@@ -11361,12 +11389,21 @@ if(!IS_SIM){
     }
     if(G&&Date.now()-(G.skipTapAt||0)<400)return;
     if(act==="focus-card")selectFocusCard(+el.getAttribute("data-ci"));
-    else if(act==="fill")playerFill(+el.getAttribute("data-ci"),+el.getAttribute("data-r"),+el.getAttribute("data-c"));
+    else if(act==="fill"){
+      if(tutorial&&tutorial.first) tutorial.step=1;
+      playerFill(+el.getAttribute("data-ci"),+el.getAttribute("data-r"),+el.getAttribute("data-c"));
+    }
     else if(act==="piece")selectPiece(+el.getAttribute("data-i"));
-    else if(act==="discard")playerDiscard();
+    else if(act==="discard"){
+      if(tutorial&&tutorial.first) tutorial.step=1;
+      playerDiscard();
+    }
     else if(act==="finish"){
       /* ターン結果の文は出さず、そのまま確定して効果発生へ進む */
-      if(playerCanSelect()&&allAssigned())finishTurn();
+      if(playerCanSelect()&&allAssigned()){
+        finishTurn();
+        if(tutorial&&tutorial.first)endTutorial();
+      }
     }
     else if(act==="buy-recommend")buyPlacementRecommend();
     else if(act==="focus")playerFocus();
