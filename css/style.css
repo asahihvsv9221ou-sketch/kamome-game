@@ -149,6 +149,7 @@ h2,.maru{font-family:"Zen Maru Gothic",sans-serif}
 .cards.enemy .pool-dots i:nth-child(2){display:none}
 .cards.player .cell{font-size:clamp(13px,calc(var(--usable)*.025),19px);line-height:1}
 .cell.blank{background:var(--cell-blank);border-color:transparent}
+.cell.blank::after{content:"×";display:block;color:var(--sub);opacity:.58;font-size:clamp(11px,calc(var(--usable)*.022),16px);font-weight:700;line-height:1;pointer-events:none}
 .cell.odd{color:var(--odd)}
 /* 自分のターン中、手持ち駒のどれでも置けないマスは暗くする。
    数字自体は読める濃さに保ち、置けるマス（明るい地＋色枠）を浮かせる */
