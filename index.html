@@ -6455,7 +6455,25 @@ button.cell.fillable.chosen .cell-badge.chosen{
 <script>
 "use strict";
 var IS_SIM = (typeof __LOTO_SIM__ !== "undefined" && __LOTO_SIM__ === true);
-/* ===== 設定（v0.29.0: ホームの並びを反転した。魔改造ロトを
+/* ===== 設定（v0.31.0: 相手AIの強さにステージ差を付けた。
+   強さは初期資金ボーナス・専用カード・山札の傾向とは別に、
+   判断の質で付けた（FOE_SKILL）。ステージ1〜5は判断ごとの
+   ミスの確率（err）で弱くし、ステージ1の Маша はほぼ勝てる
+   弱さ（ミスのときは無作為な駒・無作為なマス・不要な破棄・
+   コペイカとアイテムの見送りになる）。ステージ6の Аркадина は
+   判断を格上げ（pro）: ドラフトは続きまで進めてみて駒の組の
+   実額で選び、配置は試し置きの実額で従来の判断を検証して
+   差し替え、強制割当も実額の差で判断し、あなたの公開情報
+   （ドラフトの駒とカード）から儲けの見込みを見積もって
+   課税を判断する。あなたの判断（おすすめ表示・見込み・
+   シミュレーションのあなた側AI）と、初期資金ボーナス・
+   専用カード・山札の傾向は従来どおり変えていない。
+   強さの検証は AI 同士・各ステージ600戦で、プレイヤー勝率は
+   ステージ1 89.7%／ステージ2 75.8%／ステージ3 61.8%／
+   ステージ4 50.5%／ステージ5 39.2%／ステージ6 35.0%
+   （ステージ6は追加の1500戦で31.7%、2000戦×2シードでも
+   30〜32%台。変更前は全ステージ40〜48%でほぼ横並びだった）。
+   v0.29.0: ホームの並びを反転した。魔改造ロトを
    上（本編の位置）に置き、ステージ表示・ポイント・駒ショップ・
    チュートリアルは魔改造側に付けたままにした。伝統的な
    ロシアンロト（はじめる）とおみくじは「おまけ」の区切りの
@@ -7992,7 +8010,173 @@ var STAGES=[
   {icon:"arkadina", ru:"Аркадина",         bonus:1000,
    bias:{atk:1.4,def:1.4,heal:0.75,dis:1.1,comp:1.3},
    biasLabel:"儲け・課税・複合の全部入り"}
-];/* ===== 相手専用カード（v0.28.0） =====
+];
+/* ===== 相手AIの強さ（ステージ別。v0.31.0） =====
+   相手の強さは、初期資金ボーナス・専用カード・山札の傾向とは
+   別に、判断の質でも段階差を付けた。err は判断1回ごとのミスの
+   確率: ミスをすると最善手ではなく代替手になる（ドラフトは
+   無作為な駒、配置は無作為なマスや不要な破棄、カード選びは
+   無作為な候補、コペイカとアイテムは見送り）。pro は最終
+   ステージ用の判断の格上げで、配置はヒューリスティクスでは
+   なく実際の見込み額（儲け・非課税・課税・コペイカを金額
+   換算したもの）で全ての駒×マスを試して最善を選び、強制割当も
+   実額の差で判断する。ドラフトとカード選びでも、カード効果の
+   実額を評価に入れる。
+   段階の目安は AI 同士・各600戦のプレイヤー勝率で、ステージ1は
+   85〜90%、最終ステージは30%台前半。実測値は設定冒頭の
+   v0.31.0 の記録を参照。あなたの判断（おすすめ表示・見込み・
+   シミュレーションのあなた側AI）は従来どおりで変えていない */
+var FOE_SKILL=[
+  {err:0.48,pro:false}, /* ステージ1 Маша: ほぼ勝てる弱さ */
+  {err:0.30,pro:false}, /* ステージ2 Полина Андреевна */
+  {err:0.17,pro:false}, /* ステージ3 Шамраев */
+  {err:0.11,pro:false}, /* ステージ4 Дорн */
+  {err:0.02,pro:false}, /* ステージ5 Тригорин */
+  {err:0,pro:true}      /* ステージ6 Аркадина: 判断の格上げ */
+];
+function foeSkill(){
+  if(!G||typeof G.stageIndex!=="number")return {err:0,pro:false};
+  return FOE_SKILL[Math.max(0,Math.min(FOE_SKILL.length-1,G.stageIndex))];
+}
+/* 相手がこの判断でミスをするか */
+function foeMisses(){ return Math.random()<foeSkill().err; }
+/* 相手のカード選び（配布・補充）: 通常は最善の候補、ミスのときは
+   無作為な候補、pro のときは効果の実額まで見た評価で選ぶ */
+function foeCardIndex(cards){
+  if(!cards||!cards.length)return 0;
+  if(foeMisses())return Math.floor(Math.random()*cards.length);
+  if(foeSkill().pro){
+    var best=0,bestScore=-Infinity;
+    cards.forEach(function(card,i){
+      var sc=cardChoiceScorePro(card);
+      if(sc>bestScore){bestScore=sc;best=i;}
+    });
+    return best;
+  }
+  return bestCardIndex(cards,G.enemy);
+}
+/* カード選びの格上げ評価: 従来の評価に、袋に残っている数字の
+   マスについて「完全一致の実額（完全一致＋発動するカード効果）
+   ×残り枚数」を足す */
+function cardChoiceScorePro(card){
+  var sc=cardChoiceScore(card);
+  cardNumbers(card).forEach(function(n){
+    var left=G.poolCounts[n]||0;
+    if(left<=0)return;
+    var e={score:0,bonus:0,shield:0,focus:0,steal:0,dice:false};
+    if(fillTriggerFires(card,true,n,1,1,false,false))
+      planEffectAmounts(G.enemy,card,e);
+    sc+=(CFG.exactScore+e.score+e.bonus+e.shield)*left*14;
+  });
+  return sc;
+}
+/* ドラフト評価の格上げ: 従来の評価に、自分の最善の埋め方で
+   発動するカード効果の実額と、相手の完全一致を止める実額を足す */
+function draftScorePro(actor,opp,number){
+  var sc=draftScore(actor,opp,number);
+  function effectPay(a,opt){
+    if(!opt||!opt.exact)return 0;
+    var e={score:0,bonus:0,shield:0,focus:0,steal:0,dice:false};
+    if(fillTriggerFires(opt.card,true,number,
+        rowFilledCount(opt.card,opt.r)+1,cardFilledCount(opt.card)+1,
+        adjacentFilled(opt.card,opt.r,opt.c),
+        rowFilledCount(opt.card,opt.r)===4))
+      planEffectAmounts(a,opt.card,e);
+    return e.score+e.bonus+e.shield;
+  }
+  sc+=effectPay(actor,bestFill(actor,number))*55;
+  sc+=effectPay(opp,bestFill(opp,number))*40;
+  return sc;
+}
+/* 相手のドラフトの評価（pro のステージだけ格上げを使う） */
+function foeDraftScore(actor,opp,number){
+  return foeSkill().pro?draftScorePro(actor,opp,number)
+    :draftScore(actor,opp,number);
+}
+/* 駒の組の価値（格上げ評価）: 各駒の最善の埋め方の実際の
+   見込み額の合計。一の位・十の位の特典は組の中で1回だけ数える */
+function pieceSetGain(actor,idxs){
+  var total=0;
+  var onesUsed=actor.onesShieldGained, tensUsed=actor.tensFocusGained;
+  idxs.forEach(function(i){
+    var n=G.roundDraws[i], opt=bestFill(actor,n);
+    if(!opt){ total+=actor.focus<CFG.focusMax?0.9:0.2; return; }
+    var e={score:0,bonus:0,shield:0,focus:0,steal:0,dice:false};
+    if(opt.exact)e.score+=CFG.exactScore;
+    if(rowFilledCount(opt.card,opt.r)===4)
+      e.score+=CFG.rowScore+rowRoleTotal(opt.card,opt.r);
+    e.score+=miniCompleteCount(opt.card,opt.r,opt.c)*CFG.miniRoleScore;
+    if(fillTriggerFires(opt.card,opt.exact,n,
+        rowFilledCount(opt.card,opt.r)+1,cardFilledCount(opt.card)+1,
+        adjacentFilled(opt.card,opt.r,opt.c),
+        rowFilledCount(opt.card,opt.r)===4))
+      planEffectAmounts(actor,opt.card,e);
+    if(!opt.exact&&opt.ones&&!onesUsed){
+      onesUsed=true; e.shield+=shieldAmount(actor,1); }
+    if(!opt.exact&&opt.tens&&!tensUsed){ tensUsed=true; e.focus+=1; }
+    total+=e.score+e.bonus+e.shield*0.85+e.focus*1.25+
+      scoreCell(actor,opt,n)*0.004;
+  });
+  return total;
+}
+/* ドラフトの格上げ判断: 候補を取ったあとのドラフトの続きを
+   両者とも従来の評価で進めてみて、そろう駒の組の実額で比べる */
+function proDraftIndex(){
+  if(!G.draft||!G.draft.order||!G.draft.order.length)return null;
+  var taken=draftTakenIndices();
+  var open=G.roundDraws.map(function(_,i){return i;})
+    .filter(function(i){return taken.indexOf(i)<0;});
+  if(!open.length)return null;
+  if(open.length===1)return open[0];
+  var bestIdx=null,bestVal=-Infinity;
+  open.forEach(function(cand){
+    var mine=(G.draft.picks.enemy||[]).concat([cand]);
+    var theirs=(G.draft.picks.player||[]).slice();
+    var rest=open.filter(function(i){return i!==cand;});
+    var turn=G.draft.turn+1;
+    while(turn<draftTargetPicks()&&rest.length){
+      var picker=G.draft.order[turn%2];
+      var actor=picker==="enemy"?G.enemy:G.player;
+      var opp=picker==="enemy"?G.player:G.enemy;
+      var bi=null,bs=-Infinity;
+      rest.forEach(function(i){
+        var sc=draftScore(actor,opp,G.roundDraws[i]);
+        if(sc>bs){bs=sc;bi=i;}
+      });
+      if(bi===null)break;
+      if(picker==="enemy")mine.push(bi); else theirs.push(bi);
+      rest=rest.filter(function(i){return i!==bi;});
+      turn++;
+    }
+    var val=pieceSetGain(G.enemy,mine)-
+      pieceSetGain(G.player,theirs)*0.55;
+    if(val>bestVal){bestVal=val;bestIdx=cand;}
+  });
+  return bestIdx;
+}
+/* あなたのこのラウンドの儲けの見込み（格上げ判断用）:
+   ドラフトで取った駒とカードから、実際の見込み額で見積もる。
+   駒もカードも公開情報なので、相手が見てもおかしくない範囲 */
+function foeExpectedGain(){
+  var total=0;
+  ownPickIndices("player").forEach(function(i){
+    var n=G.roundDraws[i], opt=bestFill(G.player,n);
+    if(!opt)return;
+    var e={score:0,bonus:0,shield:0,focus:0,steal:0,dice:false};
+    if(opt.exact)e.score+=CFG.exactScore;
+    if(rowFilledCount(opt.card,opt.r)===4)
+      e.score+=CFG.rowScore+rowRoleTotal(opt.card,opt.r);
+    e.score+=miniCompleteCount(opt.card,opt.r,opt.c)*CFG.miniRoleScore;
+    if(fillTriggerFires(opt.card,opt.exact,n,
+        rowFilledCount(opt.card,opt.r)+1,cardFilledCount(opt.card)+1,
+        adjacentFilled(opt.card,opt.r,opt.c),
+        rowFilledCount(opt.card,opt.r)===4))
+      planEffectAmounts(G.player,opt.card,e);
+    total+=e.score;
+  });
+  return total;
+}
+/* ===== 相手専用カード（v0.28.0） =====
    ステージごとに1種だけ、その相手の山札にだけ入るカード。
    あなたの山札・配布・補充候補には絶対に入らない（相手の山札と
    捨て札はあなたの分と別に持ち、復元時も定義を引けるよう
@@ -8814,7 +8998,7 @@ function newGame(stageIdx){
      段階は配布からそのまま付いている（別の抽選はない） */
   G.dealCards=drawChoiceCards(G.player,false);
   var foeCands=drawChoiceCards(G.enemy,false);
-  var foeBest=bestCardIndex(foeCands,G.enemy);
+  var foeBest=foeCardIndex(foeCands);
   foeCands.forEach(function(c,i){ if(i!==foeBest)G.foeDiscard.push(c); });
   if(foeCands[foeBest])G.enemy.cards.push(foeCands[foeBest]);
   G.focusCardUid=null;
@@ -9914,12 +10098,24 @@ function cpuDraftPick(){
   /* 相手も自分の番にリロールを使う（使ったら知らせが出る） */
   maybeEnemyDraftReroll();
   var taken=draftTakenIndices(), best=null;
-  G.roundDraws.forEach(function(number,i){
+  /* 格上げ: ドラフトの続きまで進めてみて駒の組の実額で選ぶ */
+  if(foeSkill().pro){
+    var proIdx=proDraftIndex();
+    if(proIdx!==null)best={index:proIdx,sc:0};
+  }
+  if(!best)G.roundDraws.forEach(function(number,i){
     if(taken.indexOf(i)>=0)return;
-    var sc=draftScore(G.enemy,G.player,number);
+    var sc=foeDraftScore(G.enemy,G.player,number);
     if(!best||sc>best.sc)best={index:i,sc:sc};
   });
   if(!best)return;
+  /* 弱い相手はドラフトでミスをする（無作為な駒を取る） */
+  if(foeMisses()){
+    var open=G.roundDraws.map(function(_,i){return i;})
+      .filter(function(i){return taken.indexOf(i)<0;});
+    if(open.length)
+      best={index:open[Math.floor(Math.random()*open.length)]};
+  }
   makeDraftPick("enemy",best.index);
   render(); /* 相手が選んだ駒がハイライトされて見える */
 }
@@ -10003,6 +10199,8 @@ function decideRerollIndex(actor,opp){
 function maybeEnemyDraftReroll(){
   var notices=[];
   for(var guard=0;guard<CFG.itemMax;guard++){
+    /* 弱い相手はリロールを見送ることがある */
+    if(foeMisses())break;
     var idx=decideRerollIndex(G.enemy,G.player);
     if(idx===null)break;
     var res=performReroll(G.enemy,idx);
@@ -10112,7 +10310,7 @@ function decideTrickUse(actor,opp,selectedPiece){
 function ensureEnemyPlan(allowTrick){
   if(G.enemyPlan)return G.enemyPlan;
   var trickEntry=null;
-  if(allowTrick&&decideTrickUse(G.enemy,G.player,null)){
+  if(allowTrick&&!foeMisses()&&decideTrickUse(G.enemy,G.player,null)){
     var res=performTrick("enemy",null);
     if(res){
       var text="相手がトリック：相手の駒"+res.ownNumber+
@@ -10188,18 +10386,33 @@ function performDiceDraftSync(){
     var picker=currentDraftPicker();
     var actor=G[picker], opp=foe(actor), taken=draftTakenIndices(), best=null;
     /* リロールは自分の番に、まだ選ばれていない駒だけ引き直す
-       （本編のドラフトと同じ条件・同じ判断） */
+       （本編のドラフトと同じ条件・同じ判断）。
+       弱い相手はリロールを見送ることがある */
     for(var guard=0;guard<CFG.itemMax;guard++){
+      if(picker==="enemy"&&foeMisses())break;
       var ri=decideRerollIndex(actor,opp);
       if(ri===null||!performReroll(actor,ri))break;
     }
     taken=draftTakenIndices();
-    G.roundDraws.forEach(function(number,i){
+    /* 格上げ: ドラフトの続きまで進めてみて駒の組の実額で選ぶ */
+    if(picker==="enemy"&&foeSkill().pro){
+      var proIdx2=proDraftIndex();
+      if(proIdx2!==null)best={index:proIdx2,sc:0};
+    }
+    if(!best)G.roundDraws.forEach(function(number,i){
       if(taken.indexOf(i)>=0)return;
-      var sc=draftScore(actor,opp,number);
+      var sc=picker==="enemy"?foeDraftScore(actor,opp,number)
+        :draftScore(actor,opp,number);
       if(!best||sc>best.sc)best={index:i,sc:sc};
     });
     if(!best)break;
+    /* 弱い相手はドラフトでミスをする（無作為な駒を取る） */
+    if(picker==="enemy"&&foeMisses()){
+      var openIdx=G.roundDraws.map(function(_,i){return i;})
+        .filter(function(i){return taken.indexOf(i)<0;});
+      if(openIdx.length)
+        best={index:openIdx[Math.floor(Math.random()*openIdx.length)]};
+    }
     makeDraftPick(picker,best.index);
   }
 }
@@ -10746,7 +10959,7 @@ function enemyRefill(){
   while(G.enemy.cards.length<refillCap()){
     var cands=drawChoiceCards(G.enemy,true);
     if(!cands.length)break;
-    var best=bestCardIndex(cands,G.enemy);
+    var best=foeCardIndex(cands);
     cands.forEach(function(c,i){ if(i!==best)G.foeDiscard.push(c); });
     var c=cands[best];
     G.enemy.cards.push(c);
@@ -11813,10 +12026,162 @@ function planEnemyTurn(remainingOverride){
     cell.filled=true;
     return entry;
   }
+  /* ===== 判断の質（ステージ別の強さ。FOE_SKILL） =====
+     skill.err の相手は、コペイカの使いどころを逃し、置く駒と
+     マスを間違える。skill.pro の相手は、試し置きで実際の
+     見込み額を比べて最善の手を選ぶ */
+  var skill=foeSkill();
+  /* 試し置きのための盤面の控えと復元（planFill が変えるのは
+     マスの filled・列完成フラグ・一の位／十の位の済みフラグだけ） */
+  function snapshotClone(){
+    return {ones:clone.onesShieldGained,tens:clone.tensFocusGained,
+      cards:clone.cards.map(function(card){
+        return {rowDone:card.rowDone.slice(),
+          filled:card.rows.map(function(row){
+            return row.map(function(cell){
+              return cell?!!cell.filled:false;});})};
+      })};
+  }
+  function restoreClone(snap){
+    clone.onesShieldGained=snap.ones;
+    clone.tensFocusGained=snap.tens;
+    clone.cards.forEach(function(card,ci){
+      card.rowDone=snap.cards[ci].rowDone.slice();
+      card.rows.forEach(function(row,r){
+        row.forEach(function(cell,c){
+          if(cell)cell.filled=snap.cards[ci].filled[r][c];});
+      });
+    });
+  }
+  /* 見込み額の金額換算（点）: 儲けと非課税はそのまま、課税は
+     相手の儲けを引く分、コペイカは使い道の分だけ少し割り引く */
+  function entryGain(e){
+    return e.score+e.bonus*1.05+e.shield*0.85+e.focus*1.25+
+      (e.steal||0)*0.85;
+  }
+  /* 試し置きの評価: 実際の見込み額に、従来の評価（列の進み・
+     布石など先の価値）の縮小分を足す。実額だけだと、目先の
+     得点のない布石まで切り捨ててしまうため */
+  function trialFillGain(piece,number,ci,r,c,wild){
+    var card=clone.cards[ci], cellNum=card.rows[r][c].num;
+    var opt={card:card,ci:ci,r:r,c:c,
+      exact:wild||cellNum===number,
+      ones:onesMatch(cellNum,number),tens:tensMatch(cellNum,number)};
+    var sc=scoreCell(clone,opt,wild?cellNum:number);
+    var snap=snapshotClone();
+    var e=planFill(piece,number,ci,r,c,wild);
+    var g=entryGain(e)+sc*0.007;
+    restoreClone(snap);
+    return g;
+  }
+  /* 1手の評価（破棄はコペイカ+1と破棄で発動する効果の実額） */
+  function planActionGain(piece,action){
+    if(action.type==="fill")
+      return trialFillGain(piece,G.roundDraws[piece],
+        action.ci,action.r,action.c,false);
+    return (clone.focus<CFG.focusMax?0.9:0)+
+      discardBonusTotal(clone);
+  }
+  /* 配置の格上げ: 従来の判断をまず取り、試し置きの評価が
+     はっきり上回る手があるときだけ差し替える。従来の判断が
+     見落とす「効果の実額の大きい埋め方」を拾うのが狙い */
+  function proNextPiece(){
+    var best=decideNextPiece(clone,remaining);
+    if(!best)return null;
+    var bestGain=planActionGain(best.index,best.action);
+    remaining.forEach(function(piece){
+      var number=G.roundDraws[piece];
+      var dg=planActionGain(piece,{type:"discard",number:number});
+      if(dg>bestGain+0.25){
+        best={index:piece,action:{type:"discard",number:number}};
+        bestGain=dg;
+      }
+      fillableCells(clone,number).forEach(function(opt){
+        var g=trialFillGain(piece,number,opt.ci,opt.r,opt.c,false);
+        if(g>bestGain+0.25){
+          best={index:piece,
+            action:{type:"fill",ci:opt.ci,r:opt.r,c:opt.c,
+              number:number}};
+          bestGain=g;
+        }
+      });
+    });
+    return best;
+  }
+  /* 強制割当の格上げ判断: 全ての駒×マスを試し置きし、通常の
+     埋め方との実額の差が大きいときだけ使う */
+  function proWildChoice(){
+    var best=null;
+    remaining.forEach(function(piece){
+      var number=G.roundDraws[piece];
+      var normalOpt=bestFill(clone,number);
+      var normalGain=normalOpt
+        ?trialFillGain(piece,number,normalOpt.ci,normalOpt.r,
+            normalOpt.c,false)
+        :(clone.focus<CFG.focusMax?1.25:0)+discardBonusTotal(clone);
+      clone.cards.forEach(function(card,ci){
+        card.rows.forEach(function(row,r){
+          row.forEach(function(cell,c){
+            if(!cell||cell.filled)return;
+            /* 他の駒で完全一致できるマスは強制割当の無駄 */
+            var duplicate=remaining.some(function(other){
+              return other!==piece&&G.roundDraws[other]===cell.num;});
+            if(duplicate)return;
+            var g=trialFillGain(piece,number,ci,r,c,true);
+            var net=g-normalGain;
+            if(!best||net>best.net)
+              best={piece:piece,ci:ci,r:r,c:c,cellNum:cell.num,
+                net:net,rowDone:rowFilledCount(card,r)===4};
+          });
+        });
+      });
+    });
+    if(!best)return null;
+    if(best.rowDone||isFinalRound()||best.net>=4.6||
+       (G.round>=7&&best.net>=3.2)||(G.round>=5&&best.net>=5.2))
+      return best;
+    return null;
+  }
+  /* ミスの手: 無作為な残り駒を、置けるマスがあれば無作為な
+     マスへ（時々、置けるのに破棄する） */
+  function sloppyPieceAction(){
+    if(!remaining.length)return null;
+    var piece=remaining[Math.floor(Math.random()*remaining.length)];
+    var number=G.roundDraws[piece];
+    var opts=fillableCells(clone,number);
+    if(opts.length&&Math.random()<0.75){
+      var opt=opts[Math.floor(Math.random()*opts.length)];
+      return {index:piece,action:{type:"fill",ci:opt.ci,r:opt.r,
+        c:opt.c,number:number}};
+    }
+    return {index:piece,action:{type:"discard",number:number}};
+  }
   function planFocus(allowLeftover){
     for(var guard=0;guard<12;guard++){
+      /* 弱い相手はコペイカの使いどころを逃す */
+      if(skill.err&&Math.random()<skill.err)break;
       var f=decideFocus(clone,allowLeftover,remaining);
-      if(!f)break;
+      if(!f){
+        /* 格上げ: あなたの儲けの見込みが大きいラウンドは、
+           通常の判断が見送っても課税で引く（コペイカをためて
+           いる間は、見込みが特に大きいときだけ崩す） */
+        if(skill.pro&&clone.focus>=CFG.focusShieldCost&&
+           !clone.focusShieldUsedTurn&&clone.shield<CFG.shieldMax){
+          var est=foeExpectedGain();
+          if(est-clone.shield>=CFG.focusShieldValue&&
+             (clone.focus<3||isFinalRound()||est-clone.shield>=7))
+            f={type:"focusShield"};
+        }
+        /* 格上げ: 通常の判断が見送った強制割当も、実額で
+           割に合うなら使う */
+        if(skill.pro&&clone.focus>=CFG.focusWildCost&&
+           remaining.length){
+          var w=proWildChoice();
+          if(w)f={type:"focusWild",piece:w.piece,ci:w.ci,r:w.r,
+            c:w.c,number:G.roundDraws[w.piece],cellNum:w.cellNum};
+        }
+        if(!f)break;
+      }
       if(f.type==="focusWild"){
         actions.push(newEntry("focusWild",null,f.number));
         clone.focus-=CFG.focusWildCost;
@@ -11841,8 +12206,14 @@ function planEnemyTurn(remainingOverride){
   }
   planFocus(true);
   while(remaining.length){
-    var next=decideNextPiece(clone,remaining);
+    var next=skill.pro?proNextPiece()
+      :decideNextPiece(clone,remaining);
     if(!next)break;
+    /* 弱い相手は置く駒と置き方を間違える */
+    if(skill.err&&Math.random()<skill.err){
+      var sloppy=sloppyPieceAction();
+      if(sloppy)next=sloppy;
+    }
     remaining=remaining.filter(function(i){return i!==next.index;});
     var a=next.action, number=G.roundDraws[next.index];
     if(a.type==="fill"){
@@ -11869,6 +12240,7 @@ function planEnemyTurn(remainingOverride){
      駒ごとも合計も1.5倍で出し、アイテムの消費は実行したとき。
      予定を作り直して見込みが下がれば、使わない予定に戻る */
   if(actorHasItem(G.enemy,"double")&&
+     !(skill.err&&Math.random()<skill.err)&&
      decideDoubleUse(plan.totalScore,plan.totalBonus)){
     plan.doubleItem=true;
     actions.forEach(function(e){
@@ -16876,7 +17248,7 @@ function homeHTML(){
     "</nav>"+
     (standalone?"":'<p class="home-add-note">ホーム画面に追加できます'+
       '（Safariの共有ボタン →「ホーム画面に追加」）</p>')+
-    '<div class="home-version">v0.30.0</div>'+
+    '<div class="home-version">v0.31.0</div>'+
     '<div class="home-footer">'+
     '<a class="home-contact" href="https://forms.gle/dXEMHCRG3FUAVSfN7" '+
     'target="_blank" rel="noopener">バグ報告・お問い合わせ</a>'+
