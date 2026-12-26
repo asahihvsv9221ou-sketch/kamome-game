@@ -9618,8 +9618,9 @@ function draftHandsOverlayHTML(){
    実盤面の上に重ねて順に案内する。対戦状態（G）には触れないので、
    途中の対戦から開いても、終わればそのまま戻れる。表示中はフェーズの
    重ね画面（配布・抽選など）を出さず、終了後にその画面へ戻る。
-   初回（保存がない状態で開いたとき）だけ自動で始め、終わる／
-   スキップしたら見たことにして次からは出さない。メニューからはいつでも */
+   初回（保存がない状態で開いたとき）だけ自動で始め、最初の対戦中は
+   フェーズに応じて操作案内を切り替える。対戦終了またはスキップで
+   見たことにして次からは出さない。メニューからはいつでも */
 var tutorial=null;
 var TUTORIAL_SEEN_KEY="loto-card-tutorial-seen-v2";
 function tutorialSeen(){
@@ -9783,7 +9784,7 @@ function firstTutorialSteps(){
           "、1の位一致は相手に課税、10の位一致は小銭+1です。"+
           "使わない駒は<b>「破棄」</b>すると小銭を1枚獲得します。"+
           (hasDiscard?"破棄を選びました。もう1個は配置しても破棄しても構いません。":"初回は小銭の獲得も体験します。2個のうち<b>1個を破棄</b>してください。")+
-          (item&&item!=="reroll"?"「アイテム」から<b>"+esc(itemDef(item).name)+"</b>も使ってみましょう。":"")+
+          (item&&item!=="reroll"?"配置や破棄を決める前に、「アイテム」から<b>"+esc(itemDef(item).name)+"</b>を使ってみましょう。":"")+
           "配置結果はマスの下の表示で確認できます。最後に「決定」を押します。",
         visual:'<div class="tut-facts"><span>明るいマス＝配置可能</span><span>×＝配置不可</span><span>破棄＝小銭+1</span></div>'};
     }
@@ -9847,7 +9848,7 @@ function firstTutorialSteps(){
 }
 function tutorialHTML(){
   if(tutorial.first){
-    if(!G||G.over||G.overlay)return "";
+    if(!G||G.over||G.overlay||draftHandsOpen)return "";
     var step=firstTutorialSteps();
     return '<div class="tutorial-layer guide" role="note" aria-label="初回プレイ案内">'+
       '<div class="tutorial-spot" id="tutorialSpot" aria-hidden="true"></div>'+
