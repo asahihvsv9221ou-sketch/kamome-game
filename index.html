@@ -9839,7 +9839,7 @@ function firstTutorialSteps(){
   if(G.phase==="resolve"||G.phase==="roundStart"||G.phase==="turnbanner")
     return {target:"race",pos:"bottom",title:"儲け・課税・非課税",
       body:"両者の配置が終わると、カード効果や儲けが順番に発生します。課税は相手の儲けから差し引かれ、非課税は差し引かれません。"+
-        "お金メーターの金額と、紫色の課税・緑色の非課税の表示を確認してください。",
+        "お金メーターの金額と、紫色の課税・緑色の非課税の表示を確認してください。大きく負けている側には、サイコロの出目+1、課税額の増加、強いカードの出現率上昇などの逆転補正が付きます。",
       visual:'<div class="tut-facts"><span>紫＝課税</span><span>緑＝非課税</span></div>'};
   return {target:"center",pos:"bottom",title:"対戦の進行",
     body:"抽選、サイコロ、駒選び、配置を繰り返します。自分と相手の獲得見込みを比べながら進めてください。",
@@ -9847,7 +9847,7 @@ function firstTutorialSteps(){
 }
 function tutorialHTML(){
   if(tutorial.first){
-    if(!G||G.over)return "";
+    if(!G||G.over||G.overlay)return "";
     var step=firstTutorialSteps();
     return '<div class="tutorial-layer guide" role="note" aria-label="初回プレイ案内">'+
       '<div class="tutorial-spot" id="tutorialSpot" aria-hidden="true"></div>'+
