@@ -7940,7 +7940,7 @@ function cardHTML(card,ci,actor,activeNumber,extraClass){
             ?G.choice.order.length-1:G.choice.order.length);
         var badge=previewBadge(actor,card,ci,r,c,
           wildActive?cell.num:activeNumber,otherFills,selfOrder);
-        h+='<button class="'+cls+' fillable'+(recommended?" recommend":"")+(badge.exact?" exact":"")+(badge.tensOnly?" tens":"")+
+        h+='<button class="'+cls+' fillable'+(recommended?" recommend":"")+(badge.exact?" exact":"")+(badge.tensOnly?" tens":"")+(badge.ones&&!badge.exact?" ones":"")+
            '" data-act="fill" data-ci="'+ci+'" data-r="'+r+'" data-c="'+c+
            '" data-cell="'+actor.key+"-"+ci+"-"+r+"-"+c+'"'+style+
            ' aria-label="'+(recommended?"ヒント：":"")+(wildActive?"強制割当で":"")+cell.num+'を埋める'+
