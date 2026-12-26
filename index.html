@@ -9750,7 +9750,7 @@ function firstTutorialSteps(){
       body:"全"+CFG.maxRounds+"ラウンド終了時の所持金で勝敗が決まります。"+
         "中央のお金メーターで自分と相手の金額を確認できます。"+
         "毎ラウンド、まず5個の駒を抽選します。<b>「抽選」</b>を押して始めましょう。"+
-        "画面下のカードがあなたの手札です。横5マスの列を完成させると大きく稼げます。",
+        "画面下のカードがあなたの手札です。横5マスの列を完成させると大きく稼げます。カードの「効果」から発動条件を確認でき、段階はN＜R＜SR＜SSRの順に強く、出現しにくくなります。",
       visual:visual};
   if(G.phase==="dice")
     return {target:"center",pos:"bottom",title:"サイコロで順番を決める",
@@ -9786,7 +9786,7 @@ function firstTutorialSteps(){
           "使わない駒は<b>「破棄」</b>すると小銭を1枚獲得します。"+
           (hasDiscard?"破棄を選びました。もう1個は配置しても破棄しても構いません。":"初回は小銭の獲得も体験します。2個のうち<b>1個を破棄</b>してください。")+
           (item&&item!=="reroll"?"配置や破棄を決める前に、「アイテム」から<b>"+esc(itemDef(item).name)+"</b>を使ってみましょう。":"")+
-          "配置結果はマスの下の表示で確認できます。最後に「決定」を押します。",
+          "画面上部の相手の配置予定と獲得見込みも確認してください。配置結果はマスの下の表示で確認できます。最後に「決定」を押します。",
         visual:'<div class="tut-facts"><span>明るいマス＝配置可能</span><span>×＝配置不可</span><span>破棄＝小銭+1</span></div>'};
     }
     if(G.round>1&&st.focusGain>0&&st.focusSpend===0&&G.player.focus>0){
@@ -9806,20 +9806,21 @@ function firstTutorialSteps(){
           "現在のアイテムは<b>"+esc(itemDefNow.name)+"</b>です。"+
           esc(itemDefNow.desc)+"。"+
           "「アイテム」を開き、使える状態なら実際に使ってみましょう。"+
+          "リロールは駒選び中、トリックと二重取りは自分の配置中に使います。"+
           "列完成時にもアイテムを1個獲得できます（所持上限"+CFG.itemMax+"個）。",
         visual:'<div class="tut-facts"><span>↻ リロール</span><span>⇄ トリック</span><span>×'+CFG.doubleRate+' 二重取り</span></div>'};
     }
     if(st.rowsDone===0)
       return {target:"cards",pos:"top",title:"列完成・役・3マスボーナス",
         body:"カードの横5マスがすべて埋まると列完成し、"+rub(CFG.rowScore)+"を獲得してカードが終了します。"+
-          "列完成時は数字の並びに応じた<b>役</b>も加算されます。"+
+          "列完成時は数字の並びに応じた<b>役</b>も加算され、ラウンド終了後に新しいカードを補充できます。"+
           "隣り合う3マスをそろえると<b>3マスボーナス</b>も発生します。"+
           "「あと1」の赤枠や「◆」の表示を見ながら、列の完成を狙ってください。",
         visual:'<div class="tut-facts"><span>列完成 +'+rub(CFG.rowScore)+'</span><span>役＝列完成時の上乗せ</span><span>◆＝3マスボーナス</span></div>'};
     if(st.miniRoleCount===0)
       return {target:"cards",pos:"top",title:"3マスボーナス",
         body:"隣り合う3マスがそろうと、列完成とは別に3マスボーナスが加算されます。"+
-          "マスの下に出る「◆」が成立の目印です。表示されたマスを選んでみましょう。",
+          "マスの下に「◆」が表示されるマスが出たら、そのマスを選んでみましょう。",
         visual:'<div class="tut-facts"><span>◆＝3マスボーナス</span><span>列完成とは別に加算</span></div>'};
     if(st.rowsDone>0&&G.player.cards.length<refillCap())
       return {target:"cards",pos:"top",title:"カードの補充",
