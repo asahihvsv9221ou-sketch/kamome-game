@@ -9203,7 +9203,7 @@ function drawOverlayHTML(){
     var foot=handsBtn;
     return '<div class="overlay draw-overlay" role="dialog" aria-modal="true" '+
       'aria-label="'+esc(label)+'" data-act="draw-skip">'+
-      '<div class="draw-sheet big">'+head+
+      '<div class="draw-sheet big" data-tut="draw-panel">'+head+
       '<div class="draw-big">'+
       '<div class="draw-big-kegs'+
         (revealing&&shown===0?" is-entering":"")+'">'+kegs+"</div>"+
@@ -9219,7 +9219,7 @@ function drawOverlayHTML(){
     :"";
   return '<div class="overlay draw-overlay" role="dialog" aria-modal="true" aria-label="5個抽選"'+
     (G.roundDraws.length?' data-act="draw-skip"':"")+'>'+
-    '<div class="draw-sheet">'+head+
+    '<div class="draw-sheet" data-tut="draw-panel">'+head+
     '<div class="draw-stage '+(spinning?"spinning":"pre")+'">'+
     bagSVG()+
     '<div class="draw-ball wait">'+kegSVG("?","wait")+"</div></div>"+
@@ -9341,7 +9341,7 @@ function diceOverlayHTML(){
   }
   return '<div class="overlay draw-overlay" role="dialog" aria-modal="true" '+
     'aria-label="サイコロで選ぶ順番を決める">'+
-    '<div class="draw-sheet dice-sheet">'+
+    '<div class="draw-sheet dice-sheet" data-tut="dice-panel">'+
     '<div class="draw-head"><span class="draw-title">サイコロ</span></div>'+
     '<div class="draft-kegs-row" aria-hidden="true">'+kegs+"</div>"+
     '<div class="dice-pair">'+
@@ -9454,12 +9454,12 @@ function draftOverlayHTML(){
   }
   return '<div class="overlay draw-overlay" role="dialog" aria-modal="true" '+
     'aria-label="駒を選ぶ">'+
-    '<div class="draw-sheet draft-sheet">'+
+    '<div class="draw-sheet draft-sheet" data-tut="draft-panel">'+
     '<div class="draw-head"><span class="draw-title">駒を選ぶ</span></div>'+
-    '<div class="draft-turn'+turnCls+'" aria-live="polite" aria-label="'+
+    '<div class="draft-turn'+turnCls+'" data-tut="draft-turn" aria-live="polite" aria-label="'+
     esc(turnLabel)+'">'+esc(turnText)+"</div>"+
     notice+
-    '<div class="draft-grid">'+grid+"</div>"+
+    '<div class="draft-grid" data-tut="draft-grid">'+grid+"</div>"+
     rerollUI+
     '<button class="btn hands-btn" data-act="draft-hands-open" '+
     'aria-label="自分の手札を見る（駒選びはそのまま）">手札を見る</button>'+
@@ -9737,116 +9737,99 @@ function tutorialSteps(){
   ];
 }
 function firstTutorialSteps(){
-  if(!G)return {target:"center",pos:"bottom",title:"はじめての対戦",body:"対戦を始めます。"};
+  if(!G)return {target:"draw-panel",pos:"bottom",title:"最初のラウンド",body:"まず5個の駒を引きます。"};
   var st=G.stats&&G.stats.player?G.stats.player:freshStats();
   var item=actorItems(G.player)[0]||null;
   var number=G.selectedPiece!==null&&G.roundDraws
     ?G.roundDraws[G.selectedPiece]:null;
-  var visual='<div class="tut-facts"><span>全'+CFG.maxRounds+'ラウンド</span>'+
-    '<span>完全一致 +'+rub(CFG.exactScore)+'</span>'+
-    '<span>列完成 +'+rub(CFG.rowScore)+'</span></div>';
-  if(G.phase==="draw")
-    return {target:"center",pos:"bottom",title:"ラウンドの流れ",
-      body:"全"+CFG.maxRounds+"ラウンド終了時の所持金で勝敗が決まります。"+
-        "中央のお金メーターで自分と相手の金額を確認できます。"+
-        "毎ラウンド、まず5個の駒を抽選します。<b>「抽選」</b>を押して始めましょう。"+
-        "画面下のカードがあなたの手札です。横5マスの列を完成させると大きく稼げます。カードの「効果」から発動条件を確認でき、段階はN＜R＜SR＜SSRの順に強く、出現しにくくなります。",
-      visual:visual};
-  if(G.phase==="dice")
-    return {target:"center",pos:"bottom",title:"サイコロで順番を決める",
-      body:"サイコロの合計が大きい側から駒を選びます。同点なら振り直しです。"+
-        "サイコロを振って、先に選ぶ側を決めましょう。",
-      visual:'<div class="tut-facts"><span>大きい目が先攻</span><span>同点は振り直し</span></div>'};
-  if(G.phase==="draft"){
-    if(actorHasItem(G.player,"reroll")&&G.round===1&&currentDraftPicker()==="player")
-      return {target:"center",pos:"bottom",title:"駒を選ぶ・リロール",
-        body:"サイコロで決まった順に交互に駒を取ります。自分に必要な数字だけでなく、相手に渡したくない数字も考えてください。"+
-          "今回は<b>リロール</b>を持っています。まだ誰も選んでいない駒の↻を押すと、別の数字に引き直せます。最後の駒を選ぶ前に1回使ってみましょう。"+
-          "「おすすめ」は候補の目印です。「手札を見る」から相手のカードも確認できます。",
-        visual:'<div class="tut-facts"><span>交互に選ぶ</span><span>↻＝引き直し</span><span>残り1個は通常使わない</span></div>'};
-    return {target:"center",pos:"bottom",title:"駒を選ぶ",
-      body:"自分と相手が交互に駒を取ります。自分のカードに置きやすい数字だけでなく、相手に渡したくない数字も考えましょう。"+
-        "「おすすめ」は候補の目印です。「手札を見る」で相手のカードも確認できます。"+
-        "駒を選び終えると、相手の配置予定が表示されます。",
-      visual:'<div class="tut-facts"><span>自分の手札</span><span>相手の手札</span><span>おすすめ表示</span></div>'};
+
+  if(G.phase==="draw"){
+    if(!G.roundDraws.length)
+      return {target:"draw-panel",pos:"bottom",title:"5個の駒を引く",
+        body:"「5個抽選する」を押してください。引いた駒は、このあとサイコロで順番を決めてから、あなたと相手で分けます。"};
+    return {target:"draw-panel",pos:"bottom",title:"引いた駒を確認",
+      body:"5個の駒が出ました。数字を確認してください。次はサイコロで、どちらが先に選ぶかを決めます。"};
   }
+
+  if(G.phase==="dice"){
+    var diceReady=G.draft&&G.draft.stage==="result";
+    return {target:"dice-panel",pos:"bottom",
+      title:diceReady?"選ぶ順番が決まりました":"サイコロで順番を決める",
+      body:diceReady
+        ?(G.draft.winner==="player"?"あなたから先に選びます。":"相手から先に選びます。")+
+          "「駒を選ぶ」を押すと、5個の中から交互に駒を取る画面へ進みます。"
+        :"サイコロの合計が大きい側から先に選びます。同点なら振り直しです。「サイコロを振る」を押してください。"};
+  }
+
+  if(G.phase==="draft"){
+    var picker=currentDraftPicker();
+    if(picker==="enemy")
+      return {target:"draft-turn",pos:"bottom",title:"相手が先に選んでいます",
+        body:"サイコロの結果、相手が先攻です。相手が駒を取ると、次はあなたの番になります。"};
+    if(G.draft&&G.draft.complete)
+      return {target:"draft-panel",pos:"bottom",title:"駒を選び終わりました",
+        body:"お互いに2個ずつ選びました。残った1個は通常使いません。「ターンへ」を押すと、相手の配置予定を確認して自分の駒を置きます。"};
+    if(item==="reroll"&&actorHasItem(G.player,"reroll")&&G.stats.player.itemUse===0)
+      return {target:"draft-grid",pos:"bottom",title:"5個から使う駒を選ぶ",
+        body:"あなたの番です。5個の中から、使いたい駒を1個タップしてください。相手と交互に2個ずつ取ります。"+
+          "今回は「リロール」も使えます。引き直したい駒があれば、先に「↻ リロール」を押してから、その駒を選んでください。"};
+    return {target:"draft-grid",pos:"bottom",title:"5個から使う駒を選ぶ",
+      body:"あなたの番です。5個の中から、使いたい駒を1個タップしてください。相手と交互に2個ずつ取ります。"+
+        "駒の下に「おすすめ」と出ているものは、あなたのカードで完全一致や列完成を狙いやすい候補です。迷ったら「手札を見る」で数字を比べてください。"};
+  }
+
   if(G.phase==="enemy")
-    return {target:"enemy",pos:"bottom",title:"相手の手を確認する",
-      body:"相手は、駒選びのあとに表示した予定に沿って配置しています。"+
-        "相手の獲得見込みを見て、自分の課税で減らせるか、先に得点して対抗できるかを考えます。",
-      visual:'<div class="tut-facts"><span>相手の配置予定</span><span>獲得見込み</span></div>'};
+    return {target:"enemy",pos:"bottom",title:"相手の配置予定を見る",
+      body:"相手が選んだ駒で、どのマスを埋める予定かが表示されています。相手の見込み額も確認してから、自分の駒を置きましょう。"};
+
   if(G.phase==="player"){
     if(G.round===1&&st.discard===0){
       var hasDiscard=G.choice&&G.choice.pieces&&G.choice.pieces.some(function(a){
         return a&&a.type==="discard";});
-      return {target:"controls",pos:"top",title:"配置と小銭の獲得",
-        body:"選択中の駒は"+(number!==null?"<b>"+number+"</b>です。":"トレイから選びます。")+
-          "明るいマスをタップすると配置できます。完全一致は+"+rub(CFG.exactScore)+
-          "、1の位一致は相手に課税、10の位一致は小銭+1です。"+
-          "使わない駒は<b>「破棄」</b>すると小銭を1枚獲得します。"+
-          (hasDiscard?"破棄を選びました。もう1個は配置しても破棄しても構いません。":"初回は小銭の獲得も体験します。2個のうち<b>1個を破棄</b>してください。")+
-          (item&&item!=="reroll"?(G.choice&&G.choice.doubleItem?"二重取りを選択中です。残りの駒を処理して「決定」してください。":"配置や破棄を決める前に、「アイテム」から<b>"+esc(itemDef(item).name)+"</b>を使ってみましょう。"):"")+
-          "画面上部の相手の配置予定と獲得見込みも確認してください。配置結果はマスの下の表示で確認できます。最後に「決定」を押します。",
-        visual:'<div class="tut-facts"><span>明るいマス＝配置可能</span><span>×＝配置不可</span><span>破棄＝小銭+1</span></div>'};
+      var itemPrompt=item&&item!=="reroll"
+        ?(G.choice&&G.choice.doubleItem
+          ?"二重取りを選択中です。残りの駒を処理して「決定」してください。"
+          :"配置を決める前に「アイテム」を開き、"+esc(itemDef(item).name)+"を使ってください。")
+        :"";
+      return {target:"controls",pos:"top",title:"駒を置く・破棄する",
+        body:(number!==null?"選択中の駒は<b>"+number+"</b>です。":"駒トレイから使う駒を選びます。")+
+          "明るいマスをタップすると置けます。完全一致は+"+rub(CFG.exactScore)+
+          "、1の位一致は相手への課税、10の位一致は小銭+1です。"+
+          (hasDiscard?"破棄を選びました。もう1個の駒を処理しましょう。":
+            "今回は小銭を手に入れるため、2個のうち1個を「破棄」してください。")+
+          itemPrompt+
+          "置くマスを選ぶと、マスの下に結果が表示されます。2個とも処理したら「決定」です。"};
     }
-    if(G.round>1&&st.focusGain>0&&st.focusSpend===0&&G.player.focus>0){
-      return {target:"focus",pos:"bottom",title:"小銭を使う",
-        body:"破棄や10の位一致で小銭が貯まりました。小銭は次の機能に使えます。"+
-          "ヒント："+CFG.focusRecommendCost+"枚で置き場の目印を表示。"+
-          "課税："+CFG.focusShieldCost+"枚で相手の儲けから"+rub(CFG.focusShieldValue)+"を引く。"+
-          "残り駒："+CFG.focusCost+"枚で残った駒を取る。"+
-          "強制割当："+CFG.focusWildCost+"枚で選択中の駒を好きなマスへ完全一致で置く。"+
-          "まずは使える機能を1つ選び、実際に小銭を使ってください。",
-        visual:'<div class="tut-facts"><span>現在 '+G.player.focus+'枚</span><span>ヒント '+CFG.focusRecommendCost+'枚</span><span>課税 '+CFG.focusShieldCost+'枚</span></div>'};
-    }
+    if(G.round>1&&st.focusGain>0&&st.focusSpend===0&&G.player.focus>0)
+      return {target:"focus",pos:"bottom",title:"小銭を使ってみる",
+        body:"小銭が貯まりました。下のボタンから使い道を1つ選んでください。ヒントは置けるマスの表示、課税は相手の儲けを減らす、残り駒は余った駒を取る、強制割当は選んだ駒を好きなマスに置く機能です。"};
     if(st.itemUse===0&&item&&G.round===1){
       var itemDefNow=itemDef(item);
       return {target:"controls",pos:"top",title:"アイテムを使う",
-        body:"開始時にアイテムを1個持っています。"+
-          "現在のアイテムは<b>"+esc(itemDefNow.name)+"</b>です。"+
-          esc(itemDefNow.desc)+"。"+
-          "「アイテム」を開き、使える状態なら実際に使ってみましょう。"+
-          "リロールは駒選び中、トリックと二重取りは自分の配置中に使います。"+
-          "列完成時にもアイテムを1個獲得できます（所持上限"+CFG.itemMax+"個）。",
-        visual:'<div class="tut-facts"><span>↻ リロール</span><span>⇄ トリック</span><span>×'+CFG.doubleRate+' 二重取り</span></div>'};
+        body:"所持アイテムは<b>"+esc(itemDefNow.name)+"</b>です。"+
+          esc(itemDefNow.desc)+"。このアイテムを使ってから、駒の配置を続けてください。"};
     }
     if(st.rowsDone===0)
-      return {target:"cards",pos:"top",title:"列完成・役・3マスボーナス",
-        body:"カードの横5マスがすべて埋まると列完成し、"+rub(CFG.rowScore)+"を獲得してカードが終了します。"+
-          "列完成時は数字の並びに応じた<b>役</b>も加算され、ラウンド終了後に新しいカードを補充できます。"+
-          "隣り合う3マスをそろえると<b>3マスボーナス</b>も発生します。"+
-          "「あと1」の赤枠や「◆」の表示を見ながら、列の完成を狙ってください。",
-        visual:'<div class="tut-facts"><span>列完成 +'+rub(CFG.rowScore)+'</span><span>役＝列完成時の上乗せ</span><span>◆＝3マスボーナス</span></div>'};
+      return {target:"cards",pos:"top",title:"列を完成させる",
+        body:"横5マスがすべて埋まると列完成です。列完成の儲けに加えて、数字の並びに応じた役が加算されます。あと1マスの列や、3マスボーナスの「◆」表示も確認してください。"};
     if(st.miniRoleCount===0)
       return {target:"cards",pos:"top",title:"3マスボーナス",
-        body:"隣り合う3マスがそろうと、列完成とは別に3マスボーナスが加算されます。"+
-          "マスの下に「◆」が表示されるマスが出たら、そのマスを選んでみましょう。",
-        visual:'<div class="tut-facts"><span>◆＝3マスボーナス</span><span>列完成とは別に加算</span></div>'};
+        body:"隣り合う3マスがそろうと、列完成とは別に3マスボーナスが加算されます。カード上の「◆」が付いたマスを確認してください。"};
     if(st.rowsDone>0&&G.player.cards.length<refillCap())
-      return {target:"cards",pos:"top",title:"カードの補充",
-        body:"列が完成したカードは終了します。ラウンド終了後、手札が上限未満なら候補3枚から新しいカードを選んで補充します。"+
-          "カードの「効果」から発動条件を確認できます。段階はN＜R＜SR＜SSRの順に強く、出現しにくくなります。",
-        visual:'<div class="tut-facts"><span>N＜R＜SR＜SSR</span><span>効果はカードごとに異なる</span></div>'};
-    return {target:"race",pos:"bottom",title:"課税と逆転補正",
-      body:"1の位一致やカード効果で得た課税は、相手の儲けから差し引かれます。"+
-        "お金メーターの紫色の札が課税、緑色の表示が非課税です。非課税分は差し引かれません。"+
-        "大きく負けている側には逆転補正が付き、サイコロの出目+1、課税額の増加、強いカードの出現率上昇などの恩恵があります。"+
-        "細かいルールやカード一覧はメニューの「ルール」から確認できます。",
-      visual:'<div class="tut-facts"><span>紫＝課税</span><span>緑＝非課税</span><span>逆転補正＝劣勢側の補助</span></div>'};
+      return {target:"cards",pos:"top",title:"新しいカードを選ぶ",
+        body:"列が完成したカードは終了し、手札に空きがあればラウンド終了後に候補3枚から補充します。カードの効果と段階も比べて選びましょう。"};
+    return {target:"race",pos:"bottom",title:"儲けと課税を確認する",
+      body:"お金メーターで現在の金額を比べられます。課税は相手の儲けから差し引かれ、非課税分は差し引かれません。大きく負けている側には逆転補正も付きます。"};
   }
+
   if(G.phase==="refill")
-    return {target:"cards",pos:"top",title:"カードを補充する",
-      body:"列完成でカードが終了した場合、ラウンド終了時に候補3枚から新しいカードを選びます。"+
-        "カードの効果と段階を見比べて、次の手札を決めてください。",
-      visual:'<div class="tut-facts"><span>候補3枚</span><span>N＜R＜SR＜SSR</span></div>'};
+    return {target:"refill-panel",pos:"bottom",title:"カードを補充する",
+      body:"候補3枚から1枚を選んでください。カード名だけでなく、効果と段階も比べてみましょう。"};
   if(G.phase==="resolve"||G.phase==="roundStart"||G.phase==="turnbanner")
-    return {target:"race",pos:"bottom",title:"儲け・課税・非課税",
-      body:"両者の配置が終わると、カード効果や儲けが順番に発生します。課税は相手の儲けから差し引かれ、非課税は差し引かれません。"+
-        "お金メーターの金額と、紫色の課税・緑色の非課税の表示を確認してください。大きく負けている側には、サイコロの出目+1、課税額の増加、強いカードの出現率上昇などの逆転補正が付きます。",
-      visual:'<div class="tut-facts"><span>紫＝課税</span><span>緑＝非課税</span></div>'};
-  return {target:"center",pos:"bottom",title:"対戦の進行",
-    body:"抽選、サイコロ、駒選び、配置を繰り返します。自分と相手の獲得見込みを比べながら進めてください。",
-    visual:visual};
+    return {target:"race",pos:"bottom",title:"今回の結果を確認する",
+      body:"配置による儲けと課税が反映されます。お金メーターで、あなたと相手の金額がどう変わったか確認してください。"};
+  return {target:"race",pos:"bottom",title:"対戦の進行",
+    body:"抽選、駒選び、配置を繰り返して、9ラウンド終了時の所持金を競います。"};
 }
 function tutorialHTML(){
   if(tutorial.first){
@@ -9898,15 +9881,16 @@ function positionTutorial(){
   var board=document.getElementById("boardLayer");
   var target=board?board.querySelector('[data-tut="'+step.target+'"]'):null;
   if(!target)target=document.querySelector('[data-tut="'+step.target+'"]');
-  if(!target&&step.target==="center")
+  if(!target&&!tutorial.first&&step.target==="center")
     target=board?board.querySelector("#centerBand"):document.querySelector("#centerBand");
   var rect=target?target.getBoundingClientRect():null;
   if(!rect||!rect.width){
-    spot.style.left="8px";spot.style.top="8px";
-    spot.style.width=Math.max(0,window.innerWidth-16)+"px";
-    spot.style.height=Math.max(0,window.innerHeight-16)+"px";
+    spot.style.display="none";
+    if(coach){coach.style.top="auto";coach.style.bottom="calc(12px + var(--bottombar))";
+      coach.style.maxHeight="calc(var(--usable) - 24px)";}
     return;
   }
+  spot.style.display="block";
   var pad=6;
   var left=Math.max(2,rect.left-pad), top=Math.max(2,rect.top-pad);
   var right=Math.min(window.innerWidth-2,rect.right+pad);
@@ -11133,7 +11117,7 @@ function overlayHTML(){
     h+='<div class="overlay" role="dialog" aria-modal="true" aria-label="補充カード">'+
       '<div class="sheet"><div class="sheet-head"><h2>補充</h2></div>'+
       '<div class="sheet-body">'+
-      '<div class="choices refill-choices">'+(function(){
+      '<div class="choices refill-choices" data-tut="refill-panel">'+(function(){
         var refillRecs=refillRecommendations(G.refillCards);
         return G.refillCards.map(function(card,i){
           var recommended=!!refillRecs[i];
