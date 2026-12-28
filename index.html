@@ -5296,7 +5296,6 @@ function applyAction(actor,action){
   if(action.type==="discard"){
     G.stats[actor.key].discard++;
     beginSentence(who,actNumber+"を破棄");
-    gainFocus(actor,1,actor.name+"が破棄した",{subject:"小銭"});
     actor.cards.forEach(function(card){
       if(card.def.trigger==="discard")applyEffect(actor,card);
     });
@@ -5547,9 +5546,6 @@ function decideDrawn(actor,number){
        破棄してため切る */
     if(discardBonusTotal(actor)>=2&&!rowDone&&!milestone&&mini===0)
       return {type:"discard",number:number};
-    if(actor.focus<CFG.focusMax&&scoreCell(actor,opt,number)<
-         (actor.focus===CFG.focusWildCost-1&&!isFinalRound()?170:45))
-      return {type:"discard",number:number};
     return {type:"fill",ci:opt.ci,r:opt.r,c:opt.c,number:number};
   }
   return {type:"discard",number:number};
@@ -5558,9 +5554,8 @@ function decideDrawn(actor,number){
    次に相手の完全一致を奪う。列完成（1500₽）の駒は最優先で取り、相手の列完成も強く止める */
 function draftPieceValue(actor,number){
   var opt=bestFill(actor,number);
-  /* 破棄で小銭+1。あと1枚で強制割当に届く小銭4では破棄の価値が上がる */
-  if(!opt)return actor.focus===CFG.focusWildCost-1?90:
-    actor.focus<CFG.focusMax?35:12;
+  /* 破棄そのものには報酬がない。置けるマスがない場合だけ破棄する */
+  if(!opt)return 8;
   var rowDone=rowFilledCount(opt.card,opt.r)===4;
   var milestone=milestoneEffect(opt.card,rowFilledCount(opt.card,opt.r)+1,
     cardFilledCount(opt.card)+1);
@@ -5748,13 +5743,12 @@ function planEnemyTurn(remainingOverride){
     restoreClone(snap);
     return g;
   }
-  /* 1手の評価（破棄は小銭+1と破棄で発動する効果の実額） */
+  /* 1手の評価（破棄は専用カード効果がある場合だけ評価する） */
   function planActionGain(piece,action){
     if(action.type==="fill")
       return trialFillGain(piece,G.roundDraws[piece],
         action.ci,action.r,action.c,false);
-    return (clone.focus<CFG.focusMax?0.9:0)+
-      discardBonusTotal(clone);
+    return discardBonusTotal(clone);
   }
   /* 配置の格上げ: 従来の判断をまず取り、試し置きの評価が
      はっきり上回る手があるときだけ差し替える。従来の判断が
@@ -5792,7 +5786,7 @@ function planEnemyTurn(remainingOverride){
       var normalGain=normalOpt
         ?trialFillGain(piece,number,normalOpt.ci,normalOpt.r,
             normalOpt.c,false)
-        :(clone.focus<CFG.focusMax?1.25:0)+discardBonusTotal(clone);
+        :discardBonusTotal(clone);
       clone.cards.forEach(function(card,ci){
         card.rows.forEach(function(row,r){
           row.forEach(function(cell,c){
@@ -5857,8 +5851,7 @@ function planEnemyTurn(remainingOverride){
         var nextRest=rest.filter(function(i){return i!==piece;});
         chosen.push({index:piece,
           action:{type:"discard",number:number}});
-        search(nextRest,chosen,gain+
-          (clone.focus<CFG.focusMax?0.9:0)+discardBonusTotal(clone));
+        search(nextRest,chosen,gain+discardBonusTotal(clone));
         chosen.pop();
         fillableCells(clone,number).forEach(function(o){
           var snap=snapshotClone();
@@ -5933,7 +5926,6 @@ function planEnemyTurn(remainingOverride){
         actions.push(planFill(step.index,snumber,sa.ci,sa.r,sa.c,false));
       }else{
         var sentry=newEntry(sa.type,step.index,snumber);
-        sentry.focus+=1;
         sentry.bonus+=discardBonusTotal(clone);
         actions.push(sentry);
       }
@@ -5954,8 +5946,6 @@ function planEnemyTurn(remainingOverride){
       actions.push(planFill(next.index,number,a.ci,a.r,a.c,false));
     }else{
       var entry=newEntry(a.type,next.index,number);
-      /* 破棄で小銭+1（上限で増えない場合もあるので見込み） */
-      entry.focus+=1;
       entry.bonus+=discardBonusTotal(clone);
       actions.push(entry);
     }
@@ -7794,9 +7784,7 @@ function placementRecommendations(){
    合わせた分。相手の手札は駒選び中は通常見せない形なので、
    相手の妨害は数えず、自分の盤面だけで判断する */
 function draftPieceRecommendValue(number){
-  var discardValue=(G.player.focus<CFG.focusMax
-    ?1+focusThresholdBonus(G.player.focus,G.player.focus+1):0)+
-    discardBonusTotal(G.player);
+  var discardValue=discardBonusTotal(G.player);
   var best=discardValue;
   fillableCells(G.player,number).forEach(function(o){
     var card=o.card;
