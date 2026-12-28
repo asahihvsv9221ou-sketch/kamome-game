@@ -7616,10 +7616,12 @@ function forecastHTML(){
   if(f.shieldEffective>0)
     chips.push({text:"相手−"+rub(f.shieldEffective),cls:" tax"});
   if(f.focusDelta!==0)
-    /* 手元では名前を文字で出さず、硬貨アイコン＋増減の数字だけにする */
+    /* チュートリアルの小銭獲得時は、スキル欄ではなく見込み内の増加表示を光らせる */
     chips.push({html:focusMarkHTML("小銭"+
       (f.focusDelta>0?"+"+f.focusDelta:f.focusDelta))+
-      (f.focusDelta>0?"+"+f.focusDelta:""+f.focusDelta),cls:" focus"});
+      (f.focusDelta>0?"+"+f.focusDelta:""+f.focusDelta),
+      cls:" focus"+(tutorial&&tutorial.first&&tutorial.step==="tens-result"&&f.focusDelta>0?" tutorial-choice-highlight":""),
+      tut:tutorial&&tutorial.first&&tutorial.step==="tens-result"&&f.focusDelta>0});
   if(f.dice)chips.push({text:"相手の出目1↓",cls:""});
   /* 終了時の差額（相手の合計を含む数字）は出さない。
      この帯に出すのは自分の見込みとその内訳だけ */
@@ -7635,7 +7637,7 @@ function forecastHTML(){
     '" title="'+esc(label)+'"><span class="forecast-label">見込み</span>'+
     '<span class="forecast-net">+'+rub(f.net)+"</span>"+
     '<span class="forecast-chips">'+chips.map(function(ch){
-      return '<span class="forecast-chip'+ch.cls+'">'+
+      return '<span class="forecast-chip'+ch.cls+'"'+(ch.tut?' data-tut="forecast-focus-gain"':'')+'>'+
         (ch.html!==undefined?ch.html:esc(ch.text))+"</span>";
     }).join("")+"</span></div>";
 }
@@ -11508,6 +11510,7 @@ function render(){
     centerHTML()+
     cardsHTML(G.player,activeNumber)+
     controlsHTML()+
+    (tutorial&&tutorial.first&&G.stageIndex===0?'<div class="tutorial-table-persistent" aria-hidden="true">'+storyTablePopupHTML()+'</div>':"")+
     '</div>';
   var over=(G.toast&&G.toast.deny
       ?'<div class="toast deny" role="status" aria-label="'+esc(G.toast.text)+'">✕</div>'
