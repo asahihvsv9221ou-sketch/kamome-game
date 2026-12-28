@@ -1225,7 +1225,7 @@ button.cell.fillable.chosen{outline:3.5px solid var(--gold);outline-offset:-1px;
 .controls .finish-btn:disabled{background:#c9c9c9;border-color:#adadad;color:#666;
   opacity:1;box-shadow:none;cursor:default}
 .controls .finish-btn:disabled small{color:#7a7a7a}
-@media (prefers-color-scheme:dark){
+@media (prefers-color-scheme:dark) and (width:0px){
   .controls .finish-btn:disabled{background:#3f424a;border-color:#555963;color:#a9adb6}
   .controls .finish-btn:disabled small{color:#9298a3}
 }
@@ -1562,7 +1562,7 @@ button.card.mini-player:focus-visible{outline:3px solid var(--gold);outline-offs
    段階チップ（SR・SSRは効果の上乗せもチップに入れる） */
 :root{--cat-atk:#b3382c;--cat-def:#2c5f8a;--cat-heal:#2e7d4f;
   --cat-dis:#7a4a9e;--cat-comp:#c2620a}
-@media (prefers-color-scheme:dark){
+@media (prefers-color-scheme:dark) and (width:0px){
   :root{--cat-atk:#e0655a;--cat-def:#6fa8d8;--cat-heal:#5cb887;
     --cat-dis:#c39bd8;--cat-comp:#eda15c}
 }
@@ -4152,7 +4152,7 @@ button.cl-cell:disabled{cursor:default}
 /* 系統色は彩度を抑えた色に置き換える */
 :root{--cat-atk:#9a5a52;--cat-def:#5b7484;--cat-heal:#6d7f63;
   --cat-dis:#7d6f8a;--cat-comp:#a07a4e}
-@media (prefers-color-scheme:dark){
+@media (prefers-color-scheme:dark) and (width:0px){
   :root{--cat-atk:#c08a80;--cat-def:#93a9b8;--cat-heal:#a3b596;
     --cat-dis:#b3a4c2;--cat-comp:#c8a878}
 }
@@ -4242,7 +4242,7 @@ button.cell.fillable{border-style:solid}
     var(--tex-wood);
   background-size:auto,760px;background-position:0 0,24% 40%;
   border-color:#b39a72}
-@media (prefers-color-scheme:dark){
+@media (prefers-color-scheme:dark) and (width:0px){
   .center{
     background-image:linear-gradient(rgba(23,24,29,.78),rgba(23,24,29,.78)),
       var(--tex-wood);
@@ -4303,7 +4303,7 @@ button.cell.fillable{border-style:solid}
 .race .focus-pips{border-radius:4px;
   background:color-mix(in srgb,var(--panel2) 90%,transparent);
   border:1px solid #3d2f22}
-@media (prefers-color-scheme:dark){
+@media (prefers-color-scheme:dark) and (width:0px){
   .race-track{border-color:#6b5638}
   .race .focus-pips{border-color:#6b5638}
 }
@@ -4461,7 +4461,7 @@ button.cell.fillable{border-style:solid}
   --print-ink-faint:rgba(76,61,35,.30);
   --print-paper:rgba(255,253,244,.48);
 }
-@media (prefers-color-scheme:dark){
+@media (prefers-color-scheme:dark) and (width:0px){
   :root{
     --paper-edge-hi:#3a3d47;
     --paper-edge:#2e303a;
@@ -4501,7 +4501,7 @@ button.card.mini-player{
     0 5px 7px var(--paper-cast-soft),
     2px 9px 16px var(--paper-cast);
 }
-@media (prefers-color-scheme:dark){
+@media (prefers-color-scheme:dark) and (width:0px){
   .card:not(.empty),.deal-big-card,.classic-card,.card-back{
     box-shadow:
       inset 0 1px 0 rgba(255,255,255,.16),
@@ -4708,7 +4708,7 @@ button.card.mini-player{
     inset -1px 0 0 var(--print-ink-faint),
     inset 0 -1px 0 var(--print-ink-faint);
 }
-@media (prefers-color-scheme:dark){
+@media (prefers-color-scheme:dark) and (width:0px){
   .cell.blank,.cl-cell.blank{background-color:rgba(0,0,0,.20)}
 }
 /* 9列の右端と最終行の下端は外枠と二重にしない */
@@ -5085,7 +5085,7 @@ h1,h2,
 .home-panel{position:relative;border-color:#c4a061;
   background-image:linear-gradient(rgba(250,243,224,.52),rgba(250,243,224,.52)),var(--tex-paper)}
 .home-panel>*{position:relative;z-index:1}
-@media (prefers-color-scheme:dark){
+@media (prefers-color-scheme:dark) and (width:0px){
   .home-panel{border-color:var(--line);
     background-image:linear-gradient(var(--veil-panel),var(--veil-panel)),var(--tex-paper)}
 }
@@ -5117,7 +5117,7 @@ h1,h2,
 }
 
 /* サブタイトル: ダークモードでは読める金茶にする */
-@media (prefers-color-scheme:dark){
+@media (prefers-color-scheme:dark) and (width:0px){
   .home-title-sub{color:#d3ac72}
 }
 @media (max-height:560px){
@@ -5178,7 +5178,7 @@ button.cl-cell.pending:active{transform:none}
   --enamel-2:#e9dcba;
   --enamel-edge:#4d3f22;
 }
-@media (prefers-color-scheme:dark){
+@media (prefers-color-scheme:dark) and (width:0px){
   :root{
     --iron-hi:#4c463e;
     --iron-1:#332f29;
@@ -5222,7 +5222,7 @@ button.cl-cell.pending:active{transform:none}
     0 2px 5px rgba(31,28,18,.3),
     0 8px 18px rgba(31,28,18,.16);
 }
-@media (prefers-color-scheme:dark){
+@media (prefers-color-scheme:dark) and (width:0px){
   .center{
     box-shadow:
       inset 0 0 0 1px rgba(178,140,62,.28),
@@ -5262,7 +5262,7 @@ button.cl-cell.pending:active{transform:none}
     0 0 0 1px rgba(23,20,15,.85),
     0 2px 5px rgba(20,18,12,.45);
 }
-@media (prefers-color-scheme:dark){
+@media (prefers-color-scheme:dark) and (width:0px){
   .race-track,.screen .race-track,.screen.p3 .race-track,
   .center .race-track{
     box-shadow:
@@ -5332,7 +5332,7 @@ button.cl-cell.pending:active{transform:none}
     inset 0 -1px 0 rgba(77,63,34,.22),
     0 1px 2px rgba(0,0,0,.35);
 }
-@media (prefers-color-scheme:dark){
+@media (prefers-color-scheme:dark) and (width:0px){
   .race-diff,.round-left{
     box-shadow:
       inset 0 1px 0 rgba(255,255,255,.14),
