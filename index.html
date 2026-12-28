@@ -1631,6 +1631,8 @@ var STAGES=[
    あなた側AI）は従来どおりで変えていない */
 /* FOE_SKILL is loaded from ./js/data/foe-skill.js. */
 function foeSkill(){
+  /* 初回チュートリアルの相手は、列完成の妨害を見せる最初の2ラウンドだけ正確に配置する */
+  if(tutorial&&tutorial.first&&G&&G.round<=2)return {err:0,pro:false};
   if(!G||typeof G.stageIndex!=="number")return {err:0,pro:false};
   return FOE_SKILL[Math.max(0,Math.min(FOE_SKILL.length-1,G.stageIndex))];
 }
