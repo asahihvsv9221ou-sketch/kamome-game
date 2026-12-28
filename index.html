@@ -11642,8 +11642,20 @@ if(!IS_SIM){
       }
       playerFill(fillCi,fillR,fillC);
     }
-    else if(act==="piece")selectPiece(+el.getAttribute("data-i"));
+    else if(act==="piece"){
+      var pieceIndex=+el.getAttribute("data-i");
+      if(tutorial&&tutorial.first&&G.round===1&&
+         ((tutorial.step==="place-exact"&&pieceIndex!==0)||
+          (tutorial.step==="place-tens"&&pieceIndex!==2))){
+        G.toast={text:"案内中の駒を選んでください",ts:Date.now()};render();return;
+      }
+      selectPiece(pieceIndex);
+    }
     else if(act==="discard"){
+      if(tutorial&&tutorial.first&&G.round===1&&
+         (tutorial.step==="place-exact"||tutorial.step==="place-tens")){
+        G.toast={text:"光っているマスに駒を置いてください",ts:Date.now()};render();return;
+      }
       playerDiscard();
     }
     else if(act==="finish"){
