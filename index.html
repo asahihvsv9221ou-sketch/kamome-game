@@ -2539,7 +2539,7 @@ function newGame(stageIdx){
      ステージの下限の大きい方。ステージが進んだ相手が不自然に
      弱くならないようにするための統合で、解禁条件は両者共通
      （山札そのものは v0.28.0 から側ごとに別に組む） */
-  var deckLevel=Math.max(finishedMatches,stageTierFloor(stageIdx));
+  var deckLevel=tutorialScenarioMode?stageTierFloor(stageIdx):Math.max(finishedMatches,stageTierFloor(stageIdx));
   var deck=[];
   CARD_DEFS.forEach(function(d){
     /* 強い段階は、対戦を終えるまで山札に入らない */
