@@ -3441,6 +3441,7 @@ function nextDraw(){
   enterDrawPhase();
 }
 function enterDrawPhase(){
+  if(tutorial&&tutorial.first)tutorial.blockIndex=null;
   clearDrawTimer();
   var fx=fxLayer(); if(fx)fx.innerHTML=""; /* 前フェーズの因果ラベルを残さない */
   G.phase="draw"; G.drawn=null; G.roundDraws=[]; G.selectedPiece=null;
@@ -3806,6 +3807,7 @@ function finishDraft(){
    二重取り: このターンの儲けと非課税が1.5倍。相手が使う場合は
    予定表示のチップと合計金額に最初から入る */
 function playerCanReroll(){
+  if(tutorial&&tutorial.first&&G&&G.round<=3)return false;
   return !!G&&G.phase==="draft"&&G.draft&&!G.draft.complete&&
     currentDraftPicker()==="player"&&G.pool.length>0&&
     actorHasItem(G.player,"reroll")&&
@@ -4624,6 +4626,7 @@ function startPlayerRefill(){
    （候補を見ずに1枚引く形だと、補充のたびに自分だけ選択の得をして
    AI同士の勝率が60%近くまで偏ったため） */
 function enemyRefill(){
+  if(tutorial&&tutorial.first&&G.round<=2)return null;
   var last=null;
   while(G.enemy.cards.length<refillCap()){
     var cands=drawChoiceCards(G.enemy,true);
@@ -7240,7 +7243,7 @@ function storySceneArtHTML(){
 function storyTablePopupHTML(){
   var rows=[
     [4,18,null,35,null,null,62,null,89],
-    [null,null,27,null,42,56,null,73,null],
+    [null,null,27,null,42,56,null,73,84],
     [7,11,null,null,49,null,68,null,90]
   ];
   return '<div class="story-table-popup" aria-label="ロトのカードと木製の番号駒">'+
@@ -9956,7 +9959,7 @@ function firstTutorialSteps(){
   if(G.phase==="draw")return G.roundDraws.length?{hidden:true}:{target:"draw-panel",pos:"top",body:"次の5個の駒を抽選します。"};
   if(G.phase==="dice"){
     var ready=G.draft&&G.draft.stage==="result";
-    return {target:"dice-panel",pos:"top",body:ready?"駒が出ました。あなたが先に選びます。「駒を選ぶ」を押してください。":"駒が出ました。サイコロを振って選ぶ順番を決めます。"};
+    return {target:"dice-panel",pos:"top",body:ready?"5個の駒が出ました。サイコロの結果、あなたが先に選びます。「駒を選ぶ」を押してください。":"サイコロを振って選ぶ順番を決めます。"};
   }
   if(G.phase==="draft"){
     if(step==="draft-recommend-intro")return {target:"draft-grid",pos:"top",next:true,body:"「おすすめ」は、今の手札で数字をそろえやすい駒の目印です。青緑の印を確認しましょう。"};
