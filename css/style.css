@@ -6601,3 +6601,38 @@ button.cell.fillable.chosen .cell-badge.chosen{
     max-height:min(22vh,calc(var(--usable) - 18px));padding:14px 14px 10px}
   .tutorial-coach.story-textbox .tut-body{font-size:13px;line-height:1.5}
 }
+
+
+/* 初回案内はテキストボックス以外の入力を遮らない。
+   スポットライトの外側だけを暗くし、光っている対象はそのまま操作できる。 */
+.tutorial-layer.guide{pointer-events:none!important}
+.tutorial-layer.guide .tutorial-spot{pointer-events:none!important}
+.tutorial-layer.guide .tutorial-coach{pointer-events:auto!important}
+
+/* 会話の話者名は枠内の独立した行として配置し、上辺に重ねない。 */
+.story-textbox > .story-box-speaker{
+  position:relative!important;inset:auto!important;transform:none!important;
+  display:block!important;align-self:flex-start;flex:none;
+  margin:0 0 10px 0!important;padding:4px 10px;
+  max-width:100%;line-height:1.45;
+}
+.story-textbox > .story-box-speaker-empty{display:none!important}
+.story-textbox{padding-top:16px!important}
+
+/* チュートリアルの案内箱は基本的に相手側の上部へ。
+   相手カードを説明するときだけ positionTutorial() が下へ移動する。 */
+.tutorial-coach.story-textbox{
+  top:calc(var(--topbar) + 8px);bottom:auto;
+  max-height:min(24vh,calc(var(--usable) - 24px));
+}
+.tutorial-coach.story-textbox .tut-body{
+  padding-right:58px;font-size:14px;line-height:1.55;
+}
+@media(max-width:480px){
+  .tutorial-coach.story-textbox{
+    top:calc(var(--topbar) + 5px);bottom:auto;
+    max-height:min(22vh,calc(var(--usable) - 18px));
+    padding:12px 14px 10px;
+  }
+  .tutorial-coach.story-textbox .tut-body{font-size:13px;line-height:1.5}
+}
