@@ -6715,3 +6715,27 @@ body:has(.deal-overlay.tutorial-lock-scroll){
     transform:scale(.4) rotate(-3deg);margin-bottom:-100px
   }
 }
+
+
+/* 初回カード選択では3候補を画面内に収め、スクロールを発生させない */
+.deal-overlay.tutorial-lock-scroll .deal-sheet{
+  height:calc(var(--usable) - 24px);max-height:calc(var(--usable) - 24px);
+  min-height:0
+}
+.deal-overlay.tutorial-lock-scroll .deal-body{
+  flex:1 1 auto;min-height:0;overflow:hidden!important;
+  overscroll-behavior:none!important
+}
+.deal-overlay.tutorial-lock-scroll .deal-choice{
+  height:clamp(108px,calc((var(--usable) - 220px)/3),150px)!important
+}
+.deal-overlay.tutorial-lock-scroll .deal-big-card{
+  padding:5px 6px;gap:3px
+}
+.deal-overlay.tutorial-lock-scroll .big-card-effect{
+  font-size:10px;line-height:1.25
+}
+.deal-overlay.tutorial-lock-scroll .big-card-name{font-size:13px}
+.deal-overlay.tutorial-lock-scroll .big-num-chip{
+  min-height:14px;font-size:clamp(10px,2vw,14px)
+}
