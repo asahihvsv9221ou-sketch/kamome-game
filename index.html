@@ -9954,7 +9954,7 @@ function firstTutorialSteps(){
     if(G.overlay==="items")return {selector:'[data-act="item-use"][data-id="double"]',target:"controls",pos:"top",body:"二重取りを選びます。このターンの儲けと非課税が"+CFG.doubleRate+"倍になります。"};
     return {selector:'[data-act="open-items"]',target:"controls",pos:"top",body:"アイテムを使ってみましょう。「アイテム」を開いて、二重取りを選んでください。"};
   }
-  if(step==="use-focus")return {selector:'[data-act="focus-shield"]',target:"focus",pos:"top",body:"小銭が2枚たまりました。2枚使って課税をかけ、相手の儲けを減らしましょう。"};
+  if(step==="use-focus")return {selector:'[data-act="buy-recommend"]',target:"focus",pos:"top",body:"小銭を1枚使って、置き場所のヒントを見てみましょう。"};
   if(step==="guided-place"){
     var gt=tutorial.roundTargets&&tutorial.roundTargets[tutorial.guidedCursor||0];
     if(gt&&gt.type==="discard")return {selector:'[data-act="discard"]',target:"controls",pos:"top",body:"駒"+gt.number+"は自分のカードに置けません。相手の列完成を防ぐために確保した駒なので、ここでは破棄します。"};
@@ -11756,7 +11756,10 @@ if(!IS_SIM){
     else if(act==="finish"){
       if(playerCanSelect()&&allAssigned())finishTurn();
     }
-    else if(act==="buy-recommend")buyPlacementRecommend();
+    else if(act==="buy-recommend"){
+      buyPlacementRecommend();
+      if(tutorial&&tutorial.first&&tutorial.step==="use-focus"){tutorial.step="guided-place";render();}
+    }
     else if(act==="focus")playerFocus();
     else if(act==="focus-shield"){
       playerFocusShield();
