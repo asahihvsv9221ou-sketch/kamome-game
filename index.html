@@ -3458,6 +3458,45 @@ function enterDrawPhase(){
   [G.player,G.enemy].forEach(function(a){a.focusShieldUsedTurn=false;});
   render();
 }
+function prepareTutorialDraw(){
+  if(!tutorial||!tutorial.first||G.round!==1||!G.player.cards.length)return;
+  var card=G.player.cards[0], cells=[];
+  card.rows.forEach(function(row,r){row.forEach(function(cell,c){
+    if(cell&&!cell.filled)cells.push({num:cell.num,ci:0,r:r,c:c});
+  });});
+  if(cells.length<2||G.roundDraws.length<3)return;
+  function forceDrawAt(pos,desired){
+    if(G.roundDraws[pos]===desired)return true;
+    var drawnAt=G.roundDraws.indexOf(desired);
+    if(drawnAt>=0){
+      var swap=G.roundDraws[pos];G.roundDraws[pos]=desired;G.roundDraws[drawnAt]=swap;
+      return true;
+    }
+    var poolAt=G.pool.indexOf(desired);
+    if(poolAt<0)return false;
+    var returned=G.roundDraws[pos];
+    G.roundDraws[pos]=desired;G.pool[poolAt]=returned;
+    G.poolCounts[returned]=(G.poolCounts[returned]||0)+1;
+    G.poolCounts[desired]=Math.max(0,(G.poolCounts[desired]||0)-1);
+    return true;
+  }
+  var exact=null;
+  for(var e=0;e<cells.length;e++)if(forceDrawAt(0,cells[e].num)){exact=cells[e];break;}
+  if(!exact)return;
+  var tens=null,tensNumber=null;
+  outerTens: for(var j=0;j<cells.length;j++){
+    var decade=Math.floor(cells[j].num/10);
+    for(var digit=1;digit<=9;digit++){
+      var candidate=decade*10+digit;
+      if(candidate<1||candidate>CFG.poolMax||candidate===cells[j].num)continue;
+      if(cells.some(function(x){return x.num===candidate;}))continue;
+      if(forceDrawAt(2,candidate)){tens=cells[j];tensNumber=candidate;break outerTens;}
+    }
+  }
+  if(!tens)return;
+  tutorial.exactTarget=exact;tutorial.exactNumber=exact.num;
+  tutorial.tensTarget=tens;tutorial.tensNumber=tensNumber;
+}
 function performDrawNumbers(){
   var count=Math.min(CFG.drawsPerRound,G.pool.length);
   G.roundDraws=[];
@@ -3465,6 +3504,7 @@ function performDrawNumbers(){
     var n=G.pool.pop(); G.poolCounts[n]--;
     G.roundDraws.push(n);
   }
+  if(tutorial&&tutorial.first&&G.round===1)prepareTutorialDraw();
   G.drawInRound=count; G.totalDraws+=count;
   G.history=G.roundDraws.slice().reverse().concat(G.history).slice(0,10);
   G.drawn=G.roundDraws.length?G.roundDraws[0]:null;
@@ -3699,6 +3739,12 @@ function playerDraftPick(index){
      G.draft.picks.player.length>=CFG.draftPicksEach-1){
     G.toast={text:"最後の駒を選ぶ前に、未選択の駒を1つリロールしてください",ts:Date.now()};
     render();return;
+  }
+  if(tutorial&&tutorial.first&&G.round===1&&tutorial.step==="draw"){
+    var expectedPick=G.draft.picks.player.length===0?0:2;
+    if(index!==expectedPick){
+      G.toast={text:"今回は光っている駒を選びましょう",ts:Date.now()};render();return;
+    }
   }
   if(!makeDraftPick("player",index))return;
   render();
@@ -4652,7 +4698,7 @@ function chooseDealCard(idx){
   if(tutorial&&tutorial.first&&tutorial.step==="deal"&&idx!==tutorial.dealIndex){
     G.toast={text:"今回は光っているカードを選びましょう",ts:Date.now()};render();return;
   }
-  var chosen=(G.dealCards||[])[idx]; if(!chosen);
+  var chosen=(G.dealCards||[])[idx]; if(!chosen)return;
   sePaperFlip(); /* カード（紙）を選ぶ: ペラッという紙めくりの音 */
   G.dealCards.forEach(function(c,i){ if(i!==idx)G.discard.push(c); });
   G.dealCards=[];
@@ -9533,9 +9579,11 @@ function draftOverlayHTML(){
     var rerollable=rerollMode&&pickable;
     var last=d.lastPick&&d.lastPick.index===i;
     var recommended=pickable&&!rerollable&&!!draftRecs[i];
+    var guidedPick=tutorial&&tutorial.first&&tutorial.step==="draw"&&G.round===1&&
+      ((d.picks.player.length===0&&i===0)||(d.picks.player.length===1&&i===2));
     var cls="draft-piece"+(pickable?" pickable":"")+
       (rerollable?" rerollable":"")+
-      (recommended?" recommend":"")+
+      (recommended?" recommend":"")+(guidedPick?" tutorial-choice-highlight":"")+
       (mine?" taken-me":foes?" taken-foe":leftover?" leftover":"")+
       (last?" last-pick":"");
     var owner=leftover
