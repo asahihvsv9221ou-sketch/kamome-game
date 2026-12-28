@@ -1982,7 +1982,7 @@ function stageResultNoteHTML(){
       " クリア</div>";
   }
   return '<div class="stage-result-note" role="status">'+head+
-    "<small>負けても進行は保持されます。同じステージに再挑戦できます</small></div>";
+    " 挑戦終了</div>";
 }
 /* 結果画面のボタン: 勝って次のステージがあれば「次のステージへ」を
    主ボタンにし、同じステージの再戦も残す。負けたら再挑戦が主ボタン */
@@ -9940,7 +9940,7 @@ function firstTutorialSteps(){
   if(!G)return {target:"draw-panel",pos:"top",body:"まず5個の駒を抽選します。"};
   var step=tutorial&&tutorial.step;
   if(G.over)return {target:"race",pos:"top",next:true,
-    body:G.winner==="player"?"勝利です。相手の列完成を妨害し、自分の列を完成させました。これで基本の対戦を一通り経験できました。":"対戦終了です。今回は勝敗がつきませんでしたが、カード選択・駒の配置・列完成・相手の妨害を確認できました。"};
+    body:G.winner==="player"?"勝利です。相手の列完成を妨害し、自分の列を完成させました。これで基本の対戦を一通り経験できました。":G.winner==="enemy"?"今回は相手の勝ちです。カード選択・駒の配置・列完成・小銭とアイテムの使い方を確認できました。結果を見て再挑戦できます。":"引き分けです。延長を含めた結果を確認しましょう。"};
   if(step==="deal-intro")return {target:"deal-target",pos:"top",next:true,body:"まずは3種類のカードから1枚を選びます。"};
   if(step==="deal-effects")return {target:"deal-target",pos:"top",next:true,body:"カードには種類によって様々な効果があります。効果の内容も見比べてみましょう。"};
   if(step==="deal")return {selector:'[data-act="deal-choose"][data-i="'+tutorial.dealIndex+'"]',target:"deal-target",pos:"top",body:"今回はこのカードを選びましょう。"};
