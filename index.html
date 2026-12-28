@@ -3665,6 +3665,7 @@ function finishDiceRoll(){
   stopDiceFaceCycle();
   if(G.phase!=="dice"||!G.draft)return;
   if(tutorial&&tutorial.first&&G.round===1&&tutorial.exactTarget){
+    G.draft.dicePlayer=6;G.draft.diceEnemy=1;
     G.draft.winner="player";G.draft.stage="result";G.first="player";
     G.draft.order=["player","enemy"];G.order=G.draft.order.slice();
     addLog("sys","チュートリアル：あなたから先に選ぶ");
@@ -10032,6 +10033,7 @@ function positionTutorial(){
   }
   if(coach){
     var bottomSide=step.pos==="bottom";
+    if(tutorial.first&&rect)bottomSide=rect.top<window.innerHeight*0.44;
     coach.style.top=bottomSide?"auto":"calc(var(--topbar) + 8px)";
     coach.style.bottom=bottomSide?"calc(12px + var(--bottombar))":"auto";
     coach.style.maxHeight=bottomSide?"min(30vh, calc(var(--usable) - 24px))"
