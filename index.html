@@ -9919,7 +9919,7 @@ function firstTutorialSteps(){
       body:"完全に同じ数字でなくても、どちらかの位が一致していれば置くことができます。"};
   if(step==="tens-result")
     return {target:"focus",pos:"top",next:true,
-      body:"10の位が一致していた場合、小銭がもらえます。"};
+      body:"10の位が一致しています。決定すると小銭+1です。"};
   if(step==="skills")
     return {target:"focus",pos:"top",next:true,
       body:"小銭を貯めると、様々なスキルを使うことができます。"};
@@ -9964,7 +9964,7 @@ function firstTutorialSteps(){
     var tensNumber=G.selectedPiece!==null?G.roundDraws[G.selectedPiece]:tutorial.tensNumber;
     return {selector:tens?'[data-cell="player-0-'+tens.r+'-'+tens.c+'"]':'[data-tut="cards"]',
       target:"cards",pos:"top",
-      body:"選択中の駒は"+tensNumber+"です。明るいマスをタップしてください。"};
+      body:"選択中の駒は"+tensNumber+"です。10の位が同じ、光っているマスに置きましょう。"};
   }
   if(G.phase==="enemy")return {target:"enemy",pos:"bottom",body:"相手のカードと配置予定を確認します。"};
   if(G.phase==="refill")return {target:"refill-panel",pos:"top",body:"候補から新しいカードを1枚選んでください。"};
