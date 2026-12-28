@@ -353,7 +353,7 @@ var IS_SIM = (typeof __LOTO_SIM__ !== "undefined" && __LOTO_SIM__ === true);
    使い道と合わせて足りないときは見られない。メニューのおすすめ
    表示OFFではボタン自体が出ず、コストもかからない（払ったあと
    OFF→ONに戻しても、そのラウンドは払い直しにならない）。
-   消費量1枚の根拠: 小銭1枚は破棄・十の位一致で得る分で、金額
+   消費量1枚の根拠: 小銭1枚は十の位一致で得る分で、金額
    換算では課税200₽（小銭2枚）の半分程度。置き場の最善手と
    次善手の差は平均250₽前後だが、自分で見つけられる分も多いので、
    2枚では割に合わず、1枚が「ためるか見るか」の境目になる。
@@ -5546,10 +5546,8 @@ function decideDrawn(actor,number){
     var mini=miniCompleteCount(opt.card,opt.r,opt.c)>0;
     if(opt.exact||rowDone||onesBonus||tensBonus||milestone||mini)
       return {type:"fill",ci:opt.ci,r:opt.r,c:opt.c,number:number};
-    /* ボーナスの付かない低価値の部分一致は、小銭がたまっていない間は
-       破棄して小銭に換える。進んだ列・効果の進捗に近い埋め方は置く。
-       あと1枚で強制割当に届く小銭4では、まずまずの部分一致でも
-       破棄してため切る */
+    /* 破棄時に発動する専用カードを持っている場合だけ、
+       低価値の部分一致を破棄してカード効果を狙う */
     if(discardBonusTotal(actor)>=2&&!rowDone&&!milestone&&mini===0)
       return {type:"discard",number:number};
     return {type:"fill",ci:opt.ci,r:opt.r,c:opt.c,number:number};
@@ -6646,7 +6644,7 @@ function focusPipsHTML(actor,opts){
     return '<span class="'+cls+'" role="img" aria-label="'+actor.name+
       'の小銭'+value+"/"+CFG.focusMax+'">'+inner+"</span>";
   return '<button class="'+cls+'" data-act="focus-info" '+
-    'title="小銭（小銭、上限'+CFG.focusMax+'）：十の位一致・毎ラウンド効果でたまる。'+CFG.focusRecommendCost+
+    'title="小銭（小銭、上限'+CFG.focusMax+'）：十の位一致・カード効果・毎ラウンド効果でたまる。'+CFG.focusRecommendCost+
     '枚で置き場のヒントを見る、'+CFG.focusShieldCost+
     '枚で課税 −'+rub(shieldAmount(actor,CFG.focusShieldValue))+'（相手の儲けから引く）、'+CFG.focusCost+'枚で残り駒を取る、'+
     CFG.focusWildCost+'枚で駒を強制割当する（タップで説明）" '+
@@ -9871,7 +9869,7 @@ function tutorialSteps(){
        '<div class="tut-facts" style="margin-top:6px"><span>役＝列完成時の上乗せ</span>'+
        '<span>◆3マスボーナス +'+rub(CFG.miniRoleScore)+'</span></div>'},
     {target:"focus",pos:"bottom",title:"小銭の使い道",
-     body:"<b>小銭</b>は破棄や十の位一致などで獲得できる資源です。"+
+     body:"<b>小銭</b>は十の位一致やカード効果などで獲得できる資源です。"+
        "小銭バーから以下の機能を使えます。"+
        "残り駒が相手の予定に入っていても、<b>"+rub(CFG.comebackGap)+
        "以上勝っているとき以外</b>は先に取れて、相手の予定は取り消しに"+
@@ -10124,7 +10122,7 @@ function publicRulesOverlayHTML(){
       '<h3>課税</h3>'+
       '<p>課税は、かけられた側がそのラウンドに稼ぐ儲けからその分だけ引かれます。引かれた分だけ課税も減り、残りはラウンド終了で消えます。上限は'+rub(CFG.shieldMax)+'で、超えた分はその場で消えます。緑の<b>非課税</b>だけは課税で引かれません。カードには%で決まるものもあります（比例課税は相手のそのラウンドの儲けの50%、出来高払いは自分のそのラウンドの儲けの40%が追加）。</p>'+
       '<h3>小銭</h3>'+
-      '<p>破棄1個ごとに小銭'+focusPizzaHTML(CFG.focusMax,{mini:true,after:true})+'+1、十の位一致で小銭'+focusPizzaHTML(CFG.focusMax,{mini:true,after:true})+'+1（1ラウンド1回まで）、カード効果でも増えます（上限'+CFG.focusMax+'枚）。円と数字が今の枚数です。使い道は1ラウンドに1つまでで、'+CFG.focusShieldCost+'枚で課税 −'+rub(CFG.focusShieldValue)+'、'+CFG.focusCost+'枚で駒選びの残り駒を取って3個目として使え、'+CFG.focusWildCost+'枚で選択中の駒を好きなマスへ強制割当して、完全一致で置けます。</p>'+
+      '<p>十の位一致で小銭'+focusPizzaHTML(CFG.focusMax,{mini:true,after:true})+'+1（1ラウンド1回まで）、カード効果や毎ラウンド効果でも増えます（上限'+CFG.focusMax+'枚）。破棄そのものでは増えません。円と数字が今の枚数です。使い道は1ラウンドに1つまでで、'+CFG.focusShieldCost+'枚で課税 −'+rub(CFG.focusShieldValue)+'、'+CFG.focusCost+'枚で駒選びの残り駒を取って3個目として使え、'+CFG.focusWildCost+'枚で選択中の駒を好きなマスへ強制割当して、完全一致で置けます。</p>'+
       '<p>残り駒を相手も使う予定のときは、金額差で優先が決まります。<b>あなたが'+rub(CFG.comebackGap)+'以上勝っているときは相手の予定が優先</b>し、その駒は取れません。それ以外（差が'+rub(CFG.comebackGap)+'未満の拮抗、またはあなたが負けているとき）は、置く順で先手のあなたが相手の予定より先に小銭'+CFG.focusCost+'枚で取れます。あなたが取った場合、相手のその予定は取り消しになり、<b>相手は小銭を消費しません</b>。取りを取り消せば相手の予定は戻ります。</p>'+
       '<p>これとは別枠で、小銭'+CFG.focusRecommendCost+'枚をその場で払うと、そのラウンドの置き場のヒントが見られます。駒選びで取る駒と補充カードのおすすめは無料で、強い候補に青緑の「おすすめ」マークが付き、置き場のヒントは同じ青緑の「ヒント」マークで出ます。表示はメニューの「おすすめ・ヒント表示」で消せます。</p>'+
       '<h3>アイテム</h3>'+
@@ -11711,7 +11709,7 @@ if(!IS_SIM){
         ["あなたの小銭",G.player.focus+"枚／"+CFG.focusMax+"枚"],
         ["相手の小銭",G.enemy.focus+"枚／"+CFG.focusMax+"枚"],
         ["表示","円と数字が小銭の枚数を表します"],
-        ["獲得","十の位一致（1ラウンドに1回）／毎ラウンド効果"],
+        ["獲得","十の位一致（1ラウンドに1回）／カード効果／毎ラウンド効果"],
         [CFG.focusRecommendCost+"枚を消費","置き場のヒントを見る（そのラウンドの置き場判断の間。即時消費で、他の使い道とは別枠）"],
         [CFG.focusShieldCost+"枚を消費","課税 −"+rub(shieldAmount(G.player,CFG.focusShieldValue))+"（相手の儲けから引く）"],
         [CFG.focusCost+"枚を消費","残り駒を取る（相手の予定の駒も、"+rub(CFG.comebackGap)+"以上勝っているとき以外は先に取れる。取ると相手の予定は取り消しで、相手は消費しない）"],
