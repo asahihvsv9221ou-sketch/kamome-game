@@ -6444,3 +6444,75 @@ button.cell.fillable.chosen .cell-badge.chosen{
 .shop-state.locked{flex:none;font-weight:900;font-size:13px;
   color:var(--sub-strong)}
 .shop-item.locked .shop-name{color:var(--sub-strong)}
+
+
+/* ===== ノベル導入・チュートリアル共通テキストボックス ===== */
+:root{--story-box-bg:rgba(250,246,232,.97);--story-box-ink:#26231c}
+@media(prefers-color-scheme:dark){
+  :root{--story-box-bg:rgba(25,27,34,.96);--story-box-ink:#f0eadc}
+}
+.story-intro-overlay{display:block;position:fixed;inset:0;overflow:hidden;
+  padding:0;background:#1b2929}
+.story-intro-scene{position:absolute;inset:0;overflow:hidden}
+.story-scene-svg{display:block;width:100%;height:100%;filter:saturate(.82)}
+.story-intro-overlay::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(14,20,22,.10) 0%,rgba(14,20,22,.02) 42%,
+  rgba(10,13,17,.48) 100%)}
+.story-intro-chapter{position:absolute;z-index:2;top:calc(14px + var(--topbar));
+  left:50%;transform:translateX(-50%);white-space:nowrap;
+  padding:5px 12px;border-radius:999px;background:rgba(20,18,15,.68);
+  color:#fff;font-size:11px;font-weight:800;letter-spacing:.12em}
+.story-textbox{position:absolute;z-index:4;left:50%;bottom:calc(14px + var(--bottombar));
+  transform:translateX(-50%);width:min(620px,calc(100vw - 24px));
+  min-height:168px;max-height:min(43vh,calc(var(--usable) - 16px));
+  overflow:auto;padding:20px 22px 14px;border:2px solid var(--gold);
+  border-radius:14px;background:var(--story-box-bg);color:var(--story-box-ink);
+  box-shadow:0 12px 40px rgba(0,0,0,.48);display:flex;flex-direction:column}
+.story-box-speaker{align-self:flex-start;min-width:72px;margin:-34px 0 15px -8px;
+  padding:6px 16px;border:2px solid var(--gold);border-radius:8px;
+  background:var(--gold-bg);color:var(--gold-ink);
+  font-family:"Zen Maru Gothic",sans-serif;font-size:14px;font-weight:900;text-align:center}
+.story-box-speaker-empty{visibility:hidden}
+.story-box-text{font-family:"Zen Old Mincho",serif;font-size:17px;line-height:1.85;
+  white-space:normal;overflow-wrap:anywhere;min-height:52px}
+.story-box-progress{align-self:flex-end;margin-top:8px;color:var(--sub);
+  font-size:10px;font-variant-numeric:tabular-nums}
+.story-box-controls{display:flex;justify-content:flex-end;margin-top:6px}
+.story-box-controls .btn{min-width:116px}
+.story-masha-art{position:absolute;z-index:3;left:50%;top:43%;
+  transform:translate(-50%,-50%);width:min(34vw,190px);min-width:132px;
+  aspect-ratio:1;animation:storyMashaIn .45s ease-out both;
+  filter:drop-shadow(0 8px 16px rgba(0,0,0,.38))}
+.story-masha-face{display:block;width:100%;height:100%;border-radius:50%;
+  border:4px solid rgba(238,211,154,.95);background:#28372e}
+@keyframes storyMashaIn{from{opacity:0;transform:translate(-50%,-44%) scale(.88)}
+  to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+.tutorial-coach.story-textbox{position:absolute;left:50%;right:auto;
+  bottom:calc(12px + var(--bottombar));top:auto;transform:translateX(-50%);
+  width:min(620px,calc(100vw - 24px));min-height:0;max-height:min(42vh,calc(var(--usable) - 24px));
+  padding:17px 20px 13px;background:var(--story-box-bg);color:var(--story-box-ink);
+  border:2px solid var(--gold);border-radius:14px;overflow:auto;
+  box-shadow:0 12px 40px rgba(0,0,0,.45);display:block}
+.tutorial-coach.story-textbox .story-box-speaker{margin:-30px 0 10px -7px}
+.tutorial-coach.story-textbox .tut-count{position:absolute;right:14px;top:10px;
+  color:var(--sub);font-size:10px;font-variant-numeric:tabular-nums}
+.tutorial-coach.story-textbox .tut-skip{position:absolute;right:10px;top:27px;
+  color:var(--sub-strong);background:transparent;border:0;font-size:12px}
+.tutorial-coach.story-textbox .tut-scroll{overflow:visible;max-height:none}
+.tutorial-coach.story-textbox .tut-title{font-family:"Zen Old Mincho",serif;
+  font-size:16px;line-height:1.5;margin:0 0 4px;color:var(--story-box-ink)}
+.tutorial-coach.story-textbox .tut-body{font-family:"Zen Old Mincho",serif;
+  font-size:14px;line-height:1.7;color:var(--story-box-ink)}
+.tutorial-coach.story-textbox .tut-foot{margin-top:8px;padding-top:7px}
+.tutorial-coach.story-textbox .tut-foot .btn{min-height:38px}
+.tutorial-coach.story-textbox .tut-visual{margin-top:7px}
+@media(max-width:480px){
+  .story-textbox{width:calc(100vw - 20px);min-height:158px;padding:18px 16px 12px}
+  .story-box-text{font-size:15.5px;line-height:1.75}
+  .story-masha-art{top:39%;width:42vw;min-width:126px}
+  .tutorial-coach.story-textbox{width:calc(100vw - 20px);padding:15px 16px 11px;
+    max-height:min(44vh,calc(var(--usable) - 18px))}
+  .tutorial-coach.story-textbox .tut-title{font-size:15px}
+  .tutorial-coach.story-textbox .tut-body{font-size:13px;line-height:1.6}
+}
+@media(prefers-reduced-motion:reduce){.story-masha-art{animation:none}}
