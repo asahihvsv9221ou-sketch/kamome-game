@@ -10033,7 +10033,8 @@ function positionTutorial(){
   }
   if(coach){
     var bottomSide=step.pos==="bottom";
-    if(tutorial.first&&rect)bottomSide=rect.top<window.innerHeight*0.44;
+    if(tutorial.first&&step.target==="deal-target"&&rect)
+      bottomSide=rect.top<window.innerHeight/2;
     coach.style.top=bottomSide?"auto":"calc(var(--topbar) + 8px)";
     coach.style.bottom=bottomSide?"calc(12px + var(--bottombar))":"auto";
     coach.style.maxHeight=bottomSide?"min(30vh, calc(var(--usable) - 24px))"
