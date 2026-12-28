@@ -4654,9 +4654,11 @@ function gameOver(winner,text){
   render();
 }
 function restartGame(){
-  /* 再戦・ニューゲームは、今の対戦と同じステージで始める */
-  startStageGame(G&&typeof G.stageIndex==="number"
-    ?G.stageIndex:currentStageIndex());
+  /* ステージ1を最初から始めるときは会話とチュートリアル選択を再表示 */
+  var idx=G&&typeof G.stageIndex==="number"?G.stageIndex:currentStageIndex();
+  storyIntroPage=idx===0?0:null;storyIntroLine=0;
+  tutorialChoicePending=false;tutorial=null;tutorialAfterDeal=false;
+  startStageGame(idx);
 }
 /* 配布候補のめくり開始。候補3枚はまず裏面「ЛОТО」のまま描き、
    裏面がはっきり見えるだけ静止させてから（900ms後）
@@ -7834,7 +7836,7 @@ function draftRecommendations(){
     if(taken.indexOf(i)>=0)return;
     cands.push({index:i,value:draftPieceRecommendValue(number)});
   });
-  /* 破棄で小銭+1になるだけの駒ばかりなら、付ける意味がない */
+  /* 置き場の価値が低く、破棄時発動カードの価値もない駒にはおすすめを付けない */
   pickRecommended(cands,1.15).forEach(function(cand){
     out[cand.index]=true;
   });
