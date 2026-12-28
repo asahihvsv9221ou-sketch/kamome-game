@@ -2016,24 +2016,33 @@ button.cell.fillable.exact{border:2.5px solid var(--gold)}
 .foe-face{width:36px;height:36px;border-radius:50%;flex:none;display:block;
   border:1.5px solid var(--gold);background:var(--cell-blank);
   box-shadow:0 1px 3px rgba(0,0,0,.3)}
-/* 初回導入シーン */
-.story-intro-sheet{max-width:560px;width:100%}
-.story-intro-title{font-family:"Zen Maru Gothic",sans-serif;font-weight:900;
-  font-size:17px;letter-spacing:.08em;color:var(--gold-ink);margin:2px 0 14px;
-  padding-bottom:8px;border-bottom:1px solid var(--line)}
-.story-monologue{font-family:"Zen Old Mincho",serif;font-size:16px;line-height:1.9;
-  margin:0 0 16px}
-.story-monologue p{margin:0 0 8px}
-.story-monologue .story-opening{font-size:20px;font-weight:700;margin-bottom:12px}
-.story-stage-direction{font-size:12px;color:var(--sub);margin:0 0 12px}
-.story-dialogue{display:grid;gap:7px}
-.story-line{display:grid;grid-template-columns:76px minmax(0,1fr);gap:8px;
-  margin:0;font-size:14px;line-height:1.65}
-.story-line>span:first-child{font-family:"Zen Maru Gothic",sans-serif;
-  font-weight:900;color:var(--gold-ink)}
-.story-line>span:last-child{min-width:0}
-.story-intro-sheet .sheet-foot{justify-content:center}
-.story-intro-sheet .sheet-foot .btn{min-width:180px}
+/* ノベルゲーム形式の初回導入 */
+.story-intro-overlay{display:flex;align-items:center;justify-content:center;padding:20px}
+.story-intro-wrap{width:min(100%,620px);display:flex;flex-direction:column;gap:10px}
+.story-intro-chapter{align-self:center;padding:5px 12px;border-radius:999px;
+  background:rgba(20,18,15,.72);color:#fff;font-size:11px;font-weight:800;
+  letter-spacing:.12em}
+.story-textbox{position:relative;width:100%;min-height:190px;padding:22px 22px 16px;
+  border:2px solid var(--gold);border-radius:14px;
+  background:rgba(250,246,232,.98);color:var(--ink);
+  box-shadow:0 12px 40px rgba(0,0,0,.38);display:flex;flex-direction:column}
+.story-box-speaker{align-self:flex-start;min-width:72px;margin:-35px 0 18px -8px;
+  padding:6px 16px;border:2px solid var(--gold);border-radius:8px;
+  background:var(--gold-bg);color:var(--gold-ink);
+  font-family:"Zen Maru Gothic",sans-serif;font-size:14px;font-weight:900;text-align:center}
+.story-box-speaker-empty{visibility:hidden}
+.story-box-text{font-family:"Zen Old Mincho",serif;font-size:17px;
+  line-height:1.9;white-space:normal;overflow-wrap:anywhere;min-height:76px}
+.story-box-progress{align-self:flex-end;margin-top:12px;color:var(--sub);
+  font-size:10px;font-variant-numeric:tabular-nums}
+.story-box-controls{display:flex;justify-content:flex-end;margin-top:8px}
+.story-box-controls .btn{min-width:116px}
+@media(max-width:480px){
+  .story-intro-overlay{padding:16px}
+  .story-textbox{min-height:178px;padding:20px 17px 14px}
+  .story-box-text{font-size:16px;line-height:1.85}
+  .story-box-speaker{margin-left:-4px}
+}
 /* ステージ開始時の紹介ポップアップ: 肖像を大きめに出す */
 .stage-intro-sheet{max-width:400px;text-align:center}
 .stage-intro-face{width:136px;height:136px;border-radius:50%;
