@@ -6516,3 +6516,88 @@ button.cell.fillable.chosen .cell-badge.chosen{
   .tutorial-coach.story-textbox .tut-body{font-size:13px;line-height:1.6}
 }
 @media(prefers-reduced-motion:reduce){.story-masha-art{animation:none}}
+
+
+/* 会話の話者名は枠内に置き、上辺に重ねない */
+.story-textbox .story-box-speaker{
+  position:static;align-self:flex-start;margin:0 0 10px 0;
+  transform:none;flex:none
+}
+.story-textbox .story-box-speaker-empty{display:none}
+.story-textbox{padding-top:17px}
+.story-intro-chapter{display:none}
+
+/* テーブル上のロトを漫画の挿絵として一時表示 */
+.story-table-popup{
+  position:absolute;z-index:3;left:50%;top:40%;
+  transform:translate(-50%,-50%) rotate(-3deg);
+  display:flex;align-items:center;gap:12px;
+  padding:12px 14px;border:4px solid #30261c;border-radius:12px;
+  background:#fff8df;color:#30261c;
+  box-shadow:8px 9px 0 rgba(20,16,10,.42);
+  animation:storyPopupIn .42s cubic-bezier(.2,.85,.25,1.2) both
+}
+.story-table-card{width:min(56vw,280px);padding:9px 10px 11px;
+  border:2px solid #70543b;border-radius:6px;background:#f4e8c7}
+.story-table-card-title{text-align:center;font-family:serif;font-weight:900;
+  letter-spacing:.18em;font-size:13px;margin-bottom:7px}
+.story-table-numbers{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.story-table-numbers span{display:flex;align-items:center;justify-content:center;
+  min-height:25px;border:1px solid #b9a27a;border-radius:4px;
+  background:#fffaf0;font-size:12px;font-weight:900}
+.story-table-kegs{display:flex;flex-direction:column;gap:3px;width:42px}
+.story-table-kegs span{display:block;width:40px;height:25px}
+.story-table-kegs svg{width:100%;height:100%}
+@keyframes storyPopupIn{
+  from{opacity:0;transform:translate(-50%,-42%) rotate(-8deg) scale(.7)}
+  to{opacity:1;transform:translate(-50%,-50%) rotate(-3deg) scale(1)}
+}
+
+/* チュートリアルは説明箱以外をクリック可能にし、対象だけ明るく残す */
+.tutorial-layer.guide{pointer-events:none}
+.tutorial-layer.guide .tutorial-coach{pointer-events:auto}
+.tutorial-spot{
+  border:3px solid var(--gold);
+  box-shadow:0 0 0 9999px rgba(12,12,16,.48),0 0 16px 5px rgba(255,210,82,.7);
+}
+@keyframes tutspot{
+  from{box-shadow:0 0 0 9999px rgba(12,12,16,.48),0 0 12px 3px rgba(255,210,82,.55)}
+  to{box-shadow:0 0 0 9999px rgba(12,12,16,.48),0 0 20px 8px rgba(255,210,82,.82)}
+}
+.tutorial-choice-highlight{
+  position:relative;z-index:2;
+  outline:4px solid var(--gold)!important;
+  outline-offset:3px;
+  box-shadow:0 0 0 7px rgba(255,205,70,.25),0 0 24px rgba(255,205,70,.85)!important;
+}
+.tutorial-choice-tag{
+  position:absolute;right:7px;top:7px;z-index:4;
+  padding:4px 8px;border-radius:999px;
+  background:#f2c14e;color:#2a2114;font-size:11px;font-weight:900;
+  box-shadow:0 2px 7px rgba(0,0,0,.3)
+}
+.tutorial-coach.story-textbox{
+  bottom:auto;top:calc(var(--topbar) + 8px);
+  max-height:min(24vh,calc(var(--usable) - 24px));
+  padding:16px 18px 12px
+}
+.tutorial-coach.story-textbox .tut-skip{
+  top:6px;right:8px;min-height:26px;font-size:11px
+}
+.tutorial-coach.story-textbox .tut-body{
+  padding-right:58px;font-size:14px;line-height:1.6
+}
+.tutorial-coach.story-textbox .tut-foot{margin-top:8px;padding-top:7px}
+.tutorial-choice-controls{gap:8px}
+.tutorial-choice-controls .btn{flex:1;min-width:0;padding:8px 10px;font-size:13px}
+@media(max-width:480px){
+  .story-table-popup{top:38%;gap:8px;padding:9px 10px;border-width:3px}
+  .story-table-card{width:58vw;padding:7px}
+  .story-table-numbers{gap:3px}
+  .story-table-numbers span{min-height:21px;font-size:10px}
+  .story-table-kegs{width:32px}
+  .story-table-kegs span{width:31px;height:22px}
+  .tutorial-coach.story-textbox{width:calc(100vw - 20px);
+    max-height:min(22vh,calc(var(--usable) - 18px));padding:14px 14px 10px}
+  .tutorial-coach.story-textbox .tut-body{font-size:13px;line-height:1.5}
+}
