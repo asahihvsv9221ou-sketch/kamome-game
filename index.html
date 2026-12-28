@@ -7101,6 +7101,45 @@ function foeAvatarHTML(){
 /* ステージ開始時の紹介ポップアップ。肖像を大きめに出し、
    ステージ番号・相手・初期資金ボーナスを知らせる。閉じると
    配布（カード選び）へ進む */
+function storyIntroHTML(){
+  var first=storyIntroPage===0;
+  var title=first?"第一場面　湖畔":"第二場面　マーシャのいる場所";
+  var body=first
+    ? '<div class="story-monologue"><p class="story-opening">どこだ、ここ……。</p>'+
+      '<p>歩いていた。来る日も来る日も、あてどなく。<br>ただ湖畔を東へと歩いてきた。</p>'+
+      '<p>いつから歩いていたのか、もう覚えていない。<br>気がつけば、見知らぬ場所にたどり着いていた。</p></div>'+
+      '<div class="story-dialogue">'+
+      '<p class="story-line"><span>マーシャ</span><span>あなた、何をしてるの？</span></p>'+
+      '<p class="story-line"><span>ペロフ</span><span>え？それって…</span></p>'+
+      '<p class="story-line"><span>マーシャ</span><span>そう、あなたよ。他に誰もいないですわ。</span></p>'+
+      '<p class="story-line"><span>ペロフ</span><span>すみません。少し迷ってしまって。</span></p>'+
+      '<p class="story-line"><span>マーシャ</span><span>迷った？</span></p>'+
+      '<p class="story-line"><span>ペロフ</span><span>ええ。ずいぶん長く歩いてきたものでしてね…ここは……？</span></p>'+
+      '<p class="story-line"><span>マーシャ</span><span>ソーリン家の領地ですわ。</span></p>'+
+      '<p class="story-line"><span>ペロフ</span><span>そうでしたか。失礼。とっとと立ち去ります…。</span></p>'+
+      '<p class="story-line"><span>マーシャ</span><span>立ち去るって、どこへ？</span></p>'+
+      '<p class="story-line"><span>ペロフ</span><span>それが、まだ決まっていないんです。</span></p>'+
+      '<p class="story-line"><span>マーシャ</span><span>歩き疲れたのでしょう。少し休んでいけばいいわ。</span></p>'+
+      '<p class="story-line"><span>ペロフ</span><span>いいんですか？</span></p>'+
+      '<p class="story-line"><span>マーシャ</span><span>少し休むだけなら。</span></p></div>'
+    : '<p class="story-stage-direction">（テーブルには数字の書かれたカードと、いくつかの駒が並んでいる）</p>'+
+      '<div class="story-dialogue">'+
+      '<p class="story-line"><span>ペロフ</span><span>これは何ですか？</span></p>'+
+      '<p class="story-line"><span>マーシャ</span><span>ロトー、知らない？古い遊びだけれど。</span></p>'+
+      '<p class="story-line"><span>ペロフ</span><span>知ってはいますが…これが？</span></p>'+
+      '<p class="story-line"><span>マーシャ</span><span>ああ…ここの人たちが勝手にルールを増やしていったの。今じゃ、最初がどういう遊びだったのかも分からないくらい。</span></p>'+
+      '<p class="story-line"><span>ペロフ</span><span>皆さんで遊ぶんですか？</span></p>'+
+      '<p class="story-line"><span>マーシャ</span><span>ええ、気晴らしにね。</span></p>'+
+      '<p class="story-line"><span>ペロフ</span><span>一体何が何だか…</span></p>'+
+      '<p class="story-line"><span>マーシャ</span><span>できるわよ。やりながら教えるから。</span></p>'+
+      '<p class="story-line"><span>ペロフ</span><span>では、お願いします。</span></p>'+
+      '<p class="story-line"><span>マーシャ</span><span>じゃあ、始めましょう。</span></p></div>';
+  return '<div class="overlay story-intro-overlay" role="dialog" aria-modal="true" aria-label="'+title+'">'+
+    '<div class="sheet story-intro-sheet"><div class="sheet-body">'+
+    '<div class="story-intro-title">'+title+'</div>'+body+
+    '</div><div class="sheet-foot center"><button class="btn primary" data-act="story-intro-next">'+
+    (first?"次へ":"対戦をはじめる")+'</button></div></div></div>';
+}
 function stageIntroHTML(){
   var stage=stageDef(G.stageIndex);
   return '<div class="overlay" role="dialog" aria-modal="true" '+
@@ -9623,6 +9662,15 @@ function draftHandsOverlayHTML(){
    フェーズに応じて操作案内を切り替える。対戦終了またはスキップで
    見たことにして次からは出さない。メニューからはいつでも */
 var tutorial=null;
+var storyIntroPage=null;
+var STORY_INTRO_SEEN_KEY="loto-story-intro-seen-v1";
+function storyIntroSeen(){
+  try{return localStorage.getItem(STORY_INTRO_SEEN_KEY)==="1";}
+  catch(e){return false;}
+}
+function markStoryIntroSeen(){
+  try{localStorage.setItem(STORY_INTRO_SEEN_KEY,"1");}catch(e){}
+}
 var TUTORIAL_SEEN_KEY="loto-card-tutorial-seen-v3";
 function tutorialSeen(){
   try{return localStorage.getItem(TUTORIAL_SEEN_KEY)==="1";}
@@ -11074,6 +11122,7 @@ function homeConfirmHTML(){
 function startNewFromHome(){
   var idx=(homeStagePending!==null&&homeStagePending!==undefined)
     ?homeStagePending:currentStageIndex();
+  storyIntroPage=(idx===0&&!storyIntroSeen())?0:null;
   homeStagePending=null;
   homeStageSel=null;
   homeOpen=false; homeConfirm=false;
@@ -11093,6 +11142,7 @@ function startStageGame(idx){
 }
 function overlayHTML(){
   if(tutorial&&!tutorial.first)return tutorialHTML();
+  if(storyIntroPage!==null)return storyIntroHTML();
   var h="";
   if(G.stageIntroPending)return stageIntroHTML();
   if(G.phase==="dealing")h+=dealOverlayHTML();
@@ -11377,6 +11427,12 @@ if(!IS_SIM){
     }
     if(act==="stage-next"){
       homeStageSel=Math.min(currentStageIndex(),homeSelectedStage()+1);
+      render();
+      return;
+    }
+    if(act==="story-intro-next"){
+      if(storyIntroPage===0)storyIntroPage=1;
+      else{storyIntroPage=null;markStoryIntroSeen();}
       render();
       return;
     }
