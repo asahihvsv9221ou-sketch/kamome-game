@@ -2606,8 +2606,7 @@ function newGame(stageIdx){
   if(dedDef)
     addLog("sys","相手専用カード『"+dedDef.name+"』："+
       effectDescFull({def:dedDef})+
-      (dedDef.round?roundDescFull({def:dedDef}):"")+
-      "山札は"+stage.biasLabel+"です");
+      (dedDef.round?roundDescFull({def:dedDef}):""));
   addLog("sys","全"+CFG.maxRounds+"ラウンド、多く稼いだ方の勝ち。"+
     "同額なら決着がつくまで延長。駒を選ぶ順番はサイコロで決め、"+
     "置くときは相手の予定を見てから決める");
@@ -7243,13 +7242,13 @@ function storySceneArtHTML(){
 }
 function storyTablePopupHTML(){
   var rows=[
-    [4,18,null,35,null,null,62,null,89],
-    [null,null,27,null,42,56,null,73,84],
-    [7,11,null,null,49,null,68,null,90]
+    [4,11,27,null,42,null,68,null,null],
+    [null,null,29,null,45,null,69,74,85],
+    [8,18,null,36,null,58,null,null,90]
   ];
   return '<div class="story-table-popup" aria-label="ロトのカードと木製の番号駒">'+
     '<div class="story-table-card"><div class="story-table-card-title">ЛОТО</div>'+
-    '<div class="story-table-numbers">'+rows.map(function(row){return row.map(function(n){return n===null?'<span class="empty" aria-hidden="true"></span>':'<span>'+n+'</span>';}).join("");}).join("")+
+    '<div class="story-table-numbers">'+rows.map(function(row){return '<div class="story-table-row">'+row.map(function(n){return n===null?'<span class="empty" aria-hidden="true"></span>':'<span>'+n+'</span>';}).join("")+'</div>';}).join("")+
     '</div></div><div class="story-table-kegs"><span>'+kegSVG(18)+'</span>'+
     '<span>'+kegSVG(42)+'</span><span>'+kegSVG(68)+'</span></div></div>';
 }
@@ -7290,7 +7289,7 @@ function stageIntroHTML(){
   var stage=stageDef(G.stageIndex);
   return '<div class="overlay" role="dialog" aria-modal="true" '+
     'aria-label="ステージ紹介">'+
-    '<div class="sheet stage-intro-sheet"><div class="sheet-body">'+
+    '<div class="sheet stage-intro-sheet">'+(G.stageIndex===0?'<div class="stage-intro-table-inline">'+storyTablePopupHTML()+'</div>':"")+'<div class="sheet-body">'+
     '<div class="stage-intro-num">STAGE '+(G.stageIndex+1)+
     " ／ "+STAGES.length+"</div>"+
     foePortraitHTML(stage,"stage-intro-face")+
@@ -9466,7 +9465,8 @@ function dealOverlayHTML(){
   return '<div class="overlay deal-overlay'+(tutorial&&tutorial.first&&tutorial.step==="deal"?" tutorial-lock-scroll":"")+'" role="dialog" aria-modal="true" '+
     'aria-label="カード配布">'+
     '<div class="deal-sheet">'+
-    '<div class="deal-head"><div class="deal-title">カード配布</div>'+
+    (G.stageIndex===0?'<div class="deal-story-table">'+storyTablePopupHTML()+'</div>':"")+
+    '<div class="deal-head'><div class="deal-title">カード配布</div>'+
     '<div class="deal-sub">1枚選ぶ</div>'+
     '<div class="deal-sub">アイテム あなた『'+
     esc(itemNames(G.player).join("・")||"なし")+'』／相手『'+
@@ -10161,13 +10161,13 @@ function publicRulesOverlayHTML(){
       '<p>魔改造版は<b>全'+CFG.maxRounds+'ラウンド</b>で、終了時点で多く稼いだ方の勝ちです。同額なら決着がつくまで延長ラウンドを続けます。真ん中のお金メーターが今の金額で、左が相手、右があなたです。完全一致で'+rub(CFG.exactScore)+'、<b>列完成で'+rub(CFG.rowScore)+'</b>が基礎の儲けで、列完成時には役の上乗せも入り、カード効果でも儲けが増えます。列をそろえられるかが勝負の中心です。</p>'+
       '<p>開始時は候補3枚から1枚選んで対戦開始（相手も同じ）。手札は1枚から始まり、上限はラウンド2で2枚、ラウンド3以降'+CFG.maxCards+'枚に増えます。進行は自動で保存されます。</p>'+
       '<h3>ステージ</h3>'+
-      '<p>魔改造版は<b>全'+STAGES.length+'ステージ</b>制で、ステージごとに相手が固定です。相手はステージごとに初期資金ボーナスを持ちます（'+STAGES.map(function(s,i){return "STAGE "+(i+1)+" "+s.ru+" +"+s.bonus+"₽";}).join("／")+'）。<b>勝つと次のステージが解禁</b>され、負けても進行（ステージ解禁・解禁済みカード）は保持されたまま、同じステージに再挑戦できます。クリア済みステージは、ホームの「魔改造ロト」ボタンで開く画面のステージ表示の ‹ › で切り替えて遊び直せます（未解禁のステージには切り替えられません）。</p>'+
+      '<p>魔改造版は<b>全'+STAGES.length+'ステージ</b>制で、ステージごとに相手が固定です。相手はステージごとに初期資金ボーナスを持ちます（'+STAGES.map(function(s,i){return "STAGE "+(i+1)+" "+s.ru+" +"+s.bonus+"₽";}).join("／")+'）。クリア済みステージは、ホームの「魔改造ロト」ボタンで開く画面のステージ表示の ‹ › で切り替えて遊び直せます（未解禁のステージには切り替えられません）。</p>'+
       '<h3>相手の専用カードと山札の傾向</h3>'+
       '<p>相手の山札はあなたの山札とは別に組まれていて、相手ごとに<b>専用カードが1種</b>だけ入り、通常カードの構成にも傾向があります。専用カードは相手の山札にだけ入り、<b>あなたの山札・配布・補充候補には入りません</b>。相手が専用カードを持っているときは、盤面の相手カードの効果表示（見出しの「効果」）でそのまま確認できます。</p>'+
       '<ul>'+
       STAGES.map(function(s,i){
         var d=foeCardDef(i);
-        return '<li class="fx-li"><b>STAGE '+(i+1)+' <span lang="ru">'+esc(s.ru)+'</span></b>：専用カード<b style="color:var(--cat-'+d.cat+')">『'+esc(d.name)+'』</b>（'+d.catLabel+'・'+tierLabel(d)+'／相手の山札に'+d.copies+'枚）：'+escWithFocusIcon(effectDescFull({def:d}))+(d.round?escWithFocusIcon(roundDescFull({def:d})):"")+'山札は<b>'+s.biasLabel+'</b>です。</li>';}).join("")+
+        return '<li class="fx-li"><b>STAGE '+(i+1)+' <span lang="ru">'+esc(s.ru)+'</span></b>：専用カード<b style="color:var(--cat-'+d.cat+')">『'+esc(d.name)+'』</b>（'+d.catLabel+'・'+tierLabel(d)+'／相手の山札に'+d.copies+'枚）：'+escWithFocusIcon(effectDescFull({def:d}))+(d.round?escWithFocusIcon(roundDescFull({def:d})):"")+'.</li>';}).join("")+
       '</ul>'+
       '<h3>ラウンドの流れ</h3>'+
       '<p>毎ラウンド効果 → 駒'+CFG.drawsPerRound+'個を抽選 → サイコロ（大きい目が先に選ぶ）→ 交互に駒を'+CFG.draftPicksEach+'個ずつ選ぶ（残り1個は通常使わない）→ <b>相手の予定が表示される</b> → あなたが選んだ2個の行き先を決めて「決定」を押す → 相手が予定どおりに動く → 効果発生。</p>'+
