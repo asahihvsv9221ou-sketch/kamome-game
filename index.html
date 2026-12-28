@@ -7106,7 +7106,7 @@ function storyIntroLines(){
     {speaker:"",text:"どこだ、ここ……。"},
     {speaker:"",text:"歩いていた。来る日も来る日も、あてどなく。\nただ湖畔を東へと歩いてきた。"},
     {speaker:"",text:"いつから歩いていたのか、もう覚えていない。\n気がつけば、見知らぬ場所にたどり着いていた。"},
-    {speaker:"女",text:"あなた、何をしてるの？"},
+    {speaker:"？？？",text:"あなた、なにしてるの？"},
     {speaker:"あなた",text:"え？それって…"},
     {speaker:"女",text:"そう、あなたよ。他に誰もいないですわ。"},
     {speaker:"あなた",text:"すみません。少し迷ってしまって。"},
@@ -7134,6 +7134,38 @@ function storyIntroLines(){
     {speaker:"女",text:"じゃあ、始めましょう。"}
   ];
 }
+function storySceneArtHTML(){
+  if(storyIntroPage===0){
+    return '<svg class="story-scene-svg" viewBox="0 0 1000 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'+
+      '<defs><linearGradient id="storyLakeSky" x2="0" y2="1"><stop stop-color="#b9c9c4"/><stop offset="1" stop-color="#e5d9b9"/></linearGradient><linearGradient id="storyLakeWater" x2="0" y2="1"><stop stop-color="#6f9994"/><stop offset="1" stop-color="#345d5b"/></linearGradient></defs>'+
+      '<rect width="1000" height="640" fill="url(#storyLakeSky)"/>'+
+      '<circle cx="760" cy="135" r="58" fill="#e8d5a6" opacity=".8"/>'+
+      '<path d="M0 280 Q160 180 330 255 T680 235 T1000 245 V420 H0Z" fill="#64796a"/>'+
+      '<path d="M0 330 Q170 260 360 320 T720 300 T1000 310 V445 H0Z" fill="#8c987b"/>'+
+      '<path d="M0 355 Q210 310 430 350 T1000 335 V640 H0Z" fill="url(#storyLakeWater)"/>'+
+      '<path d="M0 395 Q180 370 350 395 T700 390 T1000 400 M70 455 Q230 438 390 458 M520 475 Q720 455 930 474 M130 535 Q300 518 450 536" fill="none" stroke="#c2c8b0" stroke-width="5" opacity=".48"/>'+
+      '<path d="M0 300 Q80 190 135 150 Q170 235 160 340Z M845 310 Q865 180 935 115 Q965 230 930 335Z" fill="#435b48"/>'+
+      '<g fill="#344c3d"><circle cx="85" cy="170" r="74"/><circle cx="145" cy="205" r="68"/><circle cx="915" cy="150" r="88/><circle cx="850" cy="210" r="70"/></g>'+
+      '<path d="M0 570 Q190 530 330 565 T700 560 T1000 550 V640 H0Z" fill="#58664c"/>'+
+      '<path d="M0 595 Q150 570 300 596 M650 590 Q800 565 1000 585" fill="none" stroke="#a6a07a" stroke-width="8" opacity=".55"/>'+
+      '</svg>';
+  }
+  return '<svg class="story-scene-svg" viewBox="0 0 1000 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'+
+    '<defs><linearGradient id="storyRoomWall" x2="0" y2="1"><stop stop-color="#c8b99b"/><stop offset="1" stop-color="#8c765c"/></linearGradient></defs>'+
+    '<rect width="1000" height="640" fill="url(#storyRoomWall)"/>'+
+    '<path d="M0 0 H1000 V80 H0Z" fill="#6a4c37"/><path d="M80 80 V350 M920 80 V350" stroke="#6b513c" stroke-width="18"/>'+
+    '<rect x="120" y="115" width="250" height="210" fill="#d6d0b6" stroke="#6b513c" stroke-width="18"/>'+
+    '<path d="M245 115 V325 M120 220 H370" stroke="#8d775c" stroke-width="12"/>'+
+    '<rect x="142" y="135" width="206" height="170" fill="#9aaca0"/>'+
+    '<path d="M142 265 Q220 210 275 245 T348 230 V305 H142Z" fill="#607a67"/>'+
+    '<path d="M0 410 L1000 380 V640 H0Z" fill="#59402d"/>'+
+    '<path d="M115 430 L850 410 L960 535 L40 560Z" fill="#8d6847" stroke="#503927" stroke-width="16"/>'+
+    '<path d="M220 440 L700 430 L790 510 L150 530Z" fill="#d7c69f" stroke="#6c4b31" stroke-width="8"/>'+
+    '<g transform="translate(300 450) rotate(-5)"><rect width="150" height="70" rx="5" fill="#eee5ca" stroke="#65513a" stroke-width="5"/><path d="M20 22H130 M20 42H130" stroke="#9b8968" stroke-width="4"/><g fill="#4d5d4a"><circle cx="35" cy="18" r="8"/><circle cx="85" cy="46" r="8"/><circle cx="120" cy="20" r="8"/></g></g>'+
+    '<g transform="translate(530 445) rotate(7)"><rect width="135" height="72" rx="5" fill="#e8dfc4" stroke="#65513a" stroke-width="5"/><path d="M20 22H115 M20 46H115" stroke="#9b8968" stroke-width="4"/><g fill="#7b4938"><circle cx="32" cy="22" r="8"/><circle cx="72" cy="46" r="8"/><circle cx="108" cy="22" r="8"/></g></g>'+
+    '<g fill="#b28a4f" stroke="#503927" stroke-width="5"><circle cx="770" cy="470" r="24"/><circle cx="820" cy="490" r="18"/><circle cx="740" cy="515" r="15"/></g>'+
+    '</svg>';
+}
 function storyIntroHTML(){
   var first=storyIntroPage===0;
   var lines=storyIntroLines();
@@ -7145,14 +7177,18 @@ function storyIntroHTML(){
   var textHtml=esc(line.text).replace(/\n/g,"<br>");
   var last=storyIntroLine>=lines.length-1;
   var buttonLabel=last?(first?"次へ":"対戦をはじめる"):"次へ";
+  var mashaVisible=first&&storyIntroLine>=5;
+  var masha=mashaVisible
+    ?'<div class="story-masha-art" aria-label="マーシャ">'+foePortraitHTML(stageDef(0),"story-masha-face")+'</div>'
+    :"";
   return '<div class="overlay story-intro-overlay" role="dialog" aria-modal="true" aria-label="'+title+'">'+
-    '<div class="story-intro-wrap">'+
-    '<div class="story-intro-chapter">'+title+'</div>'+
+    '<div class="story-intro-scene">'+storySceneArtHTML()+'</div>'+
+    '<div class="story-intro-chapter">'+title+'</div>'+masha+
     '<div class="story-textbox">'+speaker+
     '<div class="story-box-text">'+textHtml+'</div>'+
     '<div class="story-box-progress">'+(storyIntroLine+1)+' / '+lines.length+'</div>'+
     '<div class="story-box-controls"><button class="btn primary" data-act="story-intro-next">'+buttonLabel+'</button></div>'+
-    '</div></div></div>';
+    '</div></div>';
 }
 function stageIntroHTML(){
   var stage=stageDef(G.stageIndex);
@@ -9900,12 +9936,12 @@ function tutorialHTML(){
     var step=firstTutorialSteps();
     return '<div class="tutorial-layer guide" role="note" aria-label="初回プレイ案内">'+
       '<div class="tutorial-spot" id="tutorialSpot" aria-hidden="true"></div>'+
-      '<div class="tutorial-coach pos-'+step.pos+'" id="tutorialCoach">'+
-      '<div class="tut-head"><span class="tut-count">はじめての対戦</span>'+
-      '<button class="tut-skip" data-act="tut-skip">案内を閉じる</button></div>'+
-      '<div class="tut-scroll"><div aria-live="polite">'+
+      '<div class="tutorial-coach story-textbox pos-bottom" id="tutorialCoach">'+
+      '<div class="story-box-speaker">案内</div>'+
+      '<button class="tut-skip" data-act="tut-skip">案内を閉じる</button>'+
+      '<div class="tut-scroll" aria-live="polite">'+
       '<div class="tut-title">'+esc(step.title)+'</div>'+
-      '<div class="tut-body">'+step.body+'</div></div>'+
+      '<div class="tut-body">'+step.body+'</div>'+
       (step.visual?'<div class="tut-visual">'+step.visual+'</div>':"")+
       '</div></div></div>';
   }
@@ -9915,12 +9951,13 @@ function tutorialHTML(){
   return '<div class="tutorial-layer" role="dialog" aria-modal="true" '+
     'aria-label="チュートリアル">'+
     '<div class="tutorial-spot" id="tutorialSpot" aria-hidden="true"></div>'+
-    '<div class="tutorial-coach pos-'+step.pos+'" id="tutorialCoach">'+
-    '<div class="tut-head"><span class="tut-count">'+(i+1)+" / "+steps.length+"</span>"+
-    '<button class="tut-skip" data-act="tut-skip">スキップ</button></div>'+
-    '<div class="tut-scroll"><div aria-live="polite">'+
+    '<div class="tutorial-coach story-textbox pos-bottom" id="tutorialCoach">'+
+    '<div class="story-box-speaker">案内</div>'+
+    '<span class="tut-count">'+(i+1)+" / "+steps.length+"</span>"+
+    '<button class="tut-skip" data-act="tut-skip">スキップ</button>'+
+    '<div class="tut-scroll" aria-live="polite">'+
     '<div class="tut-title">'+esc(step.title)+"</div>"+
-    '<div class="tut-body">'+step.body+"</div></div>"+
+    '<div class="tut-body">'+step.body+"</div>"+
     (step.visual?'<div class="tut-visual">'+step.visual+"</div>":"")+"</div>"+
     '<div class="tut-foot">'+
     (i>0?'<button class="btn tut-back" data-act="tut-back">戻る</button>'
@@ -9962,30 +9999,11 @@ function positionTutorial(){
   spot.style.width=Math.max(0,right-left)+"px";
   spot.style.height=Math.max(0,bottom-top)+"px";
   if(coach){
-    /* 対象の上と下、空きが広い側に寄せ、高さはその空きまで。
-       下側はスマホの下部バー分も空ける（--bottombar） */
-    var vh=window.innerHeight;
-    /* --bottombar は max()/env() を含む式なので、実寸を測る */
-    var probe=document.createElement("div");
-    probe.style.cssText="position:fixed;left:0;bottom:0;width:0;"+
-      "height:var(--bottombar);visibility:hidden;pointer-events:none";
-    document.body.appendChild(probe);
-    var bottomBar=probe.offsetHeight||0;
-    probe.remove();
-    var spaceAbove=top-20;
-    var spaceBelow=vh-bottom-20-bottomBar;
-    /* 最低でもヘッダー・見出し・「戻る／次へ」が収まる高さにする
-       （空きがそれより狭い画面では対象に少し重なっても、
-       進むボタンが見えなくなる方を避ける） */
-    if(spaceBelow>=spaceAbove){
-      coach.style.top="auto";
-      coach.style.bottom=(12+bottomBar)+"px";
-      coach.style.maxHeight=Math.max(176,spaceBelow)+"px";
-    }else{
-      coach.style.bottom="auto";
-      coach.style.top="12px";
-      coach.style.maxHeight=Math.max(176,spaceAbove)+"px";
-    }
+    /* 導入シーンと同じく、チュートリアルも画面下部に固定する。
+       説明対象へのスポットライトは残し、説明箱だけは位置を変えない。 */
+    coach.style.top="auto";
+    coach.style.bottom="calc(12px + var(--bottombar))";
+    coach.style.maxHeight="min(42vh, calc(var(--usable) - 24px))";
   }
 }
 function startTutorial(first){
