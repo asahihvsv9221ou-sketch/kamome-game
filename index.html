@@ -3734,12 +3734,6 @@ function makeDraftPick(actorKey,index){
 }
 function playerDraftPick(index){
   if(G.phase!=="draft"||currentDraftPicker()!=="player")return;
-  if(tutorial&&tutorial.first&&G.round===1&&actorHasItem(G.player,"reroll")&&
-     G.stats.player.itemUse===0&&
-     G.draft.picks.player.length>=CFG.draftPicksEach-1){
-    G.toast={text:"最後の駒を選ぶ前に、未選択の駒を1つリロールしてください",ts:Date.now()};
-    render();return;
-  }
   if(tutorial&&tutorial.first&&G.round===1&&tutorial.step==="draw"){
     var expectedPick=G.draft.picks.player.length===0?0:2;
     if(index!==expectedPick){
