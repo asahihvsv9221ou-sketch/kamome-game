@@ -3623,6 +3623,12 @@ function finishDiceRoll(){
   clearDrawTimer();
   stopDiceFaceCycle();
   if(G.phase!=="dice"||!G.draft)return;
+  if(tutorial&&tutorial.first&&G.round===1&&tutorial.exactTarget){
+    G.draft.winner="player";G.draft.stage="result";G.first="player";
+    G.draft.order=["player","enemy"];G.order=G.draft.order.slice();
+    addLog("sys","チュートリアル：あなたから先に選ぶ");
+    G.busy=false;seDiceStop();render();return;
+  }
   /* 逆転補正: 負けている側は目に加算が付く（表示は生の目＋補正チップ） */
   var totalPlayer=G.draft.dicePlayer+diceModifier(G.player);
   var totalEnemy=G.draft.diceEnemy+diceModifier(G.enemy);
@@ -3729,6 +3735,7 @@ function finishDraft(){
   draftHandsOpen=false;
   clearDraftTimer();
   G.busy=false;
+  if(tutorial&&tutorial.first&&G.round===1)tutorial.step="place-exact";
   beginTurn();
 }
 /* ===== アイテムの使用 =====
@@ -4642,7 +4649,10 @@ function chooseDealCard(idx){
   if(!G||(G.phase!=="dealing"&&!IS_SIM))return;
   /* 裏面の静止中・めくり中は選べない（表が見えてから選ぶ） */
   if(!IS_SIM&&!G.dealFlipReady)return;
-  var chosen=(G.dealCards||[])[idx]; if(!chosen)return;
+  if(tutorial&&tutorial.first&&tutorial.step==="deal"&&idx!==tutorial.dealIndex){
+    G.toast={text:"今回は光っているカードを選びましょう",ts:Date.now()};render();return;
+  }
+  var chosen=(G.dealCards||[])[idx]; if(!chosen);
   sePaperFlip(); /* カード（紙）を選ぶ: ペラッという紙めくりの音 */
   G.dealCards.forEach(function(c,i){ if(i!==idx)G.discard.push(c); });
   G.dealCards=[];
@@ -4653,10 +4663,11 @@ function chooseDealCard(idx){
     CFG.dealChoices+"枚から1枚）";
   addLog("me",dealText);
   addEvent("me",dealText);
-  var wantTutorial=!IS_SIM&&(!tutorialSeen()||tutorialAfterDeal);
-  if(wantTutorial)G.suppressBannerOnce=true;
+  var wantTutorial=!IS_SIM&&tutorialAfterDeal;
+  if(tutorial&&tutorial.first)tutorial.step="draw";
+  if(wantTutorial){tutorialAfterDeal=false;tutorial={step:"draw",first:true,focusStep:-1};}
+  if(tutorial&&tutorial.first)G.suppressBannerOnce=true;
   startRound();
-  if(wantTutorial){tutorialAfterDeal=false;startTutorial(true);}
 }
 
 /* ===== 儲け・効果（操作中はキューに積み、解決フェーズでまとめて適用） =====
@@ -9380,10 +9391,12 @@ function flipChoiceHTML(act,idx,ariaLabel,frontHTML,extraCls,badgeHTML){
    相手も同じ条件で候補3枚から1枚選んでいる（候補自体は出さない） */
 function dealOverlayHTML(){
   var cands=G.dealCards||[];
+  var guideIndex=tutorial&&tutorial.first&&tutorial.step==="deal"?tutorial.dealIndex:-1;
   var meHTML=cands.map(function(card,i){
+    var guided=i===guideIndex;
     return flipChoiceHTML("deal-choose",i,
       "配布候補『"+card.def.name+"』を選んで始める",
-      bigCardHTML(card,"",null),"deal-choice");
+      bigCardHTML(card,"",null),"deal-choice"+(guided?" tutorial-choice-highlight":""));
   }).join("");
   return '<div class="overlay deal-overlay" role="dialog" aria-modal="true" '+
     'aria-label="カード配布">'+
@@ -10027,7 +10040,10 @@ function positionTutorial(){
   }
 }
 function startTutorial(first){
-  tutorial={step:0,first:!!first,focusStep:-1};
+  var isFirst=!!first;
+  tutorial={step:isFirst?"deal":0,first:isFirst,focusStep:-1};
+  if(isFirst&&G&&G.dealCards&&G.dealCards.length)
+    tutorial.dealIndex=bestCardIndex(G.dealCards,G.player);
   if(G)G.overlay=null;
   render();
 }
