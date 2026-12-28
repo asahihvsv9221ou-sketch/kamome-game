@@ -6640,7 +6640,7 @@ function focusPipsHTML(actor,opts){
     return '<span class="'+cls+'" role="img" aria-label="'+actor.name+
       'の小銭'+value+"/"+CFG.focusMax+'">'+inner+"</span>";
   return '<button class="'+cls+'" data-act="focus-info" '+
-    'title="小銭（小銭、上限'+CFG.focusMax+'）：破棄・十の位一致・毎ラウンド効果でたまる。'+CFG.focusRecommendCost+
+    'title="小銭（小銭、上限'+CFG.focusMax+'）：十の位一致・毎ラウンド効果でたまる。'+CFG.focusRecommendCost+
     '枚で置き場のヒントを見る、'+CFG.focusShieldCost+
     '枚で課税 −'+rub(shieldAmount(actor,CFG.focusShieldValue))+'（相手の儲けから引く）、'+CFG.focusCost+'枚で残り駒を取る、'+
     CFG.focusWildCost+'枚で駒を強制割当する（タップで説明）" '+
@@ -8504,8 +8504,8 @@ function controlsHTML(){
      (discardDisabled?"disabled":"")+' aria-pressed="'+discardSel+'" aria-label="'+
      (discardRec?"ヒント：":"")+'選択中の駒'+
      (selNumber!==null?selNumber:"")+'を破棄する'+
-     (p.focus>=CFG.focusMax?"（小銭は上限）":"（小銭+1）")+'">'+
-     (discardSel?"✓ ":"")+'破棄'+focusGainHTML()+
+     '">'+
+     (discardSel?"✓ ":"")+'破棄'+
      (discardRec?'<span class="rec-chip" aria-hidden="true">ヒント</span>':"")+
      '</button>'+
      '<button class="btn primary finish-btn" data-act="finish" '+
@@ -11685,7 +11685,7 @@ if(!IS_SIM){
         ["あなたの小銭",G.player.focus+"枚／"+CFG.focusMax+"枚"],
         ["相手の小銭",G.enemy.focus+"枚／"+CFG.focusMax+"枚"],
         ["表示","円と数字が小銭の枚数を表します"],
-        ["獲得","破棄／十の位一致（1ラウンドに1回）／毎ラウンド効果"],
+        ["獲得","十の位一致（1ラウンドに1回）／毎ラウンド効果"],
         [CFG.focusRecommendCost+"枚を消費","置き場のヒントを見る（そのラウンドの置き場判断の間。即時消費で、他の使い道とは別枠）"],
         [CFG.focusShieldCost+"枚を消費","課税 −"+rub(shieldAmount(G.player,CFG.focusShieldValue))+"（相手の儲けから引く）"],
         [CFG.focusCost+"枚を消費","残り駒を取る（相手の予定の駒も、"+rub(CFG.comebackGap)+"以上勝っているとき以外は先に取れる。取ると相手の予定は取り消しで、相手は消費しない）"],
