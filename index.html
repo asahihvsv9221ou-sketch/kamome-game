@@ -4612,7 +4612,6 @@ function roundEnd(){
     }
   });
   if(startPlayerRefill())return;
-  if(tutorial&&tutorial.first){tutorial.step="draw";tutorial.refillIndex=null;}
   /* 相手の補充はログと盤面で分かる簡略表示。めくり画面は挟まない */
   enemyRefill();
   nextRound();
@@ -4669,6 +4668,7 @@ function chooseRefill(idx){
   addEvent("me",refillText);
   /* まだ不足していれば続けて次の補充候補を選ぶ */
   if(startPlayerRefill())return;
+  if(tutorial&&tutorial.first){tutorial.step="draw";tutorial.refillIndex=null;}
   enemyRefill();
   /* 選んだらそのまま次のラウンドへ。相手の補充はログと盤面で分かる */
   nextRound();
