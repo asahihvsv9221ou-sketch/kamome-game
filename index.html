@@ -4612,6 +4612,7 @@ function roundEnd(){
     }
   });
   if(startPlayerRefill())return;
+  if(tutorial&&tutorial.first){tutorial.step="draw";tutorial.refillIndex=null;}
   /* 相手の補充はログと盤面で分かる簡略表示。めくり画面は挟まない */
   enemyRefill();
   nextRound();
@@ -4623,7 +4624,7 @@ function startPlayerRefill(){
   if(drawRefillCards()<=0)return false;
   /* ここで初めて候補3枚を引いて、同時にめくれて表示する */
   G.phase="refill";
-  if(tutorial&&tutorial.first)tutorial.step="refill-intro";
+  if(tutorial&&tutorial.first){tutorial.step="refill-intro";tutorial.refillIndex=bestCardIndex(G.refillCards,G.player);}
   addEvent("sys","補充");
   addLog("sys","補充の候補は"+G.refillCards.length+"枚");
   render();
@@ -4656,6 +4657,7 @@ function nextRound(){
 }
 function chooseRefill(idx){
   if(G.phase!=="refill"||G.busy)return;
+  if(tutorial&&tutorial.first&&tutorial.step==="refill-pick"&&idx!==tutorial.refillIndex){G.toast={text:"光っているカードを選んでください",ts:Date.now()};render();return;}
   var chosen=G.refillCards[idx]; if(!chosen)return;
   sePaperFlip(); /* 補充カード（紙）を選ぶ: ペラッという紙めくりの音 */
   G.refillCards.forEach(function(c,i){ if(i!==idx)G.discard.push(c); });
@@ -7289,7 +7291,6 @@ function storyIntroHTML(){
     tablePopup+masha+
     '<div class="story-textbox">'+speaker+
     '<div class="story-box-text">'+textHtml+'</div>'+
-    '<div class="story-box-progress">'+(storyIntroLine+1)+' / '+lines.length+'</div>'+
     '<div class="story-box-controls"><button class="btn primary" data-act="story-intro-next">'+buttonLabel+'</button></div>'+
     '</div></div>';
 }
@@ -9485,14 +9486,13 @@ function dealOverlayHTML(){
   return '<div class="overlay deal-overlay'+(tutorial&&tutorial.first&&tutorial.step==="deal"?" tutorial-lock-scroll":"")+'" role="dialog" aria-modal="true" '+
     'aria-label="カード配布">'+
     '<div class="deal-sheet">'+
-    (G.stageIndex===0?'<div class="deal-story-table">'+storyTablePopupHTML()+'</div>':"")+
     '<div class="deal-head"><div class="deal-title">カード配布</div>'+
     '<div class="deal-sub">1枚選ぶ</div>'+
     '<div class="deal-sub">アイテム あなた『'+
     esc(itemNames(G.player).join("・")||"なし")+'』／相手『'+
     esc(itemNames(G.enemy).join("・")||"なし")+"』</div></div>"+
     '<div class="deal-body">'+
-    '<div class="deal-cards'+(G.dealFlipStarted?" flip-started":"")+'">'+
+<div class="deal-cards'+(G.dealFlipStarted?" flip-started":"")+'" data-tut="deal-target">
     meHTML+"</div>"+
     "</div></div></div>";
 }
@@ -10048,7 +10048,7 @@ function firstTutorialSteps(){
   if(G.phase==="refill"){
     if(step!=="refill-pick")return {target:"refill-panel",pos:"top",next:true,
       body:G.round>=3?"列が完成したカードは手札から外れます。候補3枚から新しいカードを1枚補充しましょう。":"次のラウンドに備えて手札を補充します。最初と同じように候補3枚の効果を見比べて、1枚選びましょう。"};
-    var refillIndex=bestCardIndex(G.refillCards,G.player);
+    var refillIndex=(tutorial.refillIndex!==null&&tutorial.refillIndex!==undefined)?tutorial.refillIndex:bestCardIndex(G.refillCards,G.player);
     return {selector:'[data-act="refill"][data-i="'+refillIndex+'"]',target:"refill-panel",pos:"top",body:"今回はこのカードを補充します。光っているカードを選んでください。"};
   }
   if(G.phase==="resolve"||G.phase==="roundStart"||G.phase==="turnbanner")return {target:"race",pos:"top",body:"今回の結果を確認します。"};
@@ -11518,7 +11518,6 @@ function render(){
     centerHTML()+
     cardsHTML(G.player,activeNumber)+
     controlsHTML()+
-    (tutorial&&tutorial.first&&G.stageIndex===0?'<div class="tutorial-table-persistent" aria-hidden="true">'+storyTablePopupHTML()+'</div>':"")+
     '</div>';
   var over=(G.toast&&G.toast.deny
       ?'<div class="toast deny" role="status" aria-label="'+esc(G.toast.text)+'">✕</div>'
@@ -11667,7 +11666,7 @@ if(!IS_SIM){
       var tutorialStage=G&&typeof G.stageIndex==="number"?G.stageIndex:0;
       tutorialChoicePending=false;tutorial=null;storyIntroPage=null;storyIntroLine=0;
       tutorialScenarioMode=true;tutorialRandomState=0x4c4f544f;
-      tutorialAfterDeal=true;startStageGame(tutorialStage);return;
+      tutorialAfterDeal=false;startStageGame(tutorialStage);startTutorial(true);return;
     }
     if(act==="tutorial-choice-skip"){
       tutorialChoicePending=false;tutorial=null;tutorialAfterDeal=false;render();return;
