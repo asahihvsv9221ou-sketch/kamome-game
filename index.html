@@ -3485,6 +3485,7 @@ function prepareTutorialDraw(){
   if(!exact)return;
   var tens=null,tensNumber=null;
   outerTens: for(var j=0;j<cells.length;j++){
+    if(cells[j].num===exact.num)continue;
     var decade=Math.floor(cells[j].num/10);
     for(var digit=1;digit<=9;digit++){
       var candidate=decade*10+digit;
