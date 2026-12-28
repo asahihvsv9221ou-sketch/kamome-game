@@ -3749,13 +3749,16 @@ function cpuDraftPick(){
   /* 相手も自分の番にリロールを使う（使ったら知らせが出る） */
   maybeEnemyDraftReroll();
   var taken=draftTakenIndices(), best=null;
+  var tutorialReserved=tutorial&&tutorial.first&&G.round===1&&
+    G.draft.picks.player.length===1?2:-1;
   /* 格上げ: 駒選びの続きまで進めてみて駒の組の実額で選ぶ */
   if(foeSkill().pro){
     var proIdx=proDraftIndex();
     if(proIdx!==null)best={index:proIdx,sc:0};
   }
+  if(best&&best.index===tutorialReserved)best=null;
   if(!best)G.roundDraws.forEach(function(number,i){
-    if(taken.indexOf(i)>=0)return;
+    if(taken.indexOf(i)>=0||i===tutorialReserved)return;
     var sc=foeDraftScore(G.enemy,G.player,number);
     if(!best||sc>best.sc)best={index:i,sc:sc};
   });
@@ -3763,7 +3766,7 @@ function cpuDraftPick(){
   /* 弱い相手は駒選びでミスをする（無作為な駒を取る） */
   if(foeMisses()){
     var open=G.roundDraws.map(function(_,i){return i;})
-      .filter(function(i){return taken.indexOf(i)<0;});
+      .filter(function(i){return taken.indexOf(i)<0&&i!==tutorialReserved;});
     if(open.length)
       best={index:open[Math.floor(Math.random()*open.length)]};
   }
@@ -11516,7 +11519,7 @@ if(!IS_SIM){
       return;
     }
     if(act==="tutorial-choice-start"){
-      tutorialChoicePending=false;startTutorial(true);return;
+      tutorialChoicePending=false;tutorialAfterDeal=false;startTutorial(true);return;
     }
     if(act==="tutorial-choice-skip"){
       tutorialChoicePending=false;tutorial=null;tutorialAfterDeal=false;render();return;
