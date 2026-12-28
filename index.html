@@ -4657,7 +4657,7 @@ function restartGame(){
   /* ステージ1を最初から始めるときは会話とチュートリアル選択を再表示 */
   var idx=G&&typeof G.stageIndex==="number"?G.stageIndex:currentStageIndex();
   storyIntroPage=idx===0?0:null;storyIntroLine=0;
-  tutorialChoicePending=false;tutorial=null;tutorialAfterDeal=false;
+  tutorialChoicePending=false;tutorial=null;
   startStageGame(idx);
 }
 /* 配布候補のめくり開始。候補3枚はまず裏面「ЛОТО」のまま描き、
