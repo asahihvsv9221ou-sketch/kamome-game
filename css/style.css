@@ -6666,6 +6666,13 @@ body:has(.deal-overlay.tutorial-lock-scroll){
   touch-action:none!important
 }
 
+/* チュートリアル中のロト図は盤面レイヤーに置き、説明の更新で再生成しない */
+.tutorial-table-persistent{position:fixed;z-index:15;left:50%;top:39%;
+  transform:translate(-50%,-50%) scale(.62);transform-origin:center;
+  pointer-events:none}
+@media(max-width:480px){.tutorial-table-persistent{top:38%;
+  transform:translate(-50%,-50%) scale(.48)}}
+
 /* 導入のロトは実際のカードと同じ3×9配置・数字マスで描く */
 .story-table-card{
   width:min(78vw,420px);padding:10px 12px 12px;
