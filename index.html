@@ -9917,114 +9917,76 @@ function tutorialSteps(){
   ];
 }
 function firstTutorialSteps(){
-  if(!G)return {target:"draw-panel",pos:"bottom",title:"最初のラウンド",body:"まず5個の駒を引きます。"};
-  var st=G.stats&&G.stats.player?G.stats.player:freshStats();
-  var item=actorItems(G.player)[0]||null;
-  var number=G.selectedPiece!==null&&G.roundDraws
-    ?G.roundDraws[G.selectedPiece]:null;
-
-  if(G.phase==="draw"){
-    if(!G.roundDraws.length)
-      return {target:"draw-panel",pos:"bottom",title:"5個の駒を引く",
-        body:"「5個抽選する」を押してください。引いた駒は、このあとサイコロで順番を決めてから、あなたと相手で分けます。"};
-    return {target:"draw-panel",pos:"bottom",title:"引いた駒を確認",
-      body:"5個の駒が出ました。数字を確認してください。次はサイコロで、どちらが先に選ぶかを決めます。"};
-  }
-
+  if(!G)return {target:"draw-panel",pos:"top",body:"まず5個の駒を抽選します。"};
+  var step=tutorial&&tutorial.step;
+  if(step==="deal")
+    return {selector:'[data-act="deal-choose"][data-i="'+tutorial.dealIndex+'"]',
+      target:"deal-target",pos:"top",body:"今回は、このカードを選びましょう。"};
+  if(step==="exact-result")
+    return {target:"center",pos:"top",next:true,
+      body:"自分の獲得。コマの数字とマスの数字が同じだと、"+rub(CFG.exactScore)+"もらえます。"};
+  if(step==="partial-explain")
+    return {target:"cards",pos:"top",next:true,
+      body:"完全に同じ数字でなくても、どちらかの位が一致していれば置くことができます。"};
+  if(step==="tens-result")
+    return {target:"focus",pos:"top",next:true,
+      body:"10の位が一致していた場合、小銭がもらえます。"};
+  if(step==="skills")
+    return {target:"focus",pos:"top",next:true,
+      body:"小銭を貯めると、様々なスキルを使うことができます。"};
+  if(G.phase==="draw")
+    return {target:"draw-panel",pos:"top",
+      body:G.roundDraws.length?"5個の駒が出ました。サイコロで選ぶ順番を決めます。":"5個の駒を抽選します。"};
   if(G.phase==="dice"){
-    var diceReady=G.draft&&G.draft.stage==="result";
-    return {target:"dice-panel",pos:"bottom",
-      title:diceReady?"選ぶ順番が決まりました":"サイコロで順番を決める",
-      body:diceReady
-        ?(G.draft.winner==="player"?"あなたから先に選びます。":"相手から先に選びます。")+
-          "「駒を選ぶ」を押すと、5個の中から交互に駒を取る画面へ進みます。"
-        :"サイコロの合計が大きい側から先に選びます。同点なら振り直しです。「サイコロを振る」を押してください。"};
+    var ready=G.draft&&G.draft.stage==="result";
+    return {target:"dice-panel",pos:"top",
+      body:ready?"あなたが先に選びます。「駒を選ぶ」を押してください。":"サイコロを振ると、駒を選ぶ順番が決まります。"};
   }
-
   if(G.phase==="draft"){
     var picker=currentDraftPicker();
-    if(picker==="enemy")
-      return {target:"draft-turn",pos:"bottom",title:"相手が先に選んでいます",
-        body:"サイコロの結果、相手が先攻です。相手が駒を取ると、次はあなたの番になります。"};
     if(G.draft&&G.draft.complete)
-      return {target:"draft-panel",pos:"bottom",title:"駒を選び終わりました",
-        body:"お互いに2個ずつ選びました。残った1個は通常使いません。「ターンへ」を押すと、相手の配置予定を確認して自分の駒を置きます。"};
-    if(item==="reroll"&&actorHasItem(G.player,"reroll")&&G.stats.player.itemUse===0)
-      return {target:"draft-grid",pos:"bottom",title:"5個から使う駒を選ぶ",
-        body:"あなたの番です。5個の中から、使いたい駒を1個タップしてください。相手と交互に2個ずつ取ります。"+
-          "今回は「リロール」も使えます。引き直したい駒があれば、先に「↻ リロール」を押してから、その駒を選んでください。"};
-    return {target:"draft-grid",pos:"bottom",title:"5個から使う駒を選ぶ",
-      body:"あなたの番です。5個の中から、使いたい駒を1個タップしてください。相手と交互に2個ずつ取ります。"+
-        "駒の下に「おすすめ」と出ているものは、あなたのカードで完全一致や列完成を狙いやすい候補です。迷ったら「手札を見る」で数字を比べてください。"};
+      return {selector:'[data-act="draft-next"]',target:"draft-panel",pos:"top",
+        body:"駒を選び終わりました。「ターンへ」を押してください。"};
+    if(picker==="enemy")return {target:"draft-turn",pos:"top",body:"相手が駒を選んでいます。"};
+    var pickCount=G.draft.picks.player.length;
+    var pickIndex=pickCount===0?0:2;
+    var pickNumber=G.roundDraws[pickIndex];
+    return {selector:'[data-act="draft-pick"][data-i="'+pickIndex+'"]',
+      target:"draft-grid",pos:"top",
+      body:pickCount===0?"今回は"+pickNumber+"の駒を選びましょう。":"次は"+pickNumber+"の駒を選びましょう。"};
   }
-
-  if(G.phase==="enemy")
-    return {target:"enemy",pos:"bottom",title:"相手の配置予定を見る",
-      body:"相手が選んだ駒で、どのマスを埋める予定かが表示されています。相手の見込み額も確認してから、自分の駒を置きましょう。"};
-
-  if(G.phase==="player"){
-    if(G.round===1&&st.discard===0){
-      var hasDiscard=G.choice&&G.choice.pieces&&G.choice.pieces.some(function(a){
-        return a&&a.type==="discard";});
-      var itemPrompt=item&&item!=="reroll"
-        ?(G.choice&&G.choice.doubleItem
-          ?"二重取りを選択中です。残りの駒を処理して「決定」してください。"
-          :"配置を決める前に「アイテム」を開き、"+esc(itemDef(item).name)+"を使ってください。")
-        :"";
-      return {target:"controls",pos:"top",title:"駒を置く・破棄する",
-        body:(number!==null?"選択中の駒は<b>"+number+"</b>です。":"駒トレイから使う駒を選びます。")+
-          "明るいマスをタップすると置けます。完全一致は+"+rub(CFG.exactScore)+
-          "、1の位一致は相手への課税、10の位一致は小銭+1です。"+
-          (hasDiscard?"破棄を選びました。もう1個の駒を処理しましょう。":
-            "今回は小銭を手に入れるため、2個のうち1個を「破棄」してください。")+
-          itemPrompt+
-          "置くマスを選ぶと、マスの下に結果が表示されます。2個とも処理したら「決定」です。"};
-    }
-    if(G.round>1&&st.focusGain>0&&st.focusSpend===0&&G.player.focus>0)
-      return {target:"focus",pos:"bottom",title:"小銭を使ってみる",
-        body:"小銭が貯まりました。下のボタンから使い道を1つ選んでください。ヒントは置けるマスの表示、課税は相手の儲けを減らす、残り駒は余った駒を取る、強制割当は選んだ駒を好きなマスに置く機能です。"};
-    if(st.itemUse===0&&item&&G.round===1){
-      var itemDefNow=itemDef(item);
-      return {target:"controls",pos:"top",title:"アイテムを使う",
-        body:"所持アイテムは<b>"+esc(itemDefNow.name)+"</b>です。"+
-          esc(itemDefNow.desc)+"。このアイテムを使ってから、駒の配置を続けてください。"};
-    }
-    if(st.rowsDone===0)
-      return {target:"cards",pos:"top",title:"列を完成させる",
-        body:"横5マスがすべて埋まると列完成です。列完成の儲けに加えて、数字の並びに応じた役が加算されます。あと1マスの列や、3マスボーナスの「◆」表示も確認してください。"};
-    if(st.miniRoleCount===0)
-      return {target:"cards",pos:"top",title:"3マスボーナス",
-        body:"隣り合う3マスがそろうと、列完成とは別に3マスボーナスが加算されます。カード上の「◆」が付いたマスを確認してください。"};
-    if(st.rowsDone>0&&G.player.cards.length<refillCap())
-      return {target:"cards",pos:"top",title:"新しいカードを選ぶ",
-        body:"列が完成したカードは終了し、手札に空きがあればラウンド終了後に候補3枚から補充します。カードの効果と段階も比べて選びましょう。"};
-    return {target:"race",pos:"bottom",title:"儲けと課税を確認する",
-      body:"お金メーターで現在の金額を比べられます。課税は相手の儲けから差し引かれ、非課税分は差し引かれません。大きく負けている側には逆転補正も付きます。"};
+  if(G.phase==="player"&&step==="draw")tutorial.step="place-exact";
+  if(step==="place-exact"){
+    var exact=tutorial&&tutorial.exactTarget;
+    var number=G.selectedPiece!==null?G.roundDraws[G.selectedPiece]:tutorial.exactNumber;
+    return {selector:exact?'[data-cell="player-0-'+exact.r+'-'+exact.c+'"]':'[data-tut="cards"]',
+      target:"cards",pos:"top",
+      body:"選択中の駒は"+number+"です。明るいマスをタップすると置けます。"};
   }
-
-  if(G.phase==="refill")
-    return {target:"refill-panel",pos:"bottom",title:"カードを補充する",
-      body:"候補3枚から1枚を選んでください。カード名だけでなく、効果と段階も比べてみましょう。"};
+  if(step==="place-tens"){
+    var tens=tutorial&&tutorial.tensTarget;
+    var tensNumber=G.selectedPiece!==null?G.roundDraws[G.selectedPiece]:tutorial.tensNumber;
+    return {selector:tens?'[data-cell="player-0-'+tens.r+'-'+tens.c+'"]':'[data-tut="cards"]',
+      target:"cards",pos:"top",
+      body:"選択中の駒は"+tensNumber+"です。明るいマスをタップしてください。"};
+  }
+  if(G.phase==="enemy")return {target:"enemy",pos:"bottom",body:"相手のカードと配置予定を確認します。"};
+  if(G.phase==="refill")return {target:"refill-panel",pos:"top",body:"候補から新しいカードを1枚選んでください。"};
   if(G.phase==="resolve"||G.phase==="roundStart"||G.phase==="turnbanner")
-    return {target:"race",pos:"bottom",title:"今回の結果を確認する",
-      body:"配置による儲けと課税が反映されます。お金メーターで、あなたと相手の金額がどう変わったか確認してください。"};
-  return {target:"race",pos:"bottom",title:"対戦の進行",
-    body:"抽選、駒選び、配置を繰り返して、9ラウンド終了時の所持金を競います。"};
+    return {target:"race",pos:"top",body:"今回の結果を確認します。"};
+  return {target:"race",pos:"top",body:"対戦を進めましょう。"};
 }
 function tutorialHTML(){
   if(tutorial.first){
     if(!G||G.over||G.overlay||draftHandsOpen)return "";
     var step=firstTutorialSteps();
-    return '<div class="tutorial-layer guide" role="note" aria-label="初回プレイ案内">'+
+    return '<div class="tutorial-layer guide" role="note" aria-label="初回チュートリアル">'+
       '<div class="tutorial-spot" id="tutorialSpot" aria-hidden="true"></div>'+
-      '<div class="tutorial-coach story-textbox pos-bottom" id="tutorialCoach">'+
-      '<div class="story-box-speaker">案内</div>'+
-      '<button class="tut-skip" data-act="tut-skip">案内を閉じる</button>'+
-      '<div class="tut-scroll" aria-live="polite">'+
-      '<div class="tut-title">'+esc(step.title)+'</div>'+
-      '<div class="tut-body">'+step.body+'</div>'+
-      (step.visual?'<div class="tut-visual">'+step.visual+'</div>':"")+
-      '</div></div></div>';
+      '<div class="tutorial-coach story-textbox" id="tutorialCoach">'+
+      '<button class="tut-skip" data-act="tut-skip">スキップ</button>'+
+      '<div class="tut-scroll" aria-live="polite"><div class="tut-body">'+step.body+'</div></div>'+
+      (step.next?'<div class="tut-foot"><button class="btn primary tut-next" data-act="tut-next">次へ</button></div>':"")+
+      '</div></div>';
   }
   var steps=tutorialSteps();
   var i=Math.max(0,Math.min(steps.length-1,tutorial.step));
@@ -10057,34 +10019,30 @@ function positionTutorial(){
   var spot=document.getElementById("tutorialSpot");
   if(!spot)return;
   var coach=document.getElementById("tutorialCoach");
-  var steps=tutorial.first?[firstTutorialSteps()]:tutorialSteps();
-  var step=steps[0];
+  var step=tutorial.first?firstTutorialSteps():tutorialSteps()[Math.max(0,Math.min(tutorialSteps().length-1,tutorial.step))];
   var board=document.getElementById("boardLayer");
-  var target=board?board.querySelector('[data-tut="'+step.target+'"]'):null;
-  if(!target)target=document.querySelector('[data-tut="'+step.target+'"]');
-  if(!target&&!tutorial.first&&step.target==="center")
+  var target=step.selector?document.querySelector(step.selector)
+    :(board?board.querySelector('[data-tut="'+step.target+'"]'):null);
+  if(!target&&!step.selector)target=document.querySelector('[data-tut="'+step.target+'"]');
+  if(!target&&step.target==="center")
     target=board?board.querySelector("#centerBand"):document.querySelector("#centerBand");
   var rect=target?target.getBoundingClientRect():null;
-  if(!rect||!rect.width){
-    spot.style.display="none";
-    if(coach){coach.style.top="auto";coach.style.bottom="calc(12px + var(--bottombar))";
-      coach.style.maxHeight="calc(var(--usable) - 24px)";}
-    return;
+  if(!rect||!rect.width)spot.style.display="none";
+  else{
+    spot.style.display="block";
+    var pad=6,left=Math.max(2,rect.left-pad),top=Math.max(2,rect.top-pad);
+    var right=Math.min(window.innerWidth-2,rect.right+pad);
+    var bottom=Math.min(window.innerHeight-2,rect.bottom+pad);
+    spot.style.left=left+"px";spot.style.top=top+"px";
+    spot.style.width=Math.max(0,right-left)+"px";
+    spot.style.height=Math.max(0,bottom-top)+"px";
   }
-  spot.style.display="block";
-  var pad=6;
-  var left=Math.max(2,rect.left-pad), top=Math.max(2,rect.top-pad);
-  var right=Math.min(window.innerWidth-2,rect.right+pad);
-  var bottom=Math.min(window.innerHeight-2,rect.bottom+pad);
-  spot.style.left=left+"px";spot.style.top=top+"px";
-  spot.style.width=Math.max(0,right-left)+"px";
-  spot.style.height=Math.max(0,bottom-top)+"px";
   if(coach){
-    /* 導入シーンと同じく、チュートリアルも画面下部に固定する。
-       説明対象へのスポットライトは残し、説明箱だけは位置を変えない。 */
-    coach.style.top="auto";
-    coach.style.bottom="calc(12px + var(--bottombar))";
-    coach.style.maxHeight="min(42vh, calc(var(--usable) - 24px))";
+    var bottomSide=step.pos==="bottom";
+    coach.style.top=bottomSide?"auto":"calc(var(--topbar) + 8px)";
+    coach.style.bottom=bottomSide?"calc(12px + var(--bottombar))":"auto";
+    coach.style.maxHeight=bottomSide?"min(30vh, calc(var(--usable) - 24px))"
+      :"min(24vh, calc(var(--usable) - 24px))";
   }
 }
 function startTutorial(first){
