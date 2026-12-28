@@ -4682,6 +4682,7 @@ function gameOver(winner,text){
   render();
 }
 function restartGame(){
+  tutorialScenarioMode=false;
   /* ステージ1を最初から始めるときは会話とチュートリアル選択を再表示 */
   var idx=G&&typeof G.stageIndex==="number"?G.stageIndex:currentStageIndex();
   storyIntroPage=idx===0?0:null;storyIntroLine=0;
@@ -9829,6 +9830,11 @@ function draftHandsOverlayHTML(){
    フェーズに応じて操作案内を切り替える。対戦終了またはスキップで
    見たことにして次からは出さない。メニューからはいつでも */
 var tutorial=null;
+/* チュートリアル専用バトルは固定シードで進行し、通常戦の乱数状態とは分離する */
+var tutorialScenarioMode=false,tutorialRandomState=0x4c4f544f;
+var nativeMathRandom=Math.random;
+function tutorialRandom(){tutorialRandomState=(1664525*tutorialRandomState+1013904223)>>>0;return tutorialRandomState/4294967296;}
+Math.random=function(){return tutorialScenarioMode?tutorialRandom():nativeMathRandom();};
 var storyIntroPage=null;
 var storyIntroLine=0;
 var tutorialChoicePending=false;
@@ -9963,10 +9969,10 @@ function firstTutorialSteps(){
   if(step==="deal")return {selector:'[data-act="deal-choose"][data-i="'+tutorial.dealIndex+'"]',target:"deal-target",pos:"top",body:"今回はこのカードを選びましょう。"};
   if(step==="exact-result")return {target:"center",pos:"top",next:true,body:"駒の数字とマスの数字が同じだと、"+rub(CFG.exactScore)+"もらえます。"};
   if(step==="partial-explain")return {target:"cards",pos:"top",next:true,body:"完全に同じ数字でなくても、どちらかの位が一致していれば置くことができます。"};
-  if(step==="tens-result")return {target:"focus",pos:"top",next:true,body:"10の位が一致しているので、小銭を1枚獲得できます。"};
-  if(step==="skills")return {target:"focus",pos:"top",next:true,body:"小銭を貯めると、様々なスキルを使うことができます。"};
-  if(step==="mini-result")return {target:"cards",pos:"top",next:true,body:"横に隣り合う3マスがそろい、ミニ役が成立しました。列完成とは別に、3マスボーナスを獲得できます。"};
-  if(step==="row-result")return {target:"cards",pos:"top",next:true,body:"横5個の数字がすべて埋まり、列が完成しました。列完成の報酬に加えて、役の条件も判定されます。"};
+  if(step==="tens-result")return {selector:'[data-tut="forecast-focus-gain"]',target:"controls",pos:"top",next:true,body:"10の位が一致したため、小銭を1枚獲得しました。見込み欄の小銭追加を確認してください。"};
+  if(step==="skills")return {target:"focus",pos:"top",next:true,body:"小銭を使うと、ヒントや課税カットなどの機能を利用できます。"};
+  if(step==="mini-result")return {target:"cards",pos:"top",next:true,body:"隣り合う3マスがそろい、3マスボーナスが発生しました。"};
+  if(step==="row-result")return {target:"cards",pos:"top",next:true,body:"横5マスがすべて埋まり、列が完成しました。列完成の報酬を獲得しました。"};
   if(step==="use-item"){
     if(G.overlay==="items")return {selector:'[data-act="item-use"][data-id="double"]',target:"controls",pos:"top",body:"二重取りを選びます。このターンの儲けと非課税が"+CFG.doubleRate+"倍になります。"};
     return {selector:'[data-act="open-items"]',target:"controls",pos:"top",body:"アイテムを使ってみましょう。「アイテム」を開いて、二重取りを選んでください。"};
@@ -9985,7 +9991,7 @@ function firstTutorialSteps(){
   if(G.phase==="draft"){
     if(step==="draft-recommend-intro"){
       if(G.round===1)return {target:"draft-grid",pos:"top",next:true,body:"「おすすめ」は、今の手札で数字をそろえやすい駒の目印です。青緑の印を確認しましょう。"};
-      if(G.round===2)return {target:"draft-grid",pos:"top",next:true,body:"2回目以降は、おすすめが表示されない場面もあります。自分のカードだけでなく、相手のカードに必要な数字がないかも確認しましょう。"};
+      if(G.round===2)return {target:"draft-grid",pos:"top",next:true,body:"今回は相手の列完成を防ぐため、指定された駒を先に確保します。"};
       if(G.round===3){
         var threat=null;
         (G.enemy.cards||[]).some(function(card){
@@ -10002,7 +10008,7 @@ function firstTutorialSteps(){
     }
     var picker=currentDraftPicker(), pickCount=G.draft.picks.player.length;
     if(step==="battle"&&picker==="player"&&pickCount===0&&G.round===2)
-      return {target:"draft-grid",pos:"top",next:true,body:"2回目以降は、おすすめを表示しない場面もあります。自分のカードだけでなく、相手のカードに必要な数字がないかも確認しましょう。"};
+      return {target:"draft-grid",pos:"top",next:true,body:"相手の列完成を防ぐ駒を確保します。光っている駒を選んでください。"};
     if(step==="battle"&&picker==="player"&&pickCount===0&&G.round===3){
       var threat=null;
       (G.enemy.cards||[]).some(function(card,ci){
@@ -10067,7 +10073,7 @@ function tutorialHTML(){
     'aria-label="チュートリアル">'+
     '<div class="tutorial-spot" id="tutorialSpot" aria-hidden="true"></div>'+
     '<div class="tutorial-coach story-textbox pos-bottom" id="tutorialCoach">'+
-    '<span class="tut-count">'+(i+1)+" / "+steps.length+"</span>"+
+    
     '<button class="tut-skip" data-act="tut-skip">スキップ</button>'+
     '<div class="tut-scroll" aria-live="polite">'+
     '<div class="tut-title">'+esc(step.title)+"</div>"+
@@ -11559,6 +11565,30 @@ if(!IS_SIM){
       bgmSync();
     },true);
   });
+  /* チュートリアル中は、現在の手順で指定した操作以外を捕捉段階で遮断する。
+     「進む」が表示されている間は進む／スキップ以外を受け付けない。 */
+  document.getElementById("app").addEventListener("click",function(e){
+    if(!tutorial||!tutorial.first)return;
+    var clicked=e.target&&e.target.closest?e.target.closest("[data-act]"):null;
+    if(!clicked)return;
+    var act=clicked.getAttribute("data-act");
+    if(act==="tut-skip")return;
+    var step=firstTutorialSteps();
+    if(step.next){if(act==="tut-next")return;}
+    else if(step.selector){
+      var allowed=document.querySelector(step.selector);
+      if(allowed&&(allowed===clicked||allowed.contains(clicked)))return;
+    }else if(G){
+      var allowed=null;
+      if(G.phase==="draw")allowed=document.querySelector('[data-act="draw-start"],[data-act="draw-skip"]');
+      else if(G.phase==="dice")allowed=document.querySelector('[data-act="dice-roll"],[data-act="dice-next"]');
+      else if(G.phase==="draft")allowed=document.querySelector('[data-act="draft-pick"]:not(:disabled)');
+      else if(G.phase==="player")allowed=document.querySelector('[data-act="fill"].recommend,[data-act="discard"],[data-act="confirm"]');
+      else if(G.phase==="refill")allowed=document.querySelector('[data-act="refill-choose"].recommend,[data-act="refill-choose"]');
+      if(allowed&&(allowed===clicked||allowed.contains(clicked)))return;
+    }
+    e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+  },true);
   document.getElementById("app").addEventListener("click",function(e){
     var el=e.target.closest("[data-act]");
     if(!el||el.disabled)return;
@@ -11622,7 +11652,11 @@ if(!IS_SIM){
       return;
     }
     if(act==="tutorial-choice-start"){
-      tutorialChoicePending=false;tutorialAfterDeal=false;startTutorial(true);return;
+      /* 通常の一戦目はそのまま残し、チュートリアル選択時だけ新しい固定シナリオを開始 */
+      var tutorialStage=G&&typeof G.stageIndex==="number"?G.stageIndex:0;
+      tutorialChoicePending=false;tutorial=null;storyIntroPage=null;storyIntroLine=0;
+      tutorialScenarioMode=true;tutorialRandomState=0x4c4f544f;
+      tutorialAfterDeal=true;startStageGame(tutorialStage);return;
     }
     if(act==="tutorial-choice-skip"){
       tutorialChoicePending=false;tutorial=null;tutorialAfterDeal=false;render();return;
