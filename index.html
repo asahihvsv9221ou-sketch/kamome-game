@@ -7309,7 +7309,7 @@ function intentChipText(e){
     return "小銭"+CFG.focusShieldCost+"→ −"+rub(e.shield);
   if(e.type==="focusWild")
     return "小銭"+CFG.focusWildCost+"→強制割当"+e.number;
-  if(e.type==="discard")return e.number+"→破棄 小銭+1";
+  if(e.type==="discard")return e.number+"→破棄";
   var head=e.wild?e.number+"を強制割当→"+e.cellNum
     :e.number+"→"+e.cellNum;
   if(e.rowDone)parts.push("列完成"+(e.roleTotal>0?"・役":""));
@@ -9841,7 +9841,7 @@ function tutorialSteps(){
        "完全一致：+"+rub(CFG.exactScore)+"<br>"+
        "一の位一致：<b>相手に課税</b> −"+rub(1)+"<br>"+
        "十の位一致：小銭+1<br>"+
-       "使わない駒は<b>破棄</b>して小銭に換えられます。"+
+       "使わない駒は<b>破棄</b>できます（小銭は増えません）。"+
        "小銭"+CFG.focusRecommendCost+"枚の<b>「ヒント」</b>を使うと、"+
        "置けるマスに<b>置き場の印</b>が出ます。"+
        "<b>「見込み」</b>で収入を確認し、配置を決めたら<b>「決定」</b>を押しましょう。",
