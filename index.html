@@ -4717,11 +4717,11 @@ function chooseDealCard(idx){
   G.dealCards.forEach(function(c,i){ if(i!==idx)G.discard.push(c); });
   G.dealCards=[];
   G.player.cards=[chosen];
-  if(tutorial&&tutorial.first){
+  var guidedFirst=!!(tutorial&&tutorial.first)||(!IS_SIM&&tutorialAfterDeal);
+  if(guidedFirst){
     prepareTutorialCard(chosen,false);
     if(G.enemy.cards&&G.enemy.cards[0])prepareTutorialCard(G.enemy.cards[0],true);
     G.player.items=["double"];G.enemy.items=[];
-    tutorial.playerCardUid=chosen.uid;
   }
   G.focusCardUid=chosen.uid;
   G.busy=false; G.dealStage=null;
@@ -4732,7 +4732,7 @@ function chooseDealCard(idx){
   var wantTutorial=!IS_SIM&&tutorialAfterDeal;
   if(tutorial&&tutorial.first)tutorial.step="draw";
   if(wantTutorial){tutorialAfterDeal=false;tutorial={step:"draw",first:true,focusStep:-1};}
-  if(tutorial&&tutorial.first)G.suppressBannerOnce=true;
+  if(tutorial&&tutorial.first){tutorial.playerCardUid=chosen.uid;G.suppressBannerOnce=true;}
   startRound();
 }
 
