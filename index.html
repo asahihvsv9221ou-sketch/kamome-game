@@ -10051,7 +10051,14 @@ function firstTutorialSteps(){
     return {target:"refill-panel",pos:"top",body:"候補3枚から、効果とおすすめ表示を見て1枚選びましょう。"};
   }
   if(G.phase==="resolve"||G.phase==="roundStart"||G.phase==="turnbanner")return {target:"race",pos:"top",body:"今回の結果を確認します。"};
-  if(G.phase==="player")return {target:"controls",pos:"top",body:"相手の配置予定を確認しながら、駒の置き場所を決めます。見込みとマスの印も参考にしてください。"};
+  if(G.phase==="player"){
+    if(!allAssigned()){
+      var guidedCell=document.querySelector('[data-act="fill"]');
+      if(guidedCell)return {selector:'[data-cell="'+guidedCell.getAttribute("data-cell")+'"]',target:"cards",pos:"top",body:"光っているマスに駒を置いてください。"};
+      return {selector:'[data-act="discard"]',target:"controls",pos:"top",body:"置けない駒は破棄してください。"};
+    }
+    return {selector:'[data-act="finish"]',target:"controls",pos:"top",body:"配置が終わりました。決定を押してください。"};
+  }
   return {target:"race",pos:"top",body:"対戦を進めましょう。"};
 }
 function tutorialHTML(){
@@ -11586,7 +11593,7 @@ if(!IS_SIM){
       if(G.phase==="draw")allowed=document.querySelector('[data-act="draw-start"],[data-act="draw-skip"]');
       else if(G.phase==="dice")allowed=document.querySelector('[data-act="dice-roll"],[data-act="dice-next"]');
       else if(G.phase==="draft")allowed=document.querySelector('[data-act="draft-pick"]:not(:disabled)');
-      else if(G.phase==="player")allowed=document.querySelector('[data-act="fill"].recommend,[data-act="discard"],[data-act="confirm"]');
+      else if(G.phase==="player")allowed=document.querySelector('[data-act="fill"],[data-act="discard"],[data-act="finish"]');
       else if(G.phase==="refill")allowed=document.querySelector('[data-act="refill-choose"].recommend,[data-act="refill-choose"]');
       if(allowed&&(allowed===clicked||allowed.contains(clicked)))return;
     }
