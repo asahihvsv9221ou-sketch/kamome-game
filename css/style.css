@@ -2016,6 +2016,24 @@ button.cell.fillable.exact{border:2.5px solid var(--gold)}
 .foe-face{width:36px;height:36px;border-radius:50%;flex:none;display:block;
   border:1.5px solid var(--gold);background:var(--cell-blank);
   box-shadow:0 1px 3px rgba(0,0,0,.3)}
+/* 初回導入シーン */
+.story-intro-sheet{max-width:560px;width:100%}
+.story-intro-title{font-family:"Zen Maru Gothic",sans-serif;font-weight:900;
+  font-size:17px;letter-spacing:.08em;color:var(--gold-ink);margin:2px 0 14px;
+  padding-bottom:8px;border-bottom:1px solid var(--line)}
+.story-monologue{font-family:"Zen Old Mincho",serif;font-size:16px;line-height:1.9;
+  margin:0 0 16px}
+.story-monologue p{margin:0 0 8px}
+.story-monologue .story-opening{font-size:20px;font-weight:700;margin-bottom:12px}
+.story-stage-direction{font-size:12px;color:var(--sub);margin:0 0 12px}
+.story-dialogue{display:grid;gap:7px}
+.story-line{display:grid;grid-template-columns:76px minmax(0,1fr);gap:8px;
+  margin:0;font-size:14px;line-height:1.65}
+.story-line>span:first-child{font-family:"Zen Maru Gothic",sans-serif;
+  font-weight:900;color:var(--gold-ink)}
+.story-line>span:last-child{min-width:0}
+.story-intro-sheet .sheet-foot{justify-content:center}
+.story-intro-sheet .sheet-foot .btn{min-width:180px}
 /* ステージ開始時の紹介ポップアップ: 肖像を大きめに出す */
 .stage-intro-sheet{max-width:400px;text-align:center}
 .stage-intro-face{width:136px;height:136px;border-radius:50%;
