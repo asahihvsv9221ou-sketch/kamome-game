@@ -3457,45 +3457,47 @@ function enterDrawPhase(){
   [G.player,G.enemy].forEach(function(a){a.focusShieldUsedTurn=false;});
   render();
 }
+function tutorialCellRows(rows){
+  return rows.map(function(row){return row.map(function(n){return n===null?null:{num:n,filled:false};});});
+}
+function prepareTutorialCard(card,isEnemy){
+  if(!card)return;
+  card.rows=tutorialCellRows(isEnemy?[
+    [7,17,28,null,44,null,67,null,null],
+    [8,18,29,null,45,null,69,null,null],
+    [9,19,null,36,null,58,null,null,89]
+  ]:[
+    [4,11,27,null,42,null,68,null,null],
+    [null,null,29,null,45,null,69,74,85],
+    [8,18,null,36,null,58,null,null,90]
+  ]);
+  card.rowDone=[false,false,false];card._miniTriples=null;
+}
+function forceTutorialDrawAt(pos,desired){
+  if(G.roundDraws[pos]===desired)return true;
+  var drawnAt=G.roundDraws.indexOf(desired);
+  if(drawnAt>=0){var swap=G.roundDraws[pos];G.roundDraws[pos]=desired;G.roundDraws[drawnAt]=swap;return true;}
+  var poolAt=G.pool.indexOf(desired);if(poolAt<0)return false;
+  var returned=G.roundDraws[pos];G.roundDraws[pos]=desired;G.pool[poolAt]=returned;
+  G.poolCounts[returned]=(G.poolCounts[returned]||0)+1;
+  G.poolCounts[desired]=Math.max(0,(G.poolCounts[desired]||0)-1);return true;
+}
 function prepareTutorialDraw(){
-  if(!tutorial||!tutorial.first||G.round!==1||!G.player.cards.length)return;
-  var card=G.player.cards[0], cells=[];
-  card.rows.forEach(function(row,r){row.forEach(function(cell,c){
-    if(cell&&!cell.filled)cells.push({num:cell.num,ci:0,r:r,c:c});
-  });});
-  if(cells.length<2||G.roundDraws.length<3)return;
-  function forceDrawAt(pos,desired){
-    if(G.roundDraws[pos]===desired)return true;
-    var drawnAt=G.roundDraws.indexOf(desired);
-    if(drawnAt>=0){
-      var swap=G.roundDraws[pos];G.roundDraws[pos]=desired;G.roundDraws[drawnAt]=swap;
-      return true;
-    }
-    var poolAt=G.pool.indexOf(desired);
-    if(poolAt<0)return false;
-    var returned=G.roundDraws[pos];
-    G.roundDraws[pos]=desired;G.pool[poolAt]=returned;
-    G.poolCounts[returned]=(G.poolCounts[returned]||0)+1;
-    G.poolCounts[desired]=Math.max(0,(G.poolCounts[desired]||0)-1);
-    return true;
+  if(!tutorial||!tutorial.first||G.round>3||!G.player.cards.length||G.roundDraws.length<5)return;
+  tutorial.blockIndex=null;
+  if(G.round===1){
+    [4,7,19,17,8].forEach(function(n,i){forceTutorialDrawAt(i,n);});
+    tutorial.exactTarget={ci:0,r:0,c:0};tutorial.exactNumber=4;
+    tutorial.tensTarget={ci:0,r:0,c:1};tutorial.tensNumber=19;
+  }else if(G.round===2){
+    [27,28,49,44,6].forEach(function(n,i){forceTutorialDrawAt(i,n);});
+    tutorial.roundTargets=[{ci:0,r:0,c:2,number:27},{ci:0,r:0,c:4,number:49}];
+    tutorial.guidedCursor=0;
+  }else if(G.round===3){
+    [67,13,68,34,21].forEach(function(n,i){forceTutorialDrawAt(i,n);});
+    tutorial.roundTargets=[{type:"discard",number:67},{ci:0,r:0,c:6,number:68}];
+    tutorial.guidedCursor=0;
   }
-  var exact=null;
-  for(var e=0;e<cells.length;e++)if(forceDrawAt(0,cells[e].num)){exact=cells[e];break;}
-  if(!exact)return;
-  var tens=null,tensNumber=null;
-  outerTens: for(var j=0;j<cells.length;j++){
-    if(cells[j].num===exact.num)continue;
-    var decade=Math.floor(cells[j].num/10);
-    for(var digit=1;digit<=9;digit++){
-      var candidate=decade*10+digit;
-      if(candidate<1||candidate>CFG.poolMax||candidate===cells[j].num)continue;
-      if(cells.some(function(x){return x.num===candidate;}))continue;
-      if(forceDrawAt(2,candidate)){tens=cells[j];tensNumber=candidate;break outerTens;}
-    }
-  }
-  if(!tens)return;
-  tutorial.exactTarget=exact;tutorial.exactNumber=exact.num;
-  tutorial.tensTarget=tens;tutorial.tensNumber=tensNumber;
 }
 function performDrawNumbers(){
   var count=Math.min(CFG.drawsPerRound,G.pool.length);
@@ -3504,7 +3506,7 @@ function performDrawNumbers(){
     var n=G.pool.pop(); G.poolCounts[n]--;
     G.roundDraws.push(n);
   }
-  if(tutorial&&tutorial.first&&G.round===1)prepareTutorialDraw();
+  if(tutorial&&tutorial.first&&G.round<=3)prepareTutorialDraw();
   G.drawInRound=count; G.totalDraws+=count;
   G.history=G.roundDraws.slice().reverse().concat(G.history).slice(0,10);
   G.drawn=G.roundDraws.length?G.roundDraws[0]:null;
@@ -3663,7 +3665,7 @@ function finishDiceRoll(){
   clearDrawTimer();
   stopDiceFaceCycle();
   if(G.phase!=="dice"||!G.draft)return;
-  if(tutorial&&tutorial.first&&G.round===1&&tutorial.exactTarget){
+  if(tutorial&&tutorial.first&&G.round<=3&&tutorial.exactTarget){
     G.draft.dicePlayer=6;G.draft.diceEnemy=1;
     G.draft.winner="player";G.draft.stage="result";G.first="player";
     G.draft.order=["player","enemy"];G.order=G.draft.order.slice();
@@ -3736,8 +3738,9 @@ function makeDraftPick(actorKey,index){
 }
 function playerDraftPick(index){
   if(G.phase!=="draft"||currentDraftPicker()!=="player")return;
-  if(tutorial&&tutorial.first&&G.round===1&&tutorial.step==="draft-pick"){
-    var expectedPick=G.draft.picks.player.length===0?0:2;
+  if(tutorial&&tutorial.first&&G.round<=3&&tutorial.step==="draft-pick"){
+    var expectedPick=G.draft.picks.player.length===0
+      ?(tutorial.blockIndex!==null&&tutorial.blockIndex!==undefined?tutorial.blockIndex:0):2;
     if(index!==expectedPick){
       G.toast={text:"今回は光っている駒を選びましょう",ts:Date.now()};render();return;
     }
@@ -3748,8 +3751,14 @@ function playerDraftPick(index){
 }
 function cpuDraftPick(){
   if(G.phase!=="draft"||currentDraftPicker()!=="enemy")return;
+  if(tutorial&&tutorial.first&&G.round<=3){
+    var guidedIndex=G.draft.picks.player.length===1?1:3;
+    if(draftTakenIndices().indexOf(guidedIndex)<0){
+      makeDraftPick("enemy",guidedIndex);render();return;
+    }
+  }
   /* 初回チュートリアルでは、指定した駒の番号を変えない */
-  if(!(tutorial&&tutorial.first&&G.round===1))maybeEnemyDraftReroll();
+  if(!(tutorial&&tutorial.first&&G.round<=3))maybeEnemyDraftReroll();
   var taken=draftTakenIndices(), best=null;
   var tutorialReserved=tutorial&&tutorial.first&&G.round===1&&
     G.draft.picks.player.length===1?2:-1;
@@ -3781,6 +3790,8 @@ function finishDraft(){
   clearDraftTimer();
   G.busy=false;
   if(tutorial&&tutorial.first&&G.round===1)tutorial.step="place-exact";
+  else if(tutorial&&tutorial.first&&G.round===2)tutorial.step="guided-place";
+  else if(tutorial&&tutorial.first&&G.round===3)tutorial.step="use-item";
   else if(tutorial&&tutorial.first)tutorial.step="battle";
   beginTurn();
 }
@@ -4706,6 +4717,12 @@ function chooseDealCard(idx){
   G.dealCards.forEach(function(c,i){ if(i!==idx)G.discard.push(c); });
   G.dealCards=[];
   G.player.cards=[chosen];
+  if(tutorial&&tutorial.first){
+    prepareTutorialCard(chosen,false);
+    if(G.enemy.cards&&G.enemy.cards[0])prepareTutorialCard(G.enemy.cards[0],true);
+    G.player.items=["double"];G.enemy.items=[];
+    tutorial.playerCardUid=chosen.uid;
+  }
   G.focusCardUid=chosen.uid;
   G.busy=false; G.dealStage=null;
   var dealText="配布『"+chosen.def.name+"』を選んだ（相手も候補"+
@@ -6533,6 +6550,12 @@ async function finishTurn(){
   await sleep(reducedMotion()?60:420);
   if(seq!==gameSeq)return;
   G.busy=false; G.confirming=false;
+  if(tutorial&&tutorial.first){
+    var guidedCard=G.player.cards.filter(function(c){return c.uid===tutorial.playerCardUid;})[0];
+    if(G.round===2&&guidedCard&&guidedCard.rows[0][0].filled&&guidedCard.rows[0][1].filled&&guidedCard.rows[0][2].filled)
+      tutorial.step="mini-result";
+    if(G.round===3&&guidedCard&&guidedCard.rowDone[0])tutorial.step="row-result";
+  }
   if(!G.over)endOperation(G.player);
 }
 
@@ -7834,6 +7857,7 @@ function draftPieceRecommendValue(number){
 }
 function draftRecommendations(){
   var out={};
+  if(tutorial&&tutorial.first&&G&&G.round===1&&G.phase==="draft")return {0:true};
   if(tutorial&&tutorial.first&&G&&G.round>=2)return out;
   if(!recommendOn||!G||G.phase!=="draft"||!G.draft||G.draft.complete||
      currentDraftPicker()!=="player")return out;
@@ -9911,77 +9935,71 @@ function tutorialSteps(){
 function firstTutorialSteps(){
   if(!G)return {target:"draw-panel",pos:"top",body:"まず5個の駒を抽選します。"};
   var step=tutorial&&tutorial.step;
-  if(step==="deal-intro")
-    return {target:"deal-target",pos:"top",next:true,body:"まずは3種類のカードから1枚を選びます。"};
-  if(step==="deal-effects")
-    return {target:"deal-target",pos:"top",next:true,body:"カードには種類によって様々な効果があります。効果の内容も見比べてみましょう。"};
-  if(step==="deal")
-    return {selector:'[data-act="deal-choose"][data-i="'+tutorial.dealIndex+'"]',
-      target:"deal-target",pos:"top",body:"今回はこのカードを選びましょう。"};
-  if(step==="exact-result")
-    return {target:"center",pos:"top",next:true,
-      body:"駒の数字とマスの数字が同じだと、"+rub(CFG.exactScore)+"もらえます。"};
-  if(step==="partial-explain")
-    return {target:"cards",pos:"top",next:true,
-      body:"完全に同じ数字でなくても、どちらかの位が一致していれば置くことができます。"};
-  if(step==="tens-result")
-    return {target:"focus",pos:"top",next:true,
-      body:"10の位が一致しているので、小銭を1枚獲得できます。"};
-  if(step==="skills")
-    return {target:"focus",pos:"top",next:true,
-      body:"小銭を貯めると、様々なスキルを使うことができます。"};
-  if(G.phase==="draw")
-    return G.roundDraws.length?{hidden:true}:{target:"draw-panel",pos:"top",
-      body:"まずは5個の駒を抽選します。"};
+  if(G.over)return {target:"race",pos:"top",next:true,
+    body:G.winner==="player"?"勝利です。相手の列完成を妨害し、自分の列を完成させました。これで基本の対戦を一通り経験できました。":"対戦終了です。今回は勝敗がつきませんでしたが、カード選択・駒の配置・列完成・相手の妨害を確認できました。"};
+  if(step==="deal-intro")return {target:"deal-target",pos:"top",next:true,body:"まずは3種類のカードから1枚を選びます。"};
+  if(step==="deal-effects")return {target:"deal-target",pos:"top",next:true,body:"カードには種類によって様々な効果があります。効果の内容も見比べてみましょう。"};
+  if(step==="deal")return {selector:'[data-act="deal-choose"][data-i="'+tutorial.dealIndex+'"]',target:"deal-target",pos:"top",body:"今回はこのカードを選びましょう。"};
+  if(step==="exact-result")return {target:"center",pos:"top",next:true,body:"駒の数字とマスの数字が同じだと、"+rub(CFG.exactScore)+"もらえます。"};
+  if(step==="partial-explain")return {target:"cards",pos:"top",next:true,body:"完全に同じ数字でなくても、どちらかの位が一致していれば置くことができます。"};
+  if(step==="tens-result")return {target:"focus",pos:"top",next:true,body:"10の位が一致しているので、小銭を1枚獲得できます。"};
+  if(step==="skills")return {target:"focus",pos:"top",next:true,body:"小銭を貯めると、様々なスキルを使うことができます。"};
+  if(step==="mini-result")return {target:"cards",pos:"top",next:true,body:"横に隣り合う3マスがそろい、ミニ役が成立しました。列完成とは別に、3マスボーナスを獲得できます。"};
+  if(step==="row-result")return {target:"cards",pos:"top",next:true,body:"横5個の数字がすべて埋まり、列が完成しました。列完成の報酬に加えて、役の条件も判定されます。"};
+  if(step==="use-item")return {selector:'[data-act="open-items"]',target:"controls",pos:"top",body:"アイテムを使ってみましょう。「アイテム」を開いて、二重取りを選んでください。"};
+  if(step==="use-focus")return {selector:'[data-act="focus-shield"]',target:"focus",pos:"top",body:"小銭が2枚たまりました。2枚使って課税をかけ、相手の儲けを減らしましょう。"};
+  if(step==="guided-place"){
+    var gt=tutorial.roundTargets&&tutorial.roundTargets[tutorial.guidedCursor||0];
+    if(gt&&gt.type==="discard")return {selector:'[data-act="discard"]',target:"controls",pos:"top",body:"駒"+gt.number+"は自分のカードに置けません。相手の列完成を防ぐために確保した駒なので、ここでは破棄します。"};
+    if(gt)return {selector:'[data-cell="player-'+gt.ci+'-'+gt.r+'-'+gt.c+'"]',target:"cards",pos:"top",body:"駒"+G.roundDraws[G.selectedPiece]+"を"+gt.number+"のマスに置きましょう。"};
+  }
+  if(G.phase==="draw")return G.roundDraws.length?{hidden:true}:{target:"draw-panel",pos:"top",body:"次の5個の駒を抽選します。"};
   if(G.phase==="dice"){
     var ready=G.draft&&G.draft.stage==="result";
-    return {target:"dice-panel",pos:"top",
-      body:ready?"5個の駒が出ました。あなたが先に選びます。「駒を選ぶ」を押してください。":"5個の駒が出ました。サイコロを振って選ぶ順番を決めます。"};
+    return {target:"dice-panel",pos:"top",body:ready?"駒が出ました。あなたが先に選びます。「駒を選ぶ」を押してください。":"駒が出ました。サイコロを振って選ぶ順番を決めます。"};
   }
   if(G.phase==="draft"){
-    if(step==="draft-recommend-intro")return {target:"draft-grid",pos:"top",next:true,body:"「おすすめ」は、今の手札で数字をそろえやすい駒の目印です。まずは表示を確認しましょう。"};
-    var picker=currentDraftPicker();
-    if(G.draft&&G.draft.complete)
-      return {selector:'[data-act="draft-next"]',target:"draft-panel",pos:"top",
-        body:"駒を選び終わりました。「ターンへ」を押してください。"};
+    if(step==="draft-recommend-intro")return {target:"draft-grid",pos:"top",next:true,body:"「おすすめ」は、今の手札で数字をそろえやすい駒の目印です。青緑の印を確認しましょう。"};
+    var picker=currentDraftPicker(), pickCount=G.draft.picks.player.length;
+    if(step==="battle"&&picker==="player"&&pickCount===0&&G.round===2)
+      return {target:"draft-grid",pos:"top",next:true,body:"2回目以降は、おすすめを表示しない場面もあります。自分のカードだけでなく、相手のカードに必要な数字がないかも確認しましょう。"};
+    if(step==="battle"&&picker==="player"&&pickCount===0&&G.round===3){
+      var threat=null;
+      (G.enemy.cards||[]).some(function(card,ci){
+        for(var r=0;r<3;r++)if(rowFilledCount(card,r)===4&&!card.rowDone[r]){
+          var cell=card.rows[r].filter(Boolean).filter(function(x){return !x.filled;})[0];
+          if(cell){var idx=G.roundDraws.indexOf(cell.num);if(idx>=0&&draftTakenIndices().indexOf(idx)<0){threat={number:cell.num,index:idx};return true;}}
+        }
+        return false;
+      });
+      if(threat){tutorial.blockIndex=threat.index;tutorial.blockNumber=threat.number;}
+      else{tutorial.blockIndex=0;tutorial.blockNumber=G.roundDraws[0];}
+      return {target:"enemy",pos:"bottom",next:true,body:"相手のカードを見ると、あと1つで列が完成する列があります。駒"+tutorial.blockNumber+"を相手に取られると列完成になるため、先に取って妨害しましょう。"};
+    }
+    if(G.draft&&G.draft.complete)return {selector:'[data-act="draft-next"]',target:"draft-panel",pos:"top",body:"駒を選び終わりました。「ターンへ」を押してください。"};
     if(picker==="enemy"){
-      if(G.draft.picks.player.length===1){
-        var reservedNumber=G.roundDraws[2];
-        return {selector:'[data-act="draft-pick"][data-i="2"]',target:"draft-grid",pos:"top",
-          body:"相手が選んでいます。次は"+reservedNumber+"の駒を選びましょう。"};
-      }
+      if(G.draft.picks.player.length===1)return {selector:'[data-act="draft-pick"][data-i="2"]',target:"draft-grid",pos:"top",body:"相手が選んでいます。次は"+G.roundDraws[2]+"の駒を選びましょう。"};
       return {target:"draft-turn",pos:"top",body:"相手が駒を選んでいます。"};
     }
-    var pickCount=G.draft.picks.player.length;
-    var pickIndex=pickCount===0?0:2;
+    var pickIndex=G.draft.picks.player.length===0
+      ?(tutorial.blockIndex!==null&&tutorial.blockIndex!==undefined?tutorial.blockIndex:0):2;
     var pickNumber=G.roundDraws[pickIndex];
-    return {selector:'[data-act="draft-pick"][data-i="'+pickIndex+'"]',
-      target:"draft-grid",pos:"top",
-      body:pickCount===0?"今回は"+pickNumber+"の駒を選びましょう。":"次は"+pickNumber+"の駒を選びましょう。"};
+    return {selector:'[data-act="draft-pick"][data-i="'+pickIndex+'"]',target:"draft-grid",pos:"top",
+      body:G.draft.picks.player.length===0?"今回は"+pickNumber+"の駒を選びましょう。":"次は"+pickNumber+"の駒を選びましょう。"};
   }
-  if(G.phase==="player"&&step==="draw"){
-    tutorial.step="place-exact";
-    step="place-exact";
-  }
+  if(G.phase==="player"&&step==="draw"){tutorial.step="place-exact";step="place-exact";}
   if(step==="place-exact"){
-    var exact=tutorial&&tutorial.exactTarget;
-    var number=G.selectedPiece!==null?G.roundDraws[G.selectedPiece]:tutorial.exactNumber;
-    return {selector:exact?'[data-cell="player-0-'+exact.r+'-'+exact.c+'"]':'[data-tut="cards"]',
-      target:"cards",pos:"top",
-      body:"選択中の駒は"+number+"です。明るいマスをタップすると置けます。"};
+    var exact=tutorial.exactTarget, number=G.selectedPiece!==null?G.roundDraws[G.selectedPiece]:tutorial.exactNumber;
+    return {selector:exact?'[data-cell="player-0-'+exact.r+'-'+exact.c+'"]':'[data-tut="cards"]',target:"cards",pos:"top",body:"選択中の駒は"+number+"です。明るいマスをタップすると置けます。"};
   }
   if(step==="place-tens"){
-    var tens=tutorial&&tutorial.tensTarget;
-    var tensNumber=G.selectedPiece!==null?G.roundDraws[G.selectedPiece]:tutorial.tensNumber;
-    return {selector:tens?'[data-cell="player-0-'+tens.r+'-'+tens.c+'"]':'[data-tut="cards"]',
-      target:"cards",pos:"top",
-      body:"選択中の駒は"+tensNumber+"です。10の位が同じ、光っているマスに置きましょう。"};
+    var tens=tutorial.tensTarget, tensNumber=G.selectedPiece!==null?G.roundDraws[G.selectedPiece]:tutorial.tensNumber;
+    return {selector:tens?'[data-cell="player-0-'+tens.r+'-'+tens.c+'"]':'[data-tut="cards"]',target:"cards",pos:"top",body:"選択中の駒は"+tensNumber+"です。10の位が同じ、光っているマスに置きましょう。"};
   }
   if(G.phase==="enemy")return {target:"enemy",pos:"bottom",body:"相手のカードと配置予定を確認します。"};
   if(G.phase==="refill")return {target:"refill-panel",pos:"top",body:"次のラウンドに備えて、最初と同じように3枚から1枚を補充します。おすすめの印も参考にしてください。"};
-  if(G.phase==="resolve"||G.phase==="roundStart"||G.phase==="turnbanner")
-    return {target:"race",pos:"top",body:"今回の結果を確認します。"};
-  if(G.phase==="player")return {target:"controls",pos:"top",body:"相手の配置予定を確認しながら、駒の置き場所を決めます。おすすめのマスや獲得見込みも参考にしてください。"};
+  if(G.phase==="resolve"||G.phase==="roundStart"||G.phase==="turnbanner")return {target:"race",pos:"top",body:"今回の結果を確認します。"};
+  if(G.phase==="player")return {target:"controls",pos:"top",body:"相手の配置予定を確認しながら、駒の置き場所を決めます。見込みとマスの印も参考にしてください。"};
   return {target:"race",pos:"top",body:"対戦を進めましょう。"};
 }
 function tutorialHTML(){
@@ -9989,14 +10007,14 @@ function tutorialHTML(){
     if(!G||G.overlay||draftHandsOpen)return "";
     var step=firstTutorialSteps();
     if(step.hidden)return "";
-    if(G.over)return '<div class="tutorial-layer guide"><button class="tutorial-advance-float" data-act="tut-next">'+(G.winner==="player"?"勝利！ 次へ":"結果を見る")+"</button></div>";
     return '<div class="tutorial-layer guide" role="note" aria-label="初回チュートリアル">'+
       '<div class="tutorial-spot" id="tutorialSpot" aria-hidden="true"></div>'+
       '<div class="tutorial-coach story-textbox" id="tutorialCoach">'+
       '<button class="tut-skip" data-act="tut-skip">スキップ</button>'+
       '<div class="tut-scroll" aria-live="polite"><div class="tut-body">'+step.body+'</div></div>'+
+      '</div>'+
       (step.next?'<button class="tutorial-advance-float" data-act="tut-next">進む</button>':"")+
-      '</div></div>';
+      '</div>';
   }
   var steps=tutorialSteps();
   var i=Math.max(0,Math.min(steps.length-1,tutorial.step));
@@ -10086,10 +10104,12 @@ function tutorialNext(){
     if(tutorial.step==="deal-intro")tutorial.step="deal-effects";
     else if(tutorial.step==="deal-effects")tutorial.step="deal";
     else if(tutorial.step==="draft-recommend-intro")tutorial.step="draft-pick";
+    else if(tutorial.step==="battle"&&G&&G.phase==="draft")tutorial.step="draft-pick";
     else if(tutorial.step==="exact-result")tutorial.step="partial-explain";
     else if(tutorial.step==="partial-explain")tutorial.step="place-tens";
     else if(tutorial.step==="tens-result")tutorial.step="skills";
     else if(tutorial.step==="skills")tutorial.step="battle";
+    else if(tutorial.step==="mini-result"||tutorial.step==="row-result")tutorial.step="battle";
     render();return;
   }
   if(tutorial.step>=tutorialSteps().length-1){endTutorial();return;}
@@ -11649,7 +11669,10 @@ if(!IS_SIM){
     if(act==="item-use"){
       var itemId=el.getAttribute("data-id");
       if(itemId==="trick")playerUseTrick();
-      else if(itemId==="double")playerToggleDouble();
+      else if(itemId==="double"){
+        playerToggleDouble();
+        if(tutorial&&tutorial.first&&tutorial.step==="use-item"){tutorial.step="use-focus";render();}
+      }
       return;
     }
     if(G&&Date.now()-(G.skipTapAt||0)<400)return;
@@ -11668,14 +11691,21 @@ if(!IS_SIM){
           G.toast={text:"明るく光っているマスをタップしてください",ts:Date.now()};render();return;
         }
         tutorial.step="tens-result";
+      }else if(tutorial&&tutorial.first&&tutorial.step==="guided-place"){
+        var guidedTarget=tutorial.roundTargets&&tutorial.roundTargets[tutorial.guidedCursor||0];
+        if(!guidedTarget||guidedTarget.type==="discard"||fillCi!==guidedTarget.ci||fillR!==guidedTarget.r||fillC!==guidedTarget.c){
+          G.toast={text:"光っている案内先に置いてください",ts:Date.now()};render();return;
+        }
+        tutorial.guidedCursor=(tutorial.guidedCursor||0)+1;
       }
       playerFill(fillCi,fillR,fillC);
     }
     else if(act==="piece"){
       var pieceIndex=+el.getAttribute("data-i");
-      if(tutorial&&tutorial.first&&G.round===1&&
-         ((tutorial.step==="place-exact"&&pieceIndex!==0)||
-          (tutorial.step==="place-tens"&&pieceIndex!==2))){
+      if(tutorial&&tutorial.first&&(
+         (G.round===1&&((tutorial.step==="place-exact"&&pieceIndex!==0)||
+          (tutorial.step==="place-tens"&&pieceIndex!==2)))||
+         (tutorial.step==="guided-place"&&pieceIndex!==((tutorial.guidedCursor||0)===0?0:2)))){
         G.toast={text:"案内中の駒を選んでください",ts:Date.now()};render();return;
       }
       selectPiece(pieceIndex);
@@ -11685,6 +11715,13 @@ if(!IS_SIM){
          (tutorial.step==="place-exact"||tutorial.step==="place-tens")){
         G.toast={text:"光っているマスに駒を置いてください",ts:Date.now()};render();return;
       }
+      if(tutorial&&tutorial.first&&tutorial.step==="guided-place"){
+        var discardTarget=tutorial.roundTargets&&tutorial.roundTargets[tutorial.guidedCursor||0];
+        if(!discardTarget||discardTarget.type!=="discard"||G.selectedPiece!==0){
+          G.toast={text:"案内中の駒を選んでください",ts:Date.now()};render();return;
+        }
+        tutorial.guidedCursor=(tutorial.guidedCursor||0)+1;
+      }
       playerDiscard();
     }
     else if(act==="finish"){
@@ -11692,7 +11729,10 @@ if(!IS_SIM){
     }
     else if(act==="buy-recommend")buyPlacementRecommend();
     else if(act==="focus")playerFocus();
-    else if(act==="focus-shield")playerFocusShield();
+    else if(act==="focus-shield"){
+      playerFocusShield();
+      if(tutorial&&tutorial.first&&tutorial.step==="use-focus"){tutorial.step="guided-place";render();}
+    }
     else if(act==="focus-wild")playerFocusWild();
     else if(act==="refill")chooseRefill(+el.getAttribute("data-i"));
     else if(act==="restart"){
