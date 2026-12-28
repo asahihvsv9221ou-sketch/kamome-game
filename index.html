@@ -10070,12 +10070,19 @@ function endTutorial(){
 }
 function tutorialNext(){
   if(!tutorial)return;
+  if(tutorial.first){
+    if(tutorial.step==="exact-result")tutorial.step="partial-explain";
+    else if(tutorial.step==="partial-explain")tutorial.step="place-tens";
+    else if(tutorial.step==="tens-result")tutorial.step="skills";
+    else if(tutorial.step==="skills"){endTutorial();return;}
+    render();return;
+  }
   if(tutorial.step>=tutorialSteps().length-1){endTutorial();return;}
   tutorial.step++;
   render();
 }
 function tutorialBack(){
-  if(!tutorial||tutorial.step<=0)return;
+  if(!tutorial||tutorial.first||tutorial.step<=0)return;
   tutorial.step--;
   render();
 }
