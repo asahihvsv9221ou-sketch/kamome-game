@@ -3699,7 +3699,7 @@ function enterDraftPhase(){
   draftHandsOpen=false;
   draftRerollMode=false;
   G.phase="draft"; G.draft.stage="picking"; G.busy=false;
-  if(tutorial&&tutorial.first&&G.round===1)tutorial.step="draft-recommend-intro";
+  if(tutorial&&tutorial.first&&G.round<=3)tutorial.step="draft-recommend-intro";
   render();
   scheduleCpuDraftPick();
 }
@@ -4617,6 +4617,7 @@ function startPlayerRefill(){
   if(drawRefillCards()<=0)return false;
   /* ここで初めて候補3枚を引いて、同時にめくれて表示する */
   G.phase="refill";
+  if(tutorial&&tutorial.first)tutorial.step="refill-intro";
   addEvent("sys","補充");
   addLog("sys","補充の候補は"+G.refillCards.length+"枚");
   render();
@@ -9949,7 +9950,10 @@ function firstTutorialSteps(){
   if(step==="skills")return {target:"focus",pos:"top",next:true,body:"小銭を貯めると、様々なスキルを使うことができます。"};
   if(step==="mini-result")return {target:"cards",pos:"top",next:true,body:"横に隣り合う3マスがそろい、ミニ役が成立しました。列完成とは別に、3マスボーナスを獲得できます。"};
   if(step==="row-result")return {target:"cards",pos:"top",next:true,body:"横5個の数字がすべて埋まり、列が完成しました。列完成の報酬に加えて、役の条件も判定されます。"};
-  if(step==="use-item")return {selector:'[data-act="open-items"]',target:"controls",pos:"top",body:"アイテムを使ってみましょう。「アイテム」を開いて、二重取りを選んでください。"};
+  if(step==="use-item"){
+    if(G.overlay==="items")return {selector:'[data-act="item-use"][data-id="double"]',target:"controls",pos:"top",body:"二重取りを選びます。このターンの儲けと非課税が"+CFG.doubleRate+"倍になります。"};
+    return {selector:'[data-act="open-items"]',target:"controls",pos:"top",body:"アイテムを使ってみましょう。「アイテム」を開いて、二重取りを選んでください。"};
+  }
   if(step==="use-focus")return {selector:'[data-act="focus-shield"]',target:"focus",pos:"top",body:"小銭が2枚たまりました。2枚使って課税をかけ、相手の儲けを減らしましょう。"};
   if(step==="guided-place"){
     var gt=tutorial.roundTargets&&tutorial.roundTargets[tutorial.guidedCursor||0];
@@ -9962,7 +9966,23 @@ function firstTutorialSteps(){
     return {target:"dice-panel",pos:"top",body:ready?"5個の駒が出ました。サイコロの結果、あなたが先に選びます。「駒を選ぶ」を押してください。":"サイコロを振って選ぶ順番を決めます。"};
   }
   if(G.phase==="draft"){
-    if(step==="draft-recommend-intro")return {target:"draft-grid",pos:"top",next:true,body:"「おすすめ」は、今の手札で数字をそろえやすい駒の目印です。青緑の印を確認しましょう。"};
+    if(step==="draft-recommend-intro"){
+      if(G.round===1)return {target:"draft-grid",pos:"top",next:true,body:"「おすすめ」は、今の手札で数字をそろえやすい駒の目印です。青緑の印を確認しましょう。"};
+      if(G.round===2)return {target:"draft-grid",pos:"top",next:true,body:"2回目以降は、おすすめが表示されない場面もあります。自分のカードだけでなく、相手のカードに必要な数字がないかも確認しましょう。"};
+      if(G.round===3){
+        var threat=null;
+        (G.enemy.cards||[]).some(function(card){
+          for(var r=0;r<3;r++)if(rowFilledCount(card,r)===4&&!card.rowDone[r]){
+            var cell=card.rows[r].filter(Boolean).filter(function(x){return !x.filled;})[0];
+            if(cell){var idx=G.roundDraws.indexOf(cell.num);if(idx>=0&&draftTakenIndices().indexOf(idx)<0){threat={number:cell.num,index:idx};return true;}}
+          }
+          return false;
+        });
+        if(threat){tutorial.blockIndex=threat.index;tutorial.blockNumber=threat.number;}
+        else{tutorial.blockIndex=0;tutorial.blockNumber=G.roundDraws[0];}
+        return {target:"enemy",pos:"bottom",next:true,body:"相手のカードを見ると、あと1つで列が完成する列があります。駒"+tutorial.blockNumber+"を相手に取られると列完成になるため、先に取って妨害しましょう。"};
+      }
+    }
     var picker=currentDraftPicker(), pickCount=G.draft.picks.player.length;
     if(step==="battle"&&picker==="player"&&pickCount===0&&G.round===2)
       return {target:"draft-grid",pos:"top",next:true,body:"2回目以降は、おすすめを表示しない場面もあります。自分のカードだけでなく、相手のカードに必要な数字がないかも確認しましょう。"};
@@ -10000,14 +10020,17 @@ function firstTutorialSteps(){
     return {selector:tens?'[data-cell="player-0-'+tens.r+'-'+tens.c+'"]':'[data-tut="cards"]',target:"cards",pos:"top",body:"選択中の駒は"+tensNumber+"です。10の位が同じ、光っているマスに置きましょう。"};
   }
   if(G.phase==="enemy")return {target:"enemy",pos:"bottom",body:"相手のカードと配置予定を確認します。"};
-  if(G.phase==="refill")return {target:"refill-panel",pos:"top",body:"次のラウンドに備えて、最初と同じように3枚から1枚を補充します。おすすめの印も参考にしてください。"};
+  if(G.phase==="refill"){
+    if(step!=="refill-pick")return {target:"refill-panel",pos:"top",next:true,body:"列が完成したので、新しいカードを補充します。最初と同じように候補3枚の効果を見比べて、1枚選びましょう。"};
+    return {target:"refill-panel",pos:"top",body:"候補3枚から、効果とおすすめ表示を見て1枚選びましょう。"};
+  }
   if(G.phase==="resolve"||G.phase==="roundStart"||G.phase==="turnbanner")return {target:"race",pos:"top",body:"今回の結果を確認します。"};
   if(G.phase==="player")return {target:"controls",pos:"top",body:"相手の配置予定を確認しながら、駒の置き場所を決めます。見込みとマスの印も参考にしてください。"};
   return {target:"race",pos:"top",body:"対戦を進めましょう。"};
 }
 function tutorialHTML(){
   if(tutorial.first){
-    if(!G||G.overlay||G.stageIntroPending||draftHandsOpen)return "";
+    if(!G||(G.overlay&&G.overlay!=="items")||G.stageIntroPending||draftHandsOpen)return "";
     var step=firstTutorialSteps();
     if(step.hidden)return "";
     return '<div class="tutorial-layer guide" role="note" aria-label="初回チュートリアル">'+
@@ -10080,6 +10103,8 @@ function positionTutorial(){
 function startTutorial(first){
   var isFirst=!!first;
   tutorial={step:isFirst?"deal-intro":0,first:isFirst,focusStep:-1};
+  /* 初回の実演では二重取りを必ず使えるようにする */
+  if(isFirst&&G&&G.player)G.player.items=["double"];
   if(isFirst&&G&&G.dealCards&&G.dealCards.length)
     tutorial.dealIndex=bestCardIndex(G.dealCards,G.player);
   if(G)G.overlay=null;
@@ -10107,6 +10132,7 @@ function tutorialNext(){
     if(tutorial.step==="deal-intro")tutorial.step="deal-effects";
     else if(tutorial.step==="deal-effects")tutorial.step="deal";
     else if(tutorial.step==="draft-recommend-intro")tutorial.step="draft-pick";
+    else if(tutorial.step==="refill-intro")tutorial.step="refill-pick";
     else if(tutorial.step==="battle"&&G&&G.phase==="draft")tutorial.step="draft-pick";
     else if(tutorial.step==="exact-result")tutorial.step="partial-explain";
     else if(tutorial.step==="partial-explain")tutorial.step="place-tens";
