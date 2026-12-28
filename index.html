@@ -10007,7 +10007,7 @@ function firstTutorialSteps(){
 }
 function tutorialHTML(){
   if(tutorial.first){
-    if(!G||G.overlay||draftHandsOpen)return "";
+    if(!G||G.overlay||G.stageIntroPending||draftHandsOpen)return "";
     var step=firstTutorialSteps();
     if(step.hidden)return "";
     return '<div class="tutorial-layer guide" role="note" aria-label="初回チュートリアル">'+
