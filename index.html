@@ -9936,7 +9936,14 @@ function firstTutorialSteps(){
     if(G.draft&&G.draft.complete)
       return {selector:'[data-act="draft-next"]',target:"draft-panel",pos:"top",
         body:"駒を選び終わりました。「ターンへ」を押してください。"};
-    if(picker==="enemy")return {target:"draft-turn",pos:"top",body:"相手が駒を選んでいます。"};
+    if(picker==="enemy"){
+      if(G.draft.picks.player.length===1){
+        var reservedNumber=G.roundDraws[2];
+        return {selector:'[data-act="draft-pick"][data-i="2"]',target:"draft-grid",pos:"top",
+          body:"相手が選んでいます。次は"+reservedNumber+"の駒を選びましょう。"};
+      }
+      return {target:"draft-turn",pos:"top",body:"相手が駒を選んでいます。"};
+    }
     var pickCount=G.draft.picks.player.length;
     var pickIndex=pickCount===0?0:2;
     var pickNumber=G.roundDraws[pickIndex];
