@@ -20,7 +20,7 @@
   --topbar:max(34px,calc(env(safe-area-inset-top,0px) + min(env(safe-area-inset-top,0px),34px)));
   --usable:calc(100dvh - var(--bottombar) - var(--topbar));
 }
-@media (prefers-color-scheme: dark){
+@media (prefers-color-scheme: dark) and (width: 0px){
   :root{
     --bg:#17181d; --panel:#21232b; --panel2:#262933; --ink:#ece7da; --sub:#a49d8c;
     --sub-strong:#d8d2c2; --odd:#ff9a8a;
@@ -548,7 +548,7 @@ button.cell.fillable.ones{border:2px solid var(--good)}
 .sound-name{flex:1;min-width:0;font-weight:700;font-size:15px}
 .sound-toggle{flex:none;min-width:64px;padding:6px 14px;font-weight:900}
 .sound-toggle.on{background:var(--teal);border-color:var(--teal);color:#fff}
-@media (prefers-color-scheme: dark){
+@media (prefers-color-scheme: dark) and (width: 0px){
   .sound-toggle.on{color:#06231f}
 }
 .sound-vol{display:flex;align-items:center;gap:10px;margin-top:10px}
@@ -3428,7 +3428,7 @@ button.cell.fillable.exact{border:2.5px solid var(--gold)}
   --veil-panel2:rgba(255,253,244,.76);
   --veil-sheet:rgba(232,228,216,.80);
 }
-@media (prefers-color-scheme: dark){
+@media (prefers-color-scheme: dark) and (width: 0px){
   :root{
     --veil-bg:rgba(23,24,29,.87);
     --veil-panel:rgba(33,35,43,.90);
@@ -3683,7 +3683,7 @@ body{background-image:linear-gradient(var(--veil-bg),var(--veil-bg)),var(--tex-w
   border:1.5px solid #fff;border-radius:999px;padding:1px 9px;
   box-shadow:0 2px 6px rgba(60,40,0,.35);transform:rotate(-4deg);
   pointer-events:none}
-@media (prefers-color-scheme: dark){
+@media (prefers-color-scheme: dark) and (width: 0px){
   .home-rec-badge{border-color:var(--panel2)}
 }
 /* 魔改造ロトのサブ画面（シート） */
@@ -6448,7 +6448,7 @@ button.cell.fillable.chosen .cell-badge.chosen{
 
 /* ===== ノベル導入・チュートリアル共通テキストボックス ===== */
 :root{--story-box-bg:rgba(250,246,232,.97);--story-box-ink:#26231c}
-@media(prefers-color-scheme:dark){
+@media(prefers-color-scheme:dark) and (width:0px){
   :root{--story-box-bg:rgba(25,27,34,.96);--story-box-ink:#f0eadc}
 }
 .story-intro-overlay{display:block;position:fixed;inset:0;overflow:hidden;
@@ -6537,14 +6537,15 @@ button.cell.fillable.chosen .cell-badge.chosen{
   box-shadow:8px 9px 0 rgba(20,16,10,.42);
   animation:storyPopupIn .42s cubic-bezier(.2,.85,.25,1.2) both
 }
-.story-table-card{width:min(56vw,280px);padding:9px 10px 11px;
+.story-table-card{width:min(74vw,390px);padding:9px 10px 11px;
   border:2px solid #70543b;border-radius:6px;background:#f4e8c7}
 .story-table-card-title{text-align:center;font-family:serif;font-weight:900;
   letter-spacing:.18em;font-size:13px;margin-bottom:7px}
-.story-table-numbers{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.story-table-numbers{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:3px}
 .story-table-numbers span{display:flex;align-items:center;justify-content:center;
-  min-height:25px;border:1px solid #b9a27a;border-radius:4px;
-  background:#fffaf0;font-size:12px;font-weight:900}
+  min-height:24px;border:1px solid #b9a27a;border-radius:3px;
+  background:#fffaf0;font-size:clamp(8px,2.3vw,12px);font-weight:900}
+.story-table-numbers span.empty{background:rgba(211,194,155,.28);border-color:rgba(185,162,122,.32)}
 .story-table-kegs{display:flex;flex-direction:column;gap:3px;width:42px}
 .story-table-kegs span{display:block;width:40px;height:25px}
 .story-table-kegs svg{width:100%;height:100%}
@@ -6592,9 +6593,9 @@ button.cell.fillable.chosen .cell-badge.chosen{
 .tutorial-choice-controls .btn{flex:1;min-width:0;padding:8px 10px;font-size:13px}
 @media(max-width:480px){
   .story-table-popup{top:38%;gap:8px;padding:9px 10px;border-width:3px}
-  .story-table-card{width:58vw;padding:7px}
-  .story-table-numbers{gap:3px}
-  .story-table-numbers span{min-height:21px;font-size:10px}
+  .story-table-card{width:74vw;padding:7px}
+  .story-table-numbers{gap:2px}
+  .story-table-numbers span{min-height:20px;font-size:9px}
   .story-table-kegs{width:32px}
   .story-table-kegs span{width:31px;height:22px}
   .tutorial-coach.story-textbox{width:calc(100vw - 20px);
@@ -6636,3 +6637,13 @@ button.cell.fillable.chosen .cell-badge.chosen{
   }
   .tutorial-coach.story-textbox .tut-body{font-size:13px;line-height:1.5}
 }
+
+.tutorial-advance-float{
+  position:fixed;z-index:30;right:max(16px,env(safe-area-inset-right));
+  bottom:calc(18px + var(--bottombar));min-width:112px;min-height:48px;
+  padding:10px 22px;border:2px solid #7a531b;border-radius:999px;
+  background:#e9b94f;color:#2a2114;font-size:16px;font-weight:900;
+  box-shadow:0 4px 14px rgba(0,0,0,.32);pointer-events:auto
+}
+.deal-overlay.tutorial-lock-scroll{overflow:hidden;overscroll-behavior:none;touch-action:none}
+html,body{color-scheme:light}
