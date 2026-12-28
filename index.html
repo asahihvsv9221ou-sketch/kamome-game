@@ -3747,8 +3747,8 @@ function playerDraftPick(index){
 }
 function cpuDraftPick(){
   if(G.phase!=="draft"||currentDraftPicker()!=="enemy")return;
-  /* 相手も自分の番にリロールを使う（使ったら知らせが出る） */
-  maybeEnemyDraftReroll();
+  /* 初回チュートリアルでは、指定した駒の番号を変えない */
+  if(!(tutorial&&tutorial.first&&G.round===1))maybeEnemyDraftReroll();
   var taken=draftTakenIndices(), best=null;
   var tutorialReserved=tutorial&&tutorial.first&&G.round===1&&
     G.draft.picks.player.length===1?2:-1;
@@ -9600,7 +9600,8 @@ function draftOverlayHTML(){
       '" role="status">'+esc(G.draftNotice)+"</div>"
     :"";
   var rerollUI="";
-  if(picker==="player"&&playerCanReroll()){
+  if(picker==="player"&&playerCanReroll()&&
+     !(tutorial&&tutorial.first&&G.round===1)){
     rerollUI=rerollMode
       ?'<div class="draw-item-note">↻ リロール：引き直したい駒をタップ</div>'+
        '<button class="btn hands-btn" data-act="draft-reroll-mode" '+
