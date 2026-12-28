@@ -10048,7 +10048,8 @@ function firstTutorialSteps(){
   if(G.phase==="refill"){
     if(step!=="refill-pick")return {target:"refill-panel",pos:"top",next:true,
       body:G.round>=3?"列が完成したカードは手札から外れます。候補3枚から新しいカードを1枚補充しましょう。":"次のラウンドに備えて手札を補充します。最初と同じように候補3枚の効果を見比べて、1枚選びましょう。"};
-    return {target:"refill-panel",pos:"top",body:"候補3枚から、効果とおすすめ表示を見て1枚選びましょう。"};
+    var refillIndex=bestCardIndex(G.refillCards,G.player);
+    return {selector:'[data-act="refill"][data-i="'+refillIndex+'"]',target:"refill-panel",pos:"top",body:"今回はこのカードを補充します。光っているカードを選んでください。"};
   }
   if(G.phase==="resolve"||G.phase==="roundStart"||G.phase==="turnbanner")return {target:"race",pos:"top",body:"今回の結果を確認します。"};
   if(G.phase==="player"){
@@ -11594,7 +11595,7 @@ if(!IS_SIM){
       else if(G.phase==="dice")allowed=document.querySelector('[data-act="dice-roll"],[data-act="dice-next"]');
       else if(G.phase==="draft")allowed=document.querySelector('[data-act="draft-pick"]:not(:disabled)');
       else if(G.phase==="player")allowed=document.querySelector('[data-act="fill"],[data-act="discard"],[data-act="finish"]');
-      else if(G.phase==="refill")allowed=document.querySelector('[data-act="refill-choose"].recommend,[data-act="refill-choose"]');
+      else if(G.phase==="refill")allowed=document.querySelector('[data-act="refill"]:not(:disabled)');
       if(allowed&&(allowed===clicked||allowed.contains(clicked)))return;
     }
     e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
