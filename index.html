@@ -7166,11 +7166,29 @@ function storySceneArtHTML(){
     '<g fill="#b28a4f" stroke="#503927" stroke-width="5"><circle cx="770" cy="470" r="24"/><circle cx="820" cy="490" r="18"/><circle cx="740" cy="515" r="15"/></g>'+
     '</svg>';
 }
+function storyTablePopupHTML(){
+  return '<div class="story-table-popup" aria-label="数字のカードと木の駒">'+
+    '<div class="story-table-card"><div class="story-table-card-title">ЛОТО</div>'+
+    '<div class="story-table-numbers">'+
+    '<span>4</span><span>18</span><span>27</span><span>35</span><span>42</span>'+
+    '<span>7</span><span>21</span><span>39</span><span>56</span><span>68</span>'+
+    '<span>11</span><span>24</span><span>47</span><span>73</span><span>89</span>'+
+    '</div></div><div class="story-table-kegs"><span>'+kegSVG(18)+'</span>'+
+    '<span>'+kegSVG(42)+'</span><span>'+kegSVG(68)+'</span></div></div>';
+}
+function tutorialChoiceHTML(){
+  return '<div class="overlay story-intro-overlay tutorial-choice-overlay" role="dialog" aria-modal="true" aria-label="チュートリアルの選択">'+
+    '<div class="story-intro-scene">'+storySceneArtHTML()+'</div>'+
+    '<div class="story-textbox"><div class="story-box-text">チュートリアルを飛ばしますか？</div>'+
+    '<div class="story-box-controls tutorial-choice-controls">'+
+    '<button class="btn" data-act="tutorial-choice-start">チュートリアルを受ける</button>'+
+    '<button class="btn primary" data-act="tutorial-choice-skip">飛ばす</button>'+
+    '</div></div></div>';
+}
 function storyIntroHTML(){
   var first=storyIntroPage===0;
   var lines=storyIntroLines();
   var line=lines[Math.min(storyIntroLine,lines.length-1)];
-  var title=first?"第一場面　湖畔":"第二場面　マーシャのいる場所";
   var speaker=line.speaker
     ?'<div class="story-box-speaker">'+esc(line.speaker)+'</div>'
     :'<div class="story-box-speaker story-box-speaker-empty"></div>';
@@ -7181,9 +7199,10 @@ function storyIntroHTML(){
   var masha=mashaVisible
     ?'<div class="story-masha-art" aria-label="マーシャ">'+foePortraitHTML(stageDef(0),"story-masha-face")+'</div>'
     :"";
-  return '<div class="overlay story-intro-overlay" role="dialog" aria-modal="true" aria-label="'+title+'">'+
+  var tablePopup=!first&&storyIntroLine===0?storyTablePopupHTML():"";
+  return '<div class="overlay story-intro-overlay" role="dialog" aria-modal="true" aria-label="会話">'+
     '<div class="story-intro-scene">'+storySceneArtHTML()+'</div>'+
-    '<div class="story-intro-chapter">'+title+'</div>'+masha+
+    tablePopup+masha+
     '<div class="story-textbox">'+speaker+
     '<div class="story-box-text">'+textHtml+'</div>'+
     '<div class="story-box-progress">'+(storyIntroLine+1)+' / '+lines.length+'</div>'+
@@ -9714,6 +9733,7 @@ function draftHandsOverlayHTML(){
 var tutorial=null;
 var storyIntroPage=null;
 var storyIntroLine=0;
+var tutorialChoicePending=false;
 var STORY_INTRO_SEEN_KEY="loto-story-intro-seen-v1";
 function storyIntroSeen(){
   try{return localStorage.getItem(STORY_INTRO_SEEN_KEY)==="1";}
@@ -11155,8 +11175,10 @@ function homeConfirmHTML(){
 function startNewFromHome(){
   var idx=(homeStagePending!==null&&homeStagePending!==undefined)
     ?homeStagePending:currentStageIndex();
-  storyIntroPage=(idx===0&&!storyIntroSeen())?0:null;
+  storyIntroPage=idx===0?0:null;
   storyIntroLine=0;
+  tutorialChoicePending=false;
+  tutorial=null;
   homeStagePending=null;
   homeStageSel=null;
   homeOpen=false; homeConfirm=false;
@@ -11177,6 +11199,7 @@ function startStageGame(idx){
 function overlayHTML(){
   if(tutorial&&!tutorial.first)return tutorialHTML();
   if(storyIntroPage!==null)return storyIntroHTML();
+  if(tutorialChoicePending)return tutorialChoiceHTML();
   var h="";
   if(G.stageIntroPending)return stageIntroHTML();
   if(G.phase==="dealing")h+=dealOverlayHTML();
@@ -11475,9 +11498,16 @@ if(!IS_SIM){
         storyIntroPage=null;
         storyIntroLine=0;
         markStoryIntroSeen();
+        tutorialChoicePending=true;
       }
       render();
       return;
+    }
+    if(act==="tutorial-choice-start"){
+      tutorialChoicePending=false;startTutorial(true);return;
+    }
+    if(act==="tutorial-choice-skip"){
+      tutorialChoicePending=false;tutorial=null;tutorialAfterDeal=false;render();return;
     }
     if(act==="stage-intro-close"){
       if(G)G.stageIntroPending=false;
