@@ -7472,7 +7472,8 @@ function forecastPlayerChoice(choiceOverride){
     if(!a)return;
     f.assigned++;
     if(a.type==="discard"){
-      f.focusGain+=1; f.bonus+=discardBonusTotal(G.player); return;
+      /* 破棄自体には小銭・儲けを付けない。破棄時発動カードの効果だけ別途計上 */
+      f.bonus+=discardBonusTotal(G.player); return;
     }
     if(a.type!=="fill")return;
     var card=clone.cards[a.ci];
@@ -9909,16 +9910,16 @@ function firstTutorialSteps(){
   var step=tutorial&&tutorial.step;
   if(step==="deal")
     return {selector:'[data-act="deal-choose"][data-i="'+tutorial.dealIndex+'"]',
-      target:"deal-target",pos:"top",body:"今回は、このカードを選びましょう。"};
+      target:"deal-target",pos:"top",body:"今回はこのカードを選びましょう。"};
   if(step==="exact-result")
     return {target:"center",pos:"top",next:true,
-      body:"自分の獲得。コマの数字とマスの数字が同じだと、"+rub(CFG.exactScore)+"もらえます。"};
+      body:"自分の獲得。駒の数字とマスの数字が同じだと、"+rub(CFG.exactScore)+"もらえます。"};
   if(step==="partial-explain")
     return {target:"cards",pos:"top",next:true,
       body:"完全に同じ数字でなくても、どちらかの位が一致していれば置くことができます。"};
   if(step==="tens-result")
     return {target:"focus",pos:"top",next:true,
-      body:"10の位が一致しています。決定すると小銭+1です。"};
+      body:"10の位が一致しているので、小銭を1枚獲得できます。"};
   if(step==="skills")
     return {target:"focus",pos:"top",next:true,
       body:"小銭を貯めると、様々なスキルを使うことができます。"};
@@ -9950,7 +9951,10 @@ function firstTutorialSteps(){
       target:"draft-grid",pos:"top",
       body:pickCount===0?"今回は"+pickNumber+"の駒を選びましょう。":"次は"+pickNumber+"の駒を選びましょう。"};
   }
-  if(G.phase==="player"&&step==="draw")tutorial.step="place-exact";
+  if(G.phase==="player"&&step==="draw"){
+    tutorial.step="place-exact";
+    step="place-exact";
+  }
   if(step==="place-exact"){
     var exact=tutorial&&tutorial.exactTarget;
     var number=G.selectedPiece!==null?G.roundDraws[G.selectedPiece]:tutorial.exactNumber;
