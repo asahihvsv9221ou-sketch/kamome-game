@@ -9989,7 +9989,6 @@ function tutorialHTML(){
     'aria-label="チュートリアル">'+
     '<div class="tutorial-spot" id="tutorialSpot" aria-hidden="true"></div>'+
     '<div class="tutorial-coach story-textbox pos-bottom" id="tutorialCoach">'+
-    '<div class="story-box-speaker">案内</div>'+
     '<span class="tut-count">'+(i+1)+" / "+steps.length+"</span>"+
     '<button class="tut-skip" data-act="tut-skip">スキップ</button>'+
     '<div class="tut-scroll" aria-live="polite">'+
@@ -11634,50 +11633,28 @@ if(!IS_SIM){
     if(G&&Date.now()-(G.skipTapAt||0)<400)return;
     if(act==="focus-card")selectFocusCard(+el.getAttribute("data-ci"));
     else if(act==="fill"){
-      if(tutorial&&tutorial.first&&G.round===1&&G.stats.player.itemUse===0&&
-         actorItems(G.player).some(function(id){return id==="trick"||id==="double";})&&
-         !G.choice.doubleItem){
-        G.toast={text:"配置を決める前に、最初のアイテムを使ってください",ts:Date.now()};
-        render();return;
+      var fillCi=+el.getAttribute("data-ci"),fillR=+el.getAttribute("data-r"),fillC=+el.getAttribute("data-c");
+      if(tutorial&&tutorial.first&&G.round===1&&tutorial.step==="place-exact"){
+        var ex=tutorial.exactTarget;
+        if(!ex||fillCi!==ex.ci||fillR!==ex.r||fillC!==ex.c){
+          G.toast={text:"明るく光っているマスをタップしてください",ts:Date.now()};render();return;
+        }
+        tutorial.step="exact-result";
+      }else if(tutorial&&tutorial.first&&G.round===1&&tutorial.step==="place-tens"){
+        var tx=tutorial.tensTarget;
+        if(!tx||fillCi!==tx.ci||fillR!==tx.r||fillC!==tx.c){
+          G.toast={text:"明るく光っているマスをタップしてください",ts:Date.now()};render();return;
+        }
+        tutorial.step="tens-result";
       }
-      if(tutorial&&tutorial.first) tutorial.step=1;
-      playerFill(+el.getAttribute("data-ci"),+el.getAttribute("data-r"),+el.getAttribute("data-c"));
+      playerFill(fillCi,fillR,fillC);
     }
     else if(act==="piece")selectPiece(+el.getAttribute("data-i"));
     else if(act==="discard"){
-      if(tutorial&&tutorial.first&&G.round===1&&G.stats.player.itemUse===0&&
-         actorItems(G.player).some(function(id){return id==="trick"||id==="double";})&&
-         !G.choice.doubleItem){
-        G.toast={text:"破棄を決める前に、最初のアイテムを使ってください",ts:Date.now()};
-        render();return;
-      }
-      if(tutorial&&tutorial.first) tutorial.step=1;
       playerDiscard();
     }
     else if(act==="finish"){
-      /* 初回案内では、破棄による小銭獲得と小銭の使用を実際に体験してから進む */
-      if(playerCanSelect()&&allAssigned()){
-        if(tutorial&&tutorial.first&&G.round===1&&G.stats.player.discard===0&&
-           !G.choice.pieces.some(function(a){return a&&a.type==="discard";})){
-          G.toast={text:"初回の練習：駒を1個「破棄」して小銭を獲得してください",ts:Date.now()};
-          render();return;
-        }
-        var focusSelected=G.choice.focusShield||G.choice.focusLeftover||
-          (G.choice.focusWild!==null&&G.choice.focusWild!==undefined);
-        if(tutorial&&tutorial.first&&G.round>1&&G.stats.player.focusGain>0&&
-           G.stats.player.focusSpend===0&&G.player.focus>0&&
-           !G.recPaidPlace&&!focusSelected){
-          G.toast={text:"初回の練習：貯めた小銭を1つ使ってみてください",ts:Date.now()};
-          render();return;
-        }
-        if(tutorial&&tutorial.first&&G.round===1&&G.stats.player.itemUse===0&&
-           actorItems(G.player).some(function(id){return id==="trick"||id==="double";})&&
-           !G.choice.doubleItem){
-          G.toast={text:"初回の練習：アイテムを1つ使ってみてください",ts:Date.now()};
-          render();return;
-        }
-        finishTurn();
-      }
+      if(playerCanSelect()&&allAssigned())finishTurn();
     }
     else if(act==="buy-recommend")buyPlacementRecommend();
     else if(act==="focus")playerFocus();
