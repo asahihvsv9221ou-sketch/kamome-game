@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="light">
 <!-- ホーム画面に追加したとき用: 木の駒アイコン・全画面表示・短い名前。
      iPhoneはapple-touch-iconとapple-mobile-web-app-*を、Androidは
      manifestを読む -->
@@ -14,8 +14,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ロシアンロト">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" media="(prefers-color-scheme: light)" content="#e8e4d8">
-<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#17181d">
+<meta name="theme-color" content="#e8e4d8">
 <title>ロシアンロトシミュレーター</title>
 <meta name="description" content="ロシアの伝統ゲーム『ロト』を対戦型にアレンジ。カードに駒を置いて列をそろえ、相手より多く稼いだ方の勝ち。全6ステージの魔改造ロトと、ふつうのロトが遊べます。">
 <meta property="og:title" content="ロシアンロトシミュレーター">
@@ -3697,6 +3696,7 @@ function enterDraftPhase(){
   draftHandsOpen=false;
   draftRerollMode=false;
   G.phase="draft"; G.draft.stage="picking"; G.busy=false;
+  if(tutorial&&tutorial.first&&G.round===1)tutorial.step="draft-recommend-intro";
   render();
   scheduleCpuDraftPick();
 }
@@ -3736,7 +3736,7 @@ function makeDraftPick(actorKey,index){
 }
 function playerDraftPick(index){
   if(G.phase!=="draft"||currentDraftPicker()!=="player")return;
-  if(tutorial&&tutorial.first&&G.round===1&&tutorial.step==="draw"){
+  if(tutorial&&tutorial.first&&G.round===1&&tutorial.step==="draft-pick"){
     var expectedPick=G.draft.picks.player.length===0?0:2;
     if(index!==expectedPick){
       G.toast={text:"今回は光っている駒を選びましょう",ts:Date.now()};render();return;
@@ -3781,6 +3781,7 @@ function finishDraft(){
   clearDraftTimer();
   G.busy=false;
   if(tutorial&&tutorial.first&&G.round===1)tutorial.step="place-exact";
+  else if(tutorial&&tutorial.first)tutorial.step="battle";
   beginTurn();
 }
 /* ===== アイテムの使用 =====
@@ -4651,7 +4652,8 @@ function chooseRefill(idx){
 }
 function gameOver(winner,text){
   G.over=true; G.winner=winner; G.phase="over"; G.showResult=true; G.busy=false;
-  if(tutorial&&tutorial.first){tutorial=null;markTutorialSeen();}
+  if(tutorial&&tutorial.first)tutorial.step=winner==="player"?"victory":"defeat";
+  else if(tutorial)tutorial=null;
   recordFinishedMatch();
   addLog("sys",text);
   addEvent("sys",text);
@@ -7213,12 +7215,14 @@ function storySceneArtHTML(){
     '</svg>';
 }
 function storyTablePopupHTML(){
-  return '<div class="story-table-popup" aria-label="数字のカードと木の駒">'+
+  var rows=[
+    [4,18,null,35,null,null,62,null,89],
+    [null,null,27,null,42,56,null,73,null],
+    [7,11,null,null,49,null,68,null,90]
+  ];
+  return '<div class="story-table-popup" aria-label="ロトのカードと木製の番号駒">'+
     '<div class="story-table-card"><div class="story-table-card-title">ЛОТО</div>'+
-    '<div class="story-table-numbers">'+
-    '<span>4</span><span>18</span><span>27</span><span>35</span><span>42</span>'+
-    '<span>7</span><span>21</span><span>39</span><span>56</span><span>68</span>'+
-    '<span>11</span><span>24</span><span>47</span><span>73</span><span>89</span>'+
+    '<div class="story-table-numbers">'+rows.map(function(row){return row.map(function(n){return n===null?'<span class="empty" aria-hidden="true"></span>':'<span>'+n+'</span>';}).join("");}).join("")+
     '</div></div><div class="story-table-kegs"><span>'+kegSVG(18)+'</span>'+
     '<span>'+kegSVG(42)+'</span><span>'+kegSVG(68)+'</span></div></div>';
 }
@@ -7245,7 +7249,7 @@ function storyIntroHTML(){
   var masha=mashaVisible
     ?'<div class="story-masha-art" aria-label="マーシャ">'+foePortraitHTML(stageDef(0),"story-masha-face")+'</div>'
     :"";
-  var tablePopup=!first&&storyIntroLine===0?storyTablePopupHTML():"";
+  var tablePopup=!first?storyTablePopupHTML():"";
   return '<div class="overlay story-intro-overlay" role="dialog" aria-modal="true" aria-label="会話">'+
     '<div class="story-intro-scene">'+storySceneArtHTML()+'</div>'+
     tablePopup+masha+
@@ -7272,9 +7276,7 @@ function stageIntroHTML(){
       return '<p class="stage-intro-note">専用カード『'+esc(d.name)+
       "』："+esc(effectDescFull({def:d}))+
       (d.round?esc(roundDescFull({def:d})):"")+
-      "山札は"+stage.biasLabel+"です。</p>";})()+
-    '<p class="stage-intro-note">勝つと次のステージが解禁されます。'+
-    "負けても進行は保持され、同じステージに再挑戦できます。</p>"+
+      "</p>";})()+
     '</div><div class="sheet-foot center">'+
     '<button class="btn primary" data-act="stage-intro-close" '+
     'style="flex:none;font-size:16px;padding:12px 34px">対戦をはじめる</button>'+
@@ -7832,6 +7834,7 @@ function draftPieceRecommendValue(number){
 }
 function draftRecommendations(){
   var out={};
+  if(tutorial&&tutorial.first&&G&&G.round>=2)return out;
   if(!recommendOn||!G||G.phase!=="draft"||!G.draft||G.draft.complete||
      currentDraftPicker()!=="player")return out;
   var taken=draftTakenIndices();
@@ -9432,7 +9435,7 @@ function dealOverlayHTML(){
       "配布候補『"+card.def.name+"』を選んで始める",
       bigCardHTML(card,"",null),"deal-choice"+(guided?" tutorial-choice-highlight":""));
   }).join("");
-  return '<div class="overlay deal-overlay" role="dialog" aria-modal="true" '+
+  return '<div class="overlay deal-overlay'+(tutorial&&tutorial.first&&tutorial.step==="deal"?" tutorial-lock-scroll":"")+'" role="dialog" aria-modal="true" '+
     'aria-label="カード配布">'+
     '<div class="deal-sheet">'+
     '<div class="deal-head"><div class="deal-title">カード配布</div>'+
@@ -9908,12 +9911,16 @@ function tutorialSteps(){
 function firstTutorialSteps(){
   if(!G)return {target:"draw-panel",pos:"top",body:"まず5個の駒を抽選します。"};
   var step=tutorial&&tutorial.step;
+  if(step==="deal-intro")
+    return {target:"deal-target",pos:"top",next:true,body:"まずは3種類のカードから1枚を選びます。"};
+  if(step==="deal-effects")
+    return {target:"deal-target",pos:"top",next:true,body:"カードには種類によって様々な効果があります。効果の内容も見比べてみましょう。"};
   if(step==="deal")
     return {selector:'[data-act="deal-choose"][data-i="'+tutorial.dealIndex+'"]',
       target:"deal-target",pos:"top",body:"今回はこのカードを選びましょう。"};
   if(step==="exact-result")
     return {target:"center",pos:"top",next:true,
-      body:"自分の獲得。駒の数字とマスの数字が同じだと、"+rub(CFG.exactScore)+"もらえます。"};
+      body:"駒の数字とマスの数字が同じだと、"+rub(CFG.exactScore)+"もらえます。"};
   if(step==="partial-explain")
     return {target:"cards",pos:"top",next:true,
       body:"完全に同じ数字でなくても、どちらかの位が一致していれば置くことができます。"};
@@ -9924,14 +9931,15 @@ function firstTutorialSteps(){
     return {target:"focus",pos:"top",next:true,
       body:"小銭を貯めると、様々なスキルを使うことができます。"};
   if(G.phase==="draw")
-    return {target:"draw-panel",pos:"top",
-      body:G.roundDraws.length?"5個の駒が出ました。サイコロで選ぶ順番を決めます。":"5個の駒を抽選します。"};
+    return G.roundDraws.length?{hidden:true}:{target:"draw-panel",pos:"top",
+      body:"まずは5個の駒を抽選します。"};
   if(G.phase==="dice"){
     var ready=G.draft&&G.draft.stage==="result";
     return {target:"dice-panel",pos:"top",
-      body:ready?"あなたが先に選びます。「駒を選ぶ」を押してください。":"サイコロを振ると、駒を選ぶ順番が決まります。"};
+      body:ready?"5個の駒が出ました。あなたが先に選びます。「駒を選ぶ」を押してください。":"5個の駒が出ました。サイコロを振って選ぶ順番を決めます。"};
   }
   if(G.phase==="draft"){
+    if(step==="draft-recommend-intro")return {target:"draft-grid",pos:"top",next:true,body:"「おすすめ」は、今の手札で数字をそろえやすい駒の目印です。まずは表示を確認しましょう。"};
     var picker=currentDraftPicker();
     if(G.draft&&G.draft.complete)
       return {selector:'[data-act="draft-next"]',target:"draft-panel",pos:"top",
@@ -9970,21 +9978,24 @@ function firstTutorialSteps(){
       body:"選択中の駒は"+tensNumber+"です。10の位が同じ、光っているマスに置きましょう。"};
   }
   if(G.phase==="enemy")return {target:"enemy",pos:"bottom",body:"相手のカードと配置予定を確認します。"};
-  if(G.phase==="refill")return {target:"refill-panel",pos:"top",body:"候補から新しいカードを1枚選んでください。"};
+  if(G.phase==="refill")return {target:"refill-panel",pos:"top",body:"次のラウンドに備えて、最初と同じように3枚から1枚を補充します。おすすめの印も参考にしてください。"};
   if(G.phase==="resolve"||G.phase==="roundStart"||G.phase==="turnbanner")
     return {target:"race",pos:"top",body:"今回の結果を確認します。"};
+  if(G.phase==="player")return {target:"controls",pos:"top",body:"相手の配置予定を確認しながら、駒の置き場所を決めます。おすすめのマスや獲得見込みも参考にしてください。"};
   return {target:"race",pos:"top",body:"対戦を進めましょう。"};
 }
 function tutorialHTML(){
   if(tutorial.first){
-    if(!G||G.over||G.overlay||draftHandsOpen)return "";
+    if(!G||G.overlay||draftHandsOpen)return "";
     var step=firstTutorialSteps();
+    if(step.hidden)return "";
+    if(G.over)return '<div class="tutorial-layer guide"><button class="tutorial-advance-float" data-act="tut-next">'+(G.winner==="player"?"勝利！ 次へ":"結果を見る")+"</button></div>";
     return '<div class="tutorial-layer guide" role="note" aria-label="初回チュートリアル">'+
       '<div class="tutorial-spot" id="tutorialSpot" aria-hidden="true"></div>'+
       '<div class="tutorial-coach story-textbox" id="tutorialCoach">'+
       '<button class="tut-skip" data-act="tut-skip">スキップ</button>'+
       '<div class="tut-scroll" aria-live="polite"><div class="tut-body">'+step.body+'</div></div>'+
-      (step.next?'<div class="tut-foot"><button class="btn primary tut-next" data-act="tut-next">次へ</button></div>':"")+
+      (step.next?'<button class="tutorial-advance-float" data-act="tut-next">進む</button>':"")+
       '</div></div>';
   }
   var steps=tutorialSteps();
@@ -10047,7 +10058,7 @@ function positionTutorial(){
 }
 function startTutorial(first){
   var isFirst=!!first;
-  tutorial={step:isFirst?"deal":0,first:isFirst,focusStep:-1};
+  tutorial={step:isFirst?"deal-intro":0,first:isFirst,focusStep:-1};
   if(isFirst&&G&&G.dealCards&&G.dealCards.length)
     tutorial.dealIndex=bestCardIndex(G.dealCards,G.player);
   if(G)G.overlay=null;
@@ -10071,10 +10082,14 @@ function endTutorial(){
 function tutorialNext(){
   if(!tutorial)return;
   if(tutorial.first){
-    if(tutorial.step==="exact-result")tutorial.step="partial-explain";
+    if(G&&G.over){endTutorial();return;}
+    if(tutorial.step==="deal-intro")tutorial.step="deal-effects";
+    else if(tutorial.step==="deal-effects")tutorial.step="deal";
+    else if(tutorial.step==="draft-recommend-intro")tutorial.step="draft-pick";
+    else if(tutorial.step==="exact-result")tutorial.step="partial-explain";
     else if(tutorial.step==="partial-explain")tutorial.step="place-tens";
     else if(tutorial.step==="tens-result")tutorial.step="skills";
-    else if(tutorial.step==="skills"){endTutorial();return;}
+    else if(tutorial.step==="skills")tutorial.step="battle";
     render();return;
   }
   if(tutorial.step>=tutorialSteps().length-1){endTutorial();return;}
