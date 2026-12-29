@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#e8e4d8">
+<title>枠線ドット型 見本</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg:#e8e4d8;
+  --panel:#f7f3e8;
+  --panel2:#fffdf4;
+  --ink:#26231c;
+  --sub:#6d675a;
+  --line:#d8d0ba;
+  --accent:#b3382c;
+  --accent-ink:#fff;
+  --gold:#c98a12;
+  --gold-bg:#fbeecb;
+  --gold-ink:#8a5d06;
+  --good:#2e7d4f;
+  --cell:#fffdf4;
+  --cell-blank:#e3dcc8;
+  --wood:#9a683c;
+  --wood-dark:#6f4525;
+  --demo-gap:12px;
+}
+* { box-sizing:border-box; }
+html { background:var(--bg); }
+body {
+  margin:0;
+  padding:20px 14px 36px;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:system-ui,-apple-system,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;
+  line-height:1.55;
+}
+main { width:min(100%,760px); margin:0 auto; }
+h1 { margin:0 0 7px; font-size:22px; line-height:1.3; }
+.lead { margin:0 0 20px; color:var(--sub); font-size:13px; }
+.notice {
+  padding:10px 12px;
+  margin:0 0 22px;
+  background:var(--panel);
+  border:1px solid var(--line);
+  font-size:12px;
+}
+.sample {
+  margin:0 0 24px;
+  padding:14px 12px 16px;
+  background:var(--panel);
+  border:1px solid var(--line);
+}
+.sample h2 { margin:0 0 5px; font-size:17px; }
+.sample .summary { margin:0 0 13px; color:var(--sub); font-size:12px; }
+.demo-grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:var(--demo-gap);
+  align-items:stretch;
+}
+.demo-unit { min-width:0; }
+.demo-label { margin:0 0 6px; color:var(--sub); font-size:11px; font-weight:700; }
+.demo-board {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:5px;
+}
+.demo-cell {
+  min-height:58px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  padding:5px 2px;
+  background:var(--cell);
+  color:var(--ink);
+  font-size:19px;
+  font-weight:800;
+  font-variant-numeric:tabular-nums;
+}
+.demo-cell small { font-size:9px; font-weight:600; color:var(--sub); }
+.demo-card {
+  min-height:92px;
+  padding:9px 8px;
+  background:var(--panel2);
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+}
+.card-top { display:flex; justify-content:space-between; gap:4px; font-size:10px; color:var(--sub); }
+.card-number { text-align:center; font-size:25px; line-height:1.1; font-weight:900; font-variant-numeric:tabular-nums; }
+.card-bottom { text-align:center; font-size:10px; font-weight:700; }
+.demo-panel {
+  grid-column:1 / -1;
+  min-height:75px;
+  padding:10px 11px;
+  background:var(--panel2);
+}
+.panel-heading { margin:0 0 4px; font-size:12px; font-weight:800; }
+.panel-copy { margin:0; font-size:11px; color:var(--sub); }
+.demo-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+.demo-button {
+  min-height:42px;
+  padding:8px 13px;
+  border:0;
+  background:var(--accent);
+  color:var(--accent-ink);
+  font:700 13px inherit;
+  font-size:13px;
+  font-weight:800;
+  cursor:default;
+}
+.demo-button.secondary { background:var(--gold-bg); color:var(--gold-ink); }
+.demo-button:focus { outline:2px solid var(--ink); outline-offset:3px; }
+
+/* Pattern A: 1-step pixel corner, 2px edge, 3px hard shadow. */
+.frame--a {
+  position:relative;
+  isolation:isolate;
+  background:var(--wood-dark);
+  filter:drop-shadow(0 3px 0 rgba(38,35,28,.22));
+  clip-path:polygon(0 7px,7px 7px,7px 0,calc(100% - 7px) 0,calc(100% - 7px) 7px,100% 7px,100% calc(100% - 7px),calc(100% - 7px) calc(100% - 7px),calc(100% - 7px) 100%,7px 100%,7px calc(100% - 7px),0 calc(100% - 7px));
+}
+.frame--a::before {
+  content:"";
+  position:absolute;
+  z-index:-1;
+  inset:2px;
+  background:var(--panel2);
+  clip-path:polygon(0 5px,5px 5px,5px 0,calc(100% - 5px) 0,calc(100% - 5px) 5px,100% 5px,100% calc(100% - 5px),calc(100% - 5px) calc(100% - 5px),calc(100% - 5px) 100%,5px 100%,5px calc(100% - 5px),0 calc(100% - 5px));
+}
+
+/* Pattern B: 2-step pixel corner, 3px edge, 5px hard shadow. */
+.frame--b {
+  position:relative;
+  isolation:isolate;
+  background:var(--wood-dark);
+  filter:drop-shadow(0 5px 0 rgba(38,35,28,.24));
+  clip-path:polygon(0 12px,5px 12px,5px 6px,11px 6px,11px 0,calc(100% - 11px) 0,calc(100% - 11px) 6px,calc(100% - 5px) 6px,calc(100% - 5px) 12px,100% 12px,100% calc(100% - 12px),calc(100% - 5px) calc(100% - 12px),calc(100% - 5px) calc(100% - 6px),calc(100% - 11px) calc(100% - 6px),calc(100% - 11px) 100%,11px 100%,11px calc(100% - 6px),5px calc(100% - 6px),5px calc(100% - 12px),0 calc(100% - 12px));
+}
+.frame--b::before {
+  content:"";
+  position:absolute;
+  z-index:-1;
+  inset:3px;
+  background:var(--panel2);
+  clip-path:polygon(0 8px,4px 8px,4px 4px,8px 4px,8px 0,calc(100% - 8px) 0,calc(100% - 8px) 4px,calc(100% - 4px) 4px,calc(100% - 4px) 8px,100% 8px,100% calc(100% - 8px),calc(100% - 4px) calc(100% - 8px),calc(100% - 4px) calc(100% - 4px),calc(100% - 8px) calc(100% - 4px),calc(100% - 8px) 100%,8px 100%,8px calc(100% - 4px),4px calc(100% - 4px),4px calc(100% - 8px),0 calc(100% - 8px));
+}
+
+/* Pattern C: 3-step pixel corner, 3px edge, no shadow. */
+.frame--c {
+  position:relative;
+  isolation:isolate;
+  background:var(--wood-dark);
+  clip-path:polygon(0 15px,5px 15px,5px 10px,10px 10px,10px 5px,15px 5px,15px 0,calc(100% - 15px) 0,calc(100% - 15px) 5px,calc(100% - 10px) 5px,calc(100% - 10px) 10px,calc(100% - 5px) 10px,calc(100% - 5px) 15px,100% 15px,100% calc(100% - 15px),calc(100% - 5px) calc(100% - 15px),calc(100% - 5px) calc(100% - 10px),calc(100% - 10px) calc(100% - 10px),calc(100% - 10px) calc(100% - 5px),calc(100% - 15px) calc(100% - 5px),calc(100% - 15px) 100%,15px 100%,15px calc(100% - 5px),10px calc(100% - 5px),10px calc(100% - 10px),5px calc(100% - 10px),5px calc(100% - 15px),0 calc(100% - 15px));
+}
+.frame--c::before {
+  content:"";
+  position:absolute;
+  z-index:-1;
+  inset:3px;
+  background:var(--panel2);
+  clip-path:polygon(0 12px,4px 12px,4px 8px,8px 8px,8px 4px,12px 4px,12px 0,calc(100% - 12px) 0,calc(100% - 12px) 4px,calc(100% - 8px) 4px,calc(100% - 8px) 8px,calc(100% - 4px) 8px,calc(100% - 4px) 12px,100% 12px,100% calc(100% - 12px),calc(100% - 4px) calc(100% - 12px),calc(100% - 4px) calc(100% - 8px),calc(100% - 8px) calc(100% - 8px),calc(100% - 8px) calc(100% - 4px),calc(100% - 12px) calc(100% - 4px),calc(100% - 12px) 100%,12px 100%,12px calc(100% - 4px),8px calc(100% - 4px),8px calc(100% - 8px),4px calc(100% - 8px),4px calc(100% - 12px),0 calc(100% - 12px));
+}
+.frame--a, .frame--b, .frame--c { border:0; border-radius:0; }
+.frame--a::before, .frame--b::before, .frame--c::before { pointer-events:none; }
+.demo-panel.frame--a, .demo-panel.frame--b, .demo-panel.frame--c { padding:13px 14px; }
+.demo-card.frame--a, .demo-card.frame--b, .demo-card.frame--c { padding:11px 10px; }
+.demo-cell.frame--a, .demo-cell.frame--b, .demo-cell.frame--c { padding:6px 3px; }
+.demo-button.frame--a, .demo-button.frame--b, .demo-button.frame--c { padding:9px 15px; }
+.css-sample {
+  margin:13px 0 0;
+  padding:10px;
+  overflow-wrap:anywhere;
+  white-space:pre-wrap;
+  background:var(--panel2);
+  border:1px solid var(--line);
+  color:var(--sub-strong, #474236);
+  font:11px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+.footer { margin-top:8px; color:var(--sub); font-size:11px; }
+@media (max-width:360px) {
+  body { padding:14px 9px 28px; }
+  .sample { padding:11px 9px 13px; }
+  .demo-grid { gap:9px; }
+  .demo-cell { min-height:53px; font-size:17px; }
+}
+</style>
+</head>
+<body>
+<main>
+  <h1>枠線ドット型 見本</h1>
+  <p class="lead">色とレイアウトは現行画面のまま。角の段数・線幅・影だけを変えた3案です。</p>
+  <div class="notice">このページは見本専用です。ゲーム本体のCSS・HTML・JavaScriptは変更していません。画面を下へスクロールして比較してください。</div>
+
+  <section class="sample">
+    <h2>A｜小さな欠き・軽い影</h2>
+    <p class="summary">角は1段。2pxの枠線と3pxのベタ影。現在の角丸カードからの変更量が小さい案。</p>
+    <div class="demo-grid">
+      <div class="demo-unit">
+        <p class="demo-label">盤面のマス</p>
+        <div class="demo-board">
+          <div class="demo-cell frame--a">7<small>完全一致</small></div>
+          <div class="demo-cell frame--a">12</div>
+          <div class="demo-cell frame--a" style="background:var(--cell-blank)">—</div>
+        </div>
+      </div>
+      <div class="demo-unit">
+        <p class="demo-label">カード</p>
+        <div class="demo-card frame--a">
+          <div class="card-top"><span>R｜列の商売</span><span>2/5</span></div>
+          <div class="card-number">+300₽</div>
+          <div class="card-bottom">同じ行で2個閉じる</div>
+        </div>
+      </div>
+      <div class="demo-panel frame--a">
+        <p class="panel-heading">パネル（ダイアログ）</p>
+        <p class="panel-copy">次の駒を選んでください。数字は枠から十分な余白を取っています。</p>
+      </div>
+      <div class="demo-unit">
+        <p class="demo-label">ボタン</p>
+        <div class="demo-actions">
+          <button class="demo-button frame--a">決定する</button>
+          <button class="demo-button secondary frame--a">戻る</button>
+        </div>
+      </div>
+    </div>
+    <pre class="css-sample">.frame--a {
+  background: var(--wood-dark);
+  filter: drop-shadow(0 3px 0 rgba(38,35,28,.22));
+  clip-path: polygon(/* 1段・7px */);
+}
+.frame--a::before {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  background: var(--panel2);
+  clip-path: polygon(/* 内側の1段 */);
+}</pre>
+  </section>
+
+  <section class="sample">
+    <h2>B｜中程度の段差・明確な影</h2>
+    <p class="summary">角は2段。3pxの枠線と5pxのベタ影。ドット感と数字の表示面積の中間を狙った案。</p>
+    <div class="demo-grid">
+      <div class="demo-unit">
+        <p class="demo-label">盤面のマス</p>
+        <div class="demo-board">
+          <div class="demo-cell frame--b">7<small>完全一致</small></div>
+          <div class="demo-cell frame--b">12</div>
+          <div class="demo-cell frame--b" style="background:var(--cell-blank)">—</div>
+        </div>
+      </div>
+      <div class="demo-unit">
+        <p class="demo-label">カード</p>
+        <div class="demo-card frame--b">
+          <div class="card-top"><span>R｜列の商売</span><span>2/5</span></div>
+          <div class="card-number">+300₽</div>
+          <div class="card-bottom">同じ行で2個閉じる</div>
+        </div>
+      </div>
+      <div class="demo-panel frame--b">
+        <p class="panel-heading">パネル（ダイアログ）</p>
+        <p class="panel-copy">次の駒を選んでください。角の段差を増やし、外周の輪郭を強くしています。</p>
+      </div>
+      <div class="demo-unit">
+        <p class="demo-label">ボタン</p>
+        <div class="demo-actions">
+          <button class="demo-button frame--b">決定する</button>
+          <button class="demo-button secondary frame--b">戻る</button>
+        </div>
+      </div>
+    </div>
+    <pre class="css-sample">.frame--b {
+  background: var(--wood-dark);
+  filter: drop-shadow(0 5px 0 rgba(38,35,28,.24));
+  clip-path: polygon(/* 2段・12px */);
+}
+.frame--b::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  background: var(--panel2);
+  clip-path: polygon(/* 内側の2段 */);
+}</pre>
+  </section>
+
+  <section class="sample">
+    <h2>C｜大きな段差・影なし</h2>
+    <p class="summary">角は3段。3pxの枠線。影を使わず、輪郭の形だけでドット感を出す案。</p>
+    <div class="demo-grid">
+      <div class="demo-unit">
+        <p class="demo-label">盤面のマス</p>
+        <div class="demo-board">
+          <div class="demo-cell frame--c">7<small>完全一致</small></div>
+          <div class="demo-cell frame--c">12</div>
+          <div class="demo-cell frame--c" style="background:var(--cell-blank)">—</div>
+        </div>
+      </div>
+      <div class="demo-unit">
+        <p class="demo-label">カード</p>
+        <div class="demo-card frame--c">
+          <div class="card-top"><span>R｜列の商売</span><span>2/5</span></div>
+          <div class="card-number">+300₽</div>
+          <div class="card-bottom">同じ行で2個閉じる</div>
+        </div>
+      </div>
+      <div class="demo-panel frame--c">
+        <p class="panel-heading">パネル（ダイアログ）</p>
+        <p class="panel-copy">次の駒を選んでください。角の段差が大きいため、小さい部品では内側の表示面積が減ります。</p>
+      </div>
+      <div class="demo-unit">
+        <p class="demo-label">ボタン</p>
+        <div class="demo-actions">
+          <button class="demo-button frame--c">決定する</button>
+          <button class="demo-button secondary frame--c">戻る</button>
+        </div>
+      </div>
+    </div>
+    <pre class="css-sample">.frame--c {
+  background: var(--wood-dark);
+  clip-path: polygon(/* 3段・15px */);
+}
+.frame--c::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  background: var(--panel2);
+  clip-path: polygon(/* 内側の3段 */);
+}</pre>
+  </section>
+  <p class="footer">色の参照元：main の index.html にあるライトテーマのCSS変数。OSのダークモード設定による配色切り替えは、この見本では無効です。</p>
+</main>
+</body>
+</html>
