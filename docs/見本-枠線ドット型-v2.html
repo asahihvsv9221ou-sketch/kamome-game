@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#e8e4d8">
+<title>枠線ドット型 見本 v2｜B案・2px単位</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg:#e8e4d8;
+  --panel:#f7f3e8;
+  --panel2:#fffdf4;
+  --ink:#26231c;
+  --sub:#6d675a;
+  --line:#d8d0ba;
+  --accent:#b3382c;
+  --accent-ink:#fff;
+  --gold-bg:#fbeecb;
+  --gold-ink:#8a5d06;
+  --cell:#fffdf4;
+  --cell-blank:#e3dcc8;
+  --wood-dark:#6f4525;
+  --pixel-unit:2px;
+  --rarity-r:#4d78a8;
+}
+* { box-sizing:border-box; }
+html { background:var(--bg); }
+body {
+  margin:0;
+  padding:20px 14px 36px;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:system-ui,-apple-system,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;
+  line-height:1.55;
+}
+main { width:min(100%,760px); margin:0 auto; }
+h1 { margin:0 0 7px; font-size:22px; line-height:1.3; }
+.lead { margin:0 0 16px; color:var(--sub); font-size:13px; }
+.notice {
+  padding:10px 12px;
+  margin:0 0 22px;
+  background:var(--panel);
+  border:1px solid var(--line);
+  font-size:12px;
+}
+.sample {
+  margin:0 0 24px;
+  padding:14px 12px 16px;
+  background:var(--panel);
+  border:1px solid var(--line);
+}
+.sample h2 { margin:0 0 5px; font-size:17px; }
+.summary { margin:0 0 13px; color:var(--sub); font-size:12px; }
+.spec {
+  display:flex; flex-wrap:wrap; gap:7px;
+  margin:0 0 14px; padding:0; list-style:none;
+}
+.spec li { padding:4px 7px; background:#eee5d2; font-size:11px; font-weight:700; }
+.demo-grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+  align-items:stretch;
+}
+.demo-unit { min-width:0; }
+.demo-label { margin:0 0 6px; color:var(--sub); font-size:11px; font-weight:700; }
+.demo-board { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
+.demo-cell {
+  min-height:58px; display:flex; flex-direction:column;
+  align-items:center; justify-content:center; padding:6px 4px;
+  background:var(--cell); color:var(--ink); font-size:19px;
+  font-weight:800; font-variant-numeric:tabular-nums;
+}
+.demo-cell small { font-size:9px; font-weight:600; color:var(--sub); }
+.demo-card {
+  min-height:100px; padding:10px 8px;
+  background:var(--panel2); display:flex; flex-direction:column;
+  justify-content:space-between;
+}
+.card-top { display:flex; justify-content:space-between; gap:4px; font-size:10px; color:var(--sub); }
+.card-number { text-align:center; font-size:25px; line-height:1.1; font-weight:900; font-variant-numeric:tabular-nums; }
+.card-bottom { text-align:center; font-size:10px; font-weight:700; }
+.demo-panel { grid-column:1 / -1; min-height:78px; padding:12px 14px; background:var(--panel2); }
+.panel-heading { margin:0 0 4px; font-size:12px; font-weight:800; }
+.panel-copy { margin:0; font-size:11px; color:var(--sub); }
+.demo-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+.demo-button {
+  min-height:44px; padding:10px 16px; background:var(--accent);
+  color:var(--accent-ink); font:800 13px system-ui,sans-serif; cursor:default;
+}
+.demo-button.secondary { background:var(--gold-bg); color:var(--gold-ink); }
+.frame-b {
+  position:relative;
+  isolation:isolate;
+  border:0;
+  border-radius:0;
+  background:var(--wood-dark);
+  filter:drop-shadow(0 6px 0 rgba(38,35,28,.24));
+  clip-path:polygon(
+    0 12px, 6px 12px, 6px 6px, 12px 6px, 12px 0,
+    calc(100% - 12px) 0, calc(100% - 12px) 6px,
+    calc(100% - 6px) 6px, calc(100% - 6px) 12px, 100% 12px,
+    100% calc(100% - 12px), calc(100% - 6px) calc(100% - 12px),
+    calc(100% - 6px) calc(100% - 6px), calc(100% - 12px) calc(100% - 6px),
+    calc(100% - 12px) 100%, 12px 100%, 12px calc(100% - 6px),
+    6px calc(100% - 6px), 6px calc(100% - 12px), 0 calc(100% - 12px)
+  );
+}
+.frame-b::before {
+  content:"";
+  position:absolute;
+  z-index:0;
+  inset:4px;
+  background:var(--panel2);
+  clip-path:polygon(
+    0 8px, 4px 8px, 4px 4px, 8px 4px, 8px 0,
+    calc(100% - 8px) 0, calc(100% - 8px) 4px,
+    calc(100% - 4px) 4px, calc(100% - 4px) 8px, 100% 8px,
+    100% calc(100% - 8px), calc(100% - 4px) calc(100% - 8px),
+    calc(100% - 4px) calc(100% - 4px), calc(100% - 8px) calc(100% - 4px),
+    calc(100% - 8px) 100%, 8px 100%, 8px calc(100% - 4px),
+    4px calc(100% - 4px), 4px calc(100% - 8px), 0 calc(100% - 8px)
+  );
+  pointer-events:none;
+}
+.frame-b > * { position:relative; z-index:1; }
+.demo-cell.frame-b { padding:10px 8px; background:var(--wood-dark); }
+.demo-cell.frame-b::before { background:var(--cell); }
+.demo-card.frame-b { padding:14px 12px; background:var(--wood-dark); }
+.demo-card.frame-b::before { background:var(--panel2); }
+.demo-panel.frame-b { padding:16px 18px; background:var(--wood-dark); }
+.demo-panel.frame-b::before { background:var(--panel2); }
+.demo-button.frame-b { padding:14px 20px; background:var(--wood-dark); }
+.demo-button.frame-b::before { background:var(--accent); }
+.demo-button.secondary.frame-b::before { background:var(--gold-bg); }
+.rarity-card {
+  position:relative;
+  box-shadow:inset 0 0 0 2px var(--rarity-r);
+}
+.rarity-card::after {
+  content:"R";
+  position:absolute;
+  z-index:2;
+  top:10px;
+  right:12px;
+  min-width:20px;
+  padding:2px 4px;
+  background:var(--rarity-r);
+  color:#fff;
+  font-size:10px;
+  line-height:1.2;
+  font-weight:800;
+  text-align:center;
+}
+.css-sample {
+  margin:13px 0 0; padding:10px; overflow-wrap:anywhere;
+  white-space:pre-wrap; background:#fffdf4; border:1px solid var(--line);
+  color:#474236; font:11px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+.footer { margin-top:10px; color:var(--sub); font-size:11px; }
+@media (max-width:380px) {
+  body { padding:14px 9px 28px; }
+  .sample { padding:11px 9px 13px; }
+  .demo-grid { gap:10px; }
+  .demo-cell { min-height:54px; font-size:17px; }
+}
+</style>
+</head>
+<body>
+<main>
+  <h1>枠線ドット型 見本 v2</h1>
+  <p class="lead">B案に一本化し、枠線・角の欠き・影を2px単位に統一した改訂見本です。</p>
+  <div class="notice">このページは見本専用です。ゲーム本体のHTML・CSS・JavaScriptは変更していません。色は固定値で、OSのダークモードによる切り替えはありません。</div>
+
+  <section class="sample">
+    <h2>B案｜2px単位・統一寸法</h2>
+    <p class="summary">中程度の2段欠き。角の形と枠線の太さを全対象で共通化し、6pxの影で外周を表示します。</p>
+    <ul class="spec">
+      <li>基本単位：2px</li><li>外側の欠き：12px / 6px</li>
+      <li>枠線：4px</li><li>内側の欠き：8px / 4px</li><li>影：6px</li>
+    </ul>
+    <div class="demo-grid">
+      <div class="demo-unit">
+        <p class="demo-label">盤面のマス</p>
+        <div class="demo-board">
+          <div class="demo-cell frame-b"><span>7</span><small>完全一致</small></div>
+          <div class="demo-cell frame-b"><span>12</span></div>
+          <div class="demo-cell frame-b"><span>—</span></div>
+        </div>
+      </div>
+      <div class="demo-unit">
+        <p class="demo-label">カード</p>
+        <div class="demo-card frame-b">
+          <div class="card-top"><span>R｜列の商売</span><span>2/5</span></div>
+          <div class="card-number">+300₽</div>
+          <div class="card-bottom">同じ行で2個閉じる</div>
+        </div>
+      </div>
+      <div class="demo-panel frame-b">
+        <p class="panel-heading">パネル（ダイアログ）</p>
+        <p class="panel-copy">次の駒を選んでください。見出しと説明文を、枠線の内側に配置しています。</p>
+      </div>
+      <div class="demo-unit">
+        <p class="demo-label">ボタン</p>
+        <div class="demo-actions">
+          <button class="demo-button frame-b"><span>決定する</span></button>
+          <button class="demo-button secondary frame-b"><span>戻る</span></button>
+        </div>
+      </div>
+    </div>
+    <pre class="css-sample">.frame-b {
+  background: var(--wood-dark);
+  filter: drop-shadow(0 6px 0 rgba(38,35,28,.24));
+  clip-path: polygon(
+    0 12px, 6px 12px, 6px 6px, 12px 6px, 12px 0,
+    calc(100% - 12px) 0, calc(100% - 12px) 6px,
+    calc(100% - 6px) 6px, calc(100% - 6px) 12px, 100% 12px,
+    100% calc(100% - 12px), calc(100% - 6px) calc(100% - 12px),
+    calc(100% - 6px) calc(100% - 6px), calc(100% - 12px) calc(100% - 6px),
+    calc(100% - 12px) 100%, 12px 100%, 12px calc(100% - 6px),
+    6px calc(100% - 6px), 6px calc(100% - 12px), 0 calc(100% - 12px)
+  );
+}
+.frame-b::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  background: var(--panel2);
+  clip-path: polygon(
+    0 8px, 4px 8px, 4px 4px, 8px 4px, 8px 0,
+    calc(100% - 8px) 0, calc(100% - 8px) 4px,
+    calc(100% - 4px) 4px, calc(100% - 4px) 8px, 100% 8px,
+    100% calc(100% - 8px), calc(100% - 4px) calc(100% - 8px),
+    calc(100% - 4px) calc(100% - 4px), calc(100% - 8px) calc(100% - 4px),
+    calc(100% - 8px) 100%, 8px 100%, 8px calc(100% - 4px),
+    4px calc(100% - 4px), 4px calc(100% - 8px), 0 calc(100% - 8px)
+  );
+}</pre>
+  </section>
+
+  <section class="sample">
+    <h2>色付き境界との組み合わせ</h2>
+    <p class="summary">レア度Rを想定した青い2pxの内側境界を追加。外側の茶色い枠線と色付き境界が隣接しても、色の区別が残るか確認できます。</p>
+    <div class="demo-grid">
+      <div class="demo-unit">
+        <p class="demo-label">通常のB案</p>
+        <div class="demo-card frame-b">
+          <div class="card-top"><span>R｜列の商売</span><span>2/5</span></div>
+          <div class="card-number">+300₽</div>
+          <div class="card-bottom">同じ行で2個閉じる</div>
+        </div>
+      </div>
+      <div class="demo-unit">
+        <p class="demo-label">B案＋レア度境界</p>
+        <div class="demo-card frame-b rarity-card">
+          <div class="card-top"><span>列の商売</span><span>2/5</span></div>
+          <div class="card-number">+300₽</div>
+          <div class="card-bottom">同じ行で2個閉じる</div>
+        </div>
+      </div>
+    </div>
+    <p class="footer">青い境界はカード面の内側に2px幅で表示しています。角の欠き部分には重ねず、外周の枠線との間に背景色を残しています。</p>
+    <pre class="css-sample">.rarity-card {
+  position: relative;
+  box-shadow: inset 0 0 0 2px var(--rarity-r);
+}
+.rarity-card::after {
+  content: "R";
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  min-width: 20px;
+  padding: 2px 4px;
+  background: var(--rarity-r);
+  color: #fff;
+}</pre>
+  </section>
+  <p class="footer">色は前回見本と同じ固定パレットです。角の欠き・枠線・影のずれに関する寸法は2pxの倍数で統一しています。アニメーションは使用していません。</p>
+</main>
+</body>
+</html>
