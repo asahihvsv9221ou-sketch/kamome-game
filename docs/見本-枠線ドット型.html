@@ -127,7 +127,7 @@ h1 { margin:0 0 7px; font-size:22px; line-height:1.3; }
 .frame--a::before {
   content:"";
   position:absolute;
-  z-index:-1;
+  z-index:0;
   inset:2px;
   background:var(--panel2);
   clip-path:polygon(0 5px,5px 5px,5px 0,calc(100% - 5px) 0,calc(100% - 5px) 5px,100% 5px,100% calc(100% - 5px),calc(100% - 5px) calc(100% - 5px),calc(100% - 5px) 100%,5px 100%,5px calc(100% - 5px),0 calc(100% - 5px));
@@ -144,7 +144,7 @@ h1 { margin:0 0 7px; font-size:22px; line-height:1.3; }
 .frame--b::before {
   content:"";
   position:absolute;
-  z-index:-1;
+  z-index:0;
   inset:3px;
   background:var(--panel2);
   clip-path:polygon(0 8px,4px 8px,4px 4px,8px 4px,8px 0,calc(100% - 8px) 0,calc(100% - 8px) 4px,calc(100% - 4px) 4px,calc(100% - 4px) 8px,100% 8px,100% calc(100% - 8px),calc(100% - 4px) calc(100% - 8px),calc(100% - 4px) calc(100% - 4px),calc(100% - 8px) calc(100% - 4px),calc(100% - 8px) 100%,8px 100%,8px calc(100% - 4px),4px calc(100% - 4px),4px calc(100% - 8px),0 calc(100% - 8px));
@@ -160,17 +160,22 @@ h1 { margin:0 0 7px; font-size:22px; line-height:1.3; }
 .frame--c::before {
   content:"";
   position:absolute;
-  z-index:-1;
+  z-index:0;
   inset:3px;
   background:var(--panel2);
   clip-path:polygon(0 12px,4px 12px,4px 8px,8px 8px,8px 4px,12px 4px,12px 0,calc(100% - 12px) 0,calc(100% - 12px) 4px,calc(100% - 8px) 4px,calc(100% - 8px) 8px,calc(100% - 4px) 8px,calc(100% - 4px) 12px,100% 12px,100% calc(100% - 12px),calc(100% - 4px) calc(100% - 12px),calc(100% - 4px) calc(100% - 8px),calc(100% - 8px) calc(100% - 8px),calc(100% - 8px) calc(100% - 4px),calc(100% - 12px) calc(100% - 4px),calc(100% - 12px) 100%,12px 100%,12px calc(100% - 4px),8px calc(100% - 4px),8px calc(100% - 8px),4px calc(100% - 8px),4px calc(100% - 12px),0 calc(100% - 12px));
 }
 .frame--a, .frame--b, .frame--c { border:0; border-radius:0; }
+.frame--a > *, .frame--b > *, .frame--c > * { position:relative; z-index:1; }
+.demo-cell.frame--a::before, .demo-cell.frame--b::before, .demo-cell.frame--c::before { background:var(--cell); }
+.demo-button.frame--a::before, .demo-button.frame--b::before, .demo-button.frame--c::before { background:var(--accent); }
+.demo-button.secondary.frame--a::before, .demo-button.secondary.frame--b::before, .demo-button.secondary.frame--c::before { background:var(--gold-bg); }
 .frame--a::before, .frame--b::before, .frame--c::before { pointer-events:none; }
-.demo-panel.frame--a, .demo-panel.frame--b, .demo-panel.frame--c { padding:13px 14px; }
-.demo-card.frame--a, .demo-card.frame--b, .demo-card.frame--c { padding:11px 10px; }
-.demo-cell.frame--a, .demo-cell.frame--b, .demo-cell.frame--c { padding:6px 3px; }
-.demo-button.frame--a, .demo-button.frame--b, .demo-button.frame--c { padding:9px 15px; }
+.demo-panel.frame--a, .demo-panel.frame--b, .demo-panel.frame--c { padding:13px 14px; background:var(--wood-dark); }
+.demo-card.frame--a, .demo-card.frame--b, .demo-card.frame--c { padding:11px 10px; background:var(--wood-dark); }
+.demo-cell.frame--a, .demo-cell.frame--b, .demo-cell.frame--c { padding:6px 3px; background:var(--wood-dark); }
+.demo-button.frame--a, .demo-button.frame--b, .demo-button.frame--c { padding:9px 15px; background:var(--wood-dark); }
+.demo-button.secondary.frame--a, .demo-button.secondary.frame--b, .demo-button.secondary.frame--c { background:var(--wood-dark); }
 .css-sample {
   margin:13px 0 0;
   padding:10px;
@@ -203,9 +208,9 @@ h1 { margin:0 0 7px; font-size:22px; line-height:1.3; }
       <div class="demo-unit">
         <p class="demo-label">盤面のマス</p>
         <div class="demo-board">
-          <div class="demo-cell frame--a">7<small>完全一致</small></div>
-          <div class="demo-cell frame--a">12</div>
-          <div class="demo-cell frame--a" style="background:var(--cell-blank)">—</div>
+          <div class="demo-cell frame--a"><span>7</span><small>完全一致</small></div>
+          <div class="demo-cell frame--a"><span>12</span></div>
+          <div class="demo-cell frame--a"><span>—</span></div>
         </div>
       </div>
       <div class="demo-unit">
@@ -223,8 +228,8 @@ h1 { margin:0 0 7px; font-size:22px; line-height:1.3; }
       <div class="demo-unit">
         <p class="demo-label">ボタン</p>
         <div class="demo-actions">
-          <button class="demo-button frame--a">決定する</button>
-          <button class="demo-button secondary frame--a">戻る</button>
+          <button class="demo-button frame--a"><span>決定する</span></button>
+          <button class="demo-button secondary frame--a"><span>戻る</span></button>
         </div>
       </div>
     </div>
@@ -249,9 +254,9 @@ h1 { margin:0 0 7px; font-size:22px; line-height:1.3; }
       <div class="demo-unit">
         <p class="demo-label">盤面のマス</p>
         <div class="demo-board">
-          <div class="demo-cell frame--b">7<small>完全一致</small></div>
-          <div class="demo-cell frame--b">12</div>
-          <div class="demo-cell frame--b" style="background:var(--cell-blank)">—</div>
+          <div class="demo-cell frame--b"><span>7</span><small>完全一致</small></div>
+          <div class="demo-cell frame--b"><span>12</span></div>
+          <div class="demo-cell frame--b"><span>—</span></div>
         </div>
       </div>
       <div class="demo-unit">
@@ -269,8 +274,8 @@ h1 { margin:0 0 7px; font-size:22px; line-height:1.3; }
       <div class="demo-unit">
         <p class="demo-label">ボタン</p>
         <div class="demo-actions">
-          <button class="demo-button frame--b">決定する</button>
-          <button class="demo-button secondary frame--b">戻る</button>
+          <button class="demo-button frame--b"><span>決定する</span></button>
+          <button class="demo-button secondary frame--b"><span>戻る</span></button>
         </div>
       </div>
     </div>
@@ -295,9 +300,9 @@ h1 { margin:0 0 7px; font-size:22px; line-height:1.3; }
       <div class="demo-unit">
         <p class="demo-label">盤面のマス</p>
         <div class="demo-board">
-          <div class="demo-cell frame--c">7<small>完全一致</small></div>
-          <div class="demo-cell frame--c">12</div>
-          <div class="demo-cell frame--c" style="background:var(--cell-blank)">—</div>
+          <div class="demo-cell frame--c"><span>7</span><small>完全一致</small></div>
+          <div class="demo-cell frame--c"><span>12</span></div>
+          <div class="demo-cell frame--c"><span>—</span></div>
         </div>
       </div>
       <div class="demo-unit">
@@ -315,8 +320,8 @@ h1 { margin:0 0 7px; font-size:22px; line-height:1.3; }
       <div class="demo-unit">
         <p class="demo-label">ボタン</p>
         <div class="demo-actions">
-          <button class="demo-button frame--c">決定する</button>
-          <button class="demo-button secondary frame--c">戻る</button>
+          <button class="demo-button frame--c"><span>決定する</span></button>
+          <button class="demo-button secondary frame--c"><span>戻る</span></button>
         </div>
       </div>
     </div>
