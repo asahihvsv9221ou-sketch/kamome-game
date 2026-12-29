@@ -135,8 +135,8 @@ h1 { margin:0 0 7px; font-size:22px; line-height:1.3; }
 .demo-button.frame-b { padding:14px 20px; background:var(--wood-dark); }
 .demo-button.frame-b::before { background:var(--accent); }
 .demo-button.secondary.frame-b::before { background:var(--gold-bg); }
-.rarity-card {
-  position:relative;
+.rarity-card { position:relative; }
+.rarity-card::before {
   box-shadow:inset 0 0 0 2px var(--rarity-r);
 }
 .rarity-card::after {
@@ -262,8 +262,8 @@ h1 { margin:0 0 7px; font-size:22px; line-height:1.3; }
       </div>
     </div>
     <p class="footer">青い境界はカード面の内側に2px幅で表示しています。角の欠き部分には重ねず、外周の枠線との間に背景色を残しています。</p>
-    <pre class="css-sample">.rarity-card {
-  position: relative;
+    <pre class="css-sample">.rarity-card { position: relative; }
+.rarity-card::before {
   box-shadow: inset 0 0 0 2px var(--rarity-r);
 }
 .rarity-card::after {
