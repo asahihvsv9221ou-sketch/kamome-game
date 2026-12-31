@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="light">
 <!-- ホーム画面に追加したとき用: 木の駒アイコン・全画面表示・短い名前。
      iPhoneはapple-touch-iconとapple-mobile-web-app-*を、Androidは
      manifestを読む -->
@@ -14,8 +14,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ロシアンロト">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" media="(prefers-color-scheme: light)" content="#e8e4d8">
-<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#17181d">
+<meta name="theme-color" content="#e8e4d8">
 <title>ロシアンロトシミュレーター</title>
 <meta name="description" content="ロシアの伝統ゲーム『ロト』を対戦型にアレンジ。カードに駒を置いて列をそろえ、相手より多く稼いだ方の勝ち。全6ステージの魔改造ロトと、ふつうのロトが遊べます。">
 <meta property="og:title" content="ロシアンロトシミュレーター">
@@ -54,7 +53,11 @@
   --topbar:max(34px,calc(env(safe-area-inset-top,0px) + min(env(safe-area-inset-top,0px),34px)));
   --usable:calc(100dvh - var(--bottombar) - var(--topbar));
 }
-@media (prefers-color-scheme: dark){
+/* v0.33.0: 端末のダークモードは配色に反映させない。
+   従来のダークモード用メディア上書きは、すべて
+   「light かつ dark」という成立しない条件に変えて無効化した
+   （このブロックを含む）。color-scheme は light のみ */
+@media (prefers-color-scheme: light) and (prefers-color-scheme: dark){
   :root{
     --bg:#17181d; --panel:#21232b; --panel2:#262933; --ink:#ece7da; --sub:#a49d8c;
     --sub-strong:#d8d2c2; --odd:#ff9a8a;
@@ -292,7 +295,7 @@ button.cell.fillable.tens{border:2px dashed var(--purple)}
 .focus-act{flex:1;min-width:0;border:1.5px solid var(--line);background:var(--panel2);border-radius:10px;
   padding:3px 6px;font-weight:700;font-size:12.5px;line-height:1.2;min-height:34px;color:var(--sub)}
 .focus-act small{display:block;font-size:9.5px;font-weight:500}
-.focus-act.ready{border-color:var(--gold);background:var(--gold-bg);color:var(--ink)}
+.focus-act.ready{--bf:var(--gold);--bb:var(--gold-bg);--bbi:none;color:var(--ink)}
 .focus-act:disabled{opacity:.55;cursor:default}
 .enemy-head-row{display:flex;align-items:center;gap:7px;min-height:30px;margin-bottom:3px;flex-wrap:wrap}
 .enemy-head-row .lbl{font-size:11.5px;font-weight:700;color:var(--sub-strong)}
@@ -332,9 +335,9 @@ button.cell.fillable.tens{border:2px dashed var(--purple)}
 .btn{border:1.5px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:11px;
   padding:6px 10px;font-weight:700;font-size:13.5px;min-height:clamp(42px,calc(var(--usable)*.07),48px);flex:1;min-width:0;line-height:1.25}
 .btn small{display:block;font-size:10px;font-weight:500;color:var(--sub)}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary{--bb:var(--accent);--bbi:none;--bf:var(--accent);color:var(--accent-ink)}
 .btn.primary small{color:rgba(255,255,255,.85)}
-.btn.focus-btn{background:var(--gold-bg);border-color:var(--gold)}
+.btn.focus-btn{--bb:var(--gold-bg);--bbi:none;--bf:var(--gold)}
 .btn:disabled{opacity:.38;cursor:default}
 .btn:active:not(:disabled){transform:translateY(1px)}
 
@@ -483,8 +486,8 @@ button.cell.fillable.tens{border:2px dashed var(--purple)}
   border:2px dashed var(--line);color:var(--sub);background:var(--panel2)}
 .tray-chip.odd{border-style:solid;border-color:#b3382c;color:var(--odd)}
 .tray-chip.even{border-style:solid;border-color:#555;color:var(--ink)}
-.piece-btn.foe-pick{border-color:var(--accent);
-  background:color-mix(in srgb,var(--accent) 10%,var(--panel2))}
+.piece-btn.foe-pick{--bf:var(--accent);
+  --bb:color-mix(in srgb,var(--accent) 10%,var(--panel2));--bbi:none}
 .piece-btn.foe-pick .piece-dest{color:var(--accent)}
 .piece-btn.leftover-pick{opacity:.45}
 @media (max-width:480px){
@@ -579,8 +582,8 @@ button.cell.fillable.tens{border:2px dashed var(--purple)}
 .sound-row-head{display:flex;align-items:center;gap:8px}
 .sound-name{flex:1;min-width:0;font-weight:700;font-size:15px}
 .sound-toggle{flex:none;min-width:64px;padding:6px 14px;font-weight:900}
-.sound-toggle.on{background:var(--teal);border-color:var(--teal);color:#fff}
-@media (prefers-color-scheme: dark){
+.sound-toggle.on{--bb:var(--teal);--bbi:none;--bf:var(--teal);color:#fff}
+@media (prefers-color-scheme: light) and (prefers-color-scheme: dark){
   .sound-toggle.on{color:#06231f}
 }
 .sound-vol{display:flex;align-items:center;gap:10px;margin-top:10px}
@@ -1243,10 +1246,10 @@ button.cell.fillable.chosen{outline:3.5px solid var(--gold);outline-offset:-1px;
   background:var(--gold);color:#fff;z-index:3;
   box-shadow:0 0 0 2px var(--panel2),0 0 12px rgba(201,138,18,.7)}
 .cell-badge.chosen{background:#7a5205}
-.btn.selected{background:var(--gold);border-color:#8a5d06;color:#fff;
+.btn.selected{--bb:var(--gold);--bbi:none;--bf:#8a5d06;color:#fff;
   box-shadow:0 0 0 2px var(--panel2),0 0 10px rgba(201,138,18,.65)}
 .btn.selected small{color:rgba(255,255,255,.92)}
-.focus-act.selected{background:var(--gold);border-color:#8a5d06;color:#fff;
+.focus-act.selected{--bb:var(--gold);--bbi:none;--bf:#8a5d06;color:#fff;
   box-shadow:0 0 0 2px var(--panel2),0 0 10px rgba(201,138,18,.65);animation:none}
 .focus-act.selected small{color:rgba(255,255,255,.92)}
 /* 操作行: 破棄＋決定 */
@@ -1254,10 +1257,10 @@ button.cell.fillable.chosen{outline:3.5px solid var(--gold);outline-offset:-1px;
 .controls .finish-btn small{white-space:normal}
 /* 未選択で押せない間は、強調色を残さず灰色にして押せないことを示す。
    選択して押せるようになったら .btn.primary の通常の強調色に戻る */
-.controls .finish-btn:disabled{background:#c9c9c9;border-color:#adadad;color:#666;
+.controls .finish-btn:disabled{--bb:#c9c9c9;--bbi:none;--bf:#adadad;color:#666;
   opacity:1;box-shadow:none;cursor:default}
 .controls .finish-btn:disabled small{color:#7a7a7a}
-@media (prefers-color-scheme:dark){
+@media (prefers-color-scheme: light) and (prefers-color-scheme: dark){
   .controls .finish-btn:disabled{background:#3f424a;border-color:#555963;color:#a9adb6}
   .controls .finish-btn:disabled small{color:#9298a3}
 }
@@ -1438,15 +1441,16 @@ button.card.mini-player:focus-visible{outline:3px solid var(--gold);outline-offs
 .piece-btn .piece-keg .keg{filter:drop-shadow(0 2px 3px rgba(60,40,10,.35))}
 .piece-dest{font-size:9.5px;font-weight:900;line-height:1.35;white-space:nowrap;
   color:var(--sub)}
-.piece-btn.sel{border:2.5px solid var(--gold);background:var(--gold-bg);
+.piece-btn.sel{border-width:2.5px;border-style:solid;--bw:2.5px;
+  --bf:var(--gold);--bb:var(--gold-bg);--bbi:none;
   box-shadow:0 0 0 2px var(--panel2),0 0 10px rgba(201,138,18,.65)}
 .piece-btn.sel .piece-dest{color:var(--gold-ink)}
 .piece-btn.assigned{border-style:solid}
-.piece-btn.dest-fill{border-color:var(--good);background:color-mix(in srgb,var(--good) 12%,var(--panel2))}
+.piece-btn.dest-fill{--bf:var(--good);--bb:color-mix(in srgb,var(--good) 12%,var(--panel2));--bbi:none}
 .piece-btn.dest-fill .piece-dest{color:var(--good)}
-.piece-btn.dest-discard{border-color:var(--purple);background:color-mix(in srgb,var(--purple) 12%,var(--panel2))}
+.piece-btn.dest-discard{--bf:var(--purple);--bb:color-mix(in srgb,var(--purple) 12%,var(--panel2));--bbi:none}
 .piece-btn.dest-discard .piece-dest{color:var(--purple)}
-.piece-btn.assigned.sel{border-color:var(--gold)}
+.piece-btn.assigned.sel{--bf:var(--gold)}
 .piece-order{position:absolute;top:-6px;left:-4px;background:var(--gold);color:#fff;
   font-size:9.5px;font-weight:900;border-radius:50%;width:17px;height:17px;
   display:flex;align-items:center;justify-content:center;
@@ -1594,7 +1598,7 @@ button.card.mini-player:focus-visible{outline:3px solid var(--gold);outline-offs
    段階チップ（SR・SSRは効果の上乗せもチップに入れる） */
 :root{--cat-atk:#b3382c;--cat-def:#2c5f8a;--cat-heal:#2e7d4f;
   --cat-dis:#7a4a9e;--cat-comp:#c2620a}
-@media (prefers-color-scheme:dark){
+@media (prefers-color-scheme: light) and (prefers-color-scheme: dark){
   :root{--cat-atk:#e0655a;--cat-def:#6fa8d8;--cat-heal:#5cb887;
     --cat-dis:#c39bd8;--cat-comp:#eda15c}
 }
@@ -1674,7 +1678,7 @@ button.cell.fillable.exact{border:2.5px solid var(--gold)}
 .piece-dest svg{width:15px;height:15px;display:block}
 /* 未定の駒は破線枠だけで示し、上下動はさせない */
 .piece-btn.undecided{border-style:dashed}
-.piece-btn.foe-pick{border-style:solid;background:color-mix(in srgb,var(--accent) 10%,var(--panel2))}
+.piece-btn.foe-pick{--bb:color-mix(in srgb,var(--accent) 10%,var(--panel2));--bbi:none}
 .piece-btn.leftover-pick{border-style:dotted;filter:grayscale(.7)}
 /* ドラフト: 所有者は下辺の色帯＋隅の丸、未選択は金の破線＋脈動、
    残りは斜線＋退色。完全一致=★、列完成=横棒（色は自分/相手） */
@@ -3256,8 +3260,7 @@ button.cell.fillable.exact{border:2.5px solid var(--gold)}
 .focus-cost-num{font-size:11px;font-weight:900;color:var(--sub-strong);
   font-variant-numeric:tabular-nums;line-height:1}
 .focus-act.selected .focus-cost-num{color:#fff}
-.piece-btn.wild-piece{border-color:var(--gold);
-  box-shadow:inset 0 0 0 2px var(--gold)}
+.piece-btn.wild-piece{--bf:var(--gold)}
 .cell.mini-near::after,.cell.mini-done::after{
   content:"◆";position:absolute;top:0;right:1px;z-index:3;
   font-size:8px;line-height:1.2;color:var(--teal);pointer-events:none}
@@ -3333,8 +3336,8 @@ button.cell.fillable.exact{border:2.5px solid var(--gold)}
 .focusbar.has-rec .shield-act{flex:1.3}
 .focusbar.has-rec .left-act{flex:.62}
 .focusbar.has-rec .wild-act{flex:1.13}
-.focus-act.rec-act{flex:.95;border-color:var(--teal)}
-.focus-act.rec-act.selected{background:var(--teal);border-color:var(--teal);
+.focus-act.rec-act{flex:.95;--bf:var(--teal)}
+.focus-act.rec-act.selected{--bb:var(--teal);--bbi:none;--bf:var(--teal);
   color:#fff}
 .cell.recommend{outline:2.5px solid var(--teal);outline-offset:-1px;z-index:2;
   box-shadow:0 0 0 2px color-mix(in srgb,var(--teal) 35%,transparent)}
@@ -3344,7 +3347,7 @@ button.cell.fillable.exact{border:2.5px solid var(--gold)}
 .draft-piece.recommend{border-color:var(--teal);border-style:solid;
   box-shadow:0 0 0 2px color-mix(in srgb,var(--teal) 45%,transparent)}
 .draft-hint.recommend-hint{background:var(--teal);color:#fff}
-.btn.recommend{border-color:var(--teal);
+.btn.recommend{--bf:var(--teal);
   box-shadow:0 0 0 2px color-mix(in srgb,var(--teal) 45%,transparent)}
 .rec-chip{display:inline-block;background:var(--teal);color:#fff;
   font-size:10px;font-weight:900;line-height:1.5;padding:0 7px;
@@ -3431,7 +3434,7 @@ button.cell.fillable.exact{border:2.5px solid var(--gold)}
   --veil-panel2:rgba(255,253,244,.76);
   --veil-sheet:rgba(232,228,216,.80);
 }
-@media (prefers-color-scheme: dark){
+@media (prefers-color-scheme: light) and (prefers-color-scheme: dark){
   :root{
     --veil-bg:rgba(23,24,29,.87);
     --veil-panel:rgba(33,35,43,.90);
@@ -3642,13 +3645,13 @@ body{background-image:linear-gradient(var(--veil-bg),var(--veil-bg)),var(--tex-w
    初めて来た人にも見つかるよう、金地＋金の太枠で大きく見せる */
 .home-btn.omikuji{justify-content:center;text-align:center;
   min-height:64px;font-size:20px;
-  background:var(--gold-bg);border:2px solid var(--gold);
-  color:var(--gold-ink);box-shadow:var(--shadow)}
+  --bb:var(--gold-bg);--bbi:none;--bf:var(--gold);--bw:2px;border-width:2px;
+  --bshadow:transparent;color:var(--gold-ink);box-shadow:var(--shadow)}
 .home-btn.omikuji .home-label{flex:none}
 .home-btn.omikuji small{color:var(--gold-ink);opacity:.85}
 .home-story{margin:0;padding:4px 24px 0;text-align:center;
   color:var(--sub);font-size:13.5px;line-height:1.7;font-weight:700}
-.home-btn.primary{background:var(--accent);border-color:var(--accent);
+.home-btn.primary{--bb:var(--accent);--bbi:none;--bf:var(--accent);
   color:var(--accent-ink);justify-content:center;text-align:center;
   font-size:20px;min-height:64px}
 .home-btn.primary .home-label{flex:none}
@@ -3661,8 +3664,8 @@ body{background-image:linear-gradient(var(--veil-bg),var(--veil-bg)),var(--tex-w
 .home-bonus::before,.home-bonus::after{content:"";flex:1;
   border-top:1.5px dashed var(--gold)}
 .home-btn.bonus{min-height:60px;font-size:18px;padding:10px 14px;
-  background:var(--accent);border:2px solid var(--accent);
-  color:var(--accent-ink);
+  --bb:var(--accent);--bbi:none;--bf:var(--accent);--bw:2px;border-width:2px;
+  --bshadow:transparent;color:var(--accent-ink);
   box-shadow:var(--shadow)}
 .home-btn.bonus small{font-size:11.5px;color:rgba(255,255,255,.88)}
 .home-btn.bonus .home-beta{background:var(--panel2)}
@@ -3686,7 +3689,7 @@ body{background-image:linear-gradient(var(--veil-bg),var(--veil-bg)),var(--tex-w
   border:1.5px solid #fff;border-radius:999px;padding:1px 9px;
   box-shadow:0 2px 6px rgba(60,40,0,.35);transform:rotate(-4deg);
   pointer-events:none}
-@media (prefers-color-scheme: dark){
+@media (prefers-color-scheme: light) and (prefers-color-scheme: dark){
   .home-rec-badge{border-color:var(--panel2)}
 }
 /* 魔改造ロトのサブ画面（シート） */
@@ -3695,7 +3698,7 @@ body{background-image:linear-gradient(var(--veil-bg),var(--veil-bg)),var(--tex-w
 .makai-sheet .home-bonus-story{margin:2px 0 2px}
 .home-minor-row{display:grid;grid-template-columns:1.1fr 1fr .9fr;gap:9px}
 .home-btn.minor{min-height:44px;font-size:13.5px;padding:7px 12px;
-  background:transparent;color:var(--sub-strong)}
+  --bb:transparent;--bbi:none;color:var(--sub-strong)}
 .home-btn:active{transform:translateY(1px)}
 .home-btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .home-btn .home-state{flex:none;font-weight:900;color:var(--sub)}
@@ -3934,11 +3937,11 @@ button.cl-cell:disabled{cursor:default}
 .focusbar .shield-act,.focusbar.has-rec .shield-act{flex:1.42}
 .focusbar .left-act,.focusbar.has-rec .left-act{flex:.74}
 .focusbar .wild-act,.focusbar.has-rec .wild-act{flex:1.28}
-.focus-act.rec-act{border-color:var(--teal)}
+.focus-act.rec-act{--bf:var(--teal)}
 .focus-act.rec-act.ready{
-  background:color-mix(in srgb,var(--teal) 13%,var(--panel2));
+  --bb:color-mix(in srgb,var(--teal) 13%,var(--panel2));--bbi:none;
   color:var(--ink)}
-.focus-act.rec-act.selected{background:var(--teal);border-color:var(--teal);
+.focus-act.rec-act.selected{--bb:var(--teal);--bbi:none;--bf:var(--teal);
   color:#fff}
 /* マスの「ヒント」印は3文字ぶん少し小さく */
 .rec-mark{font-size:8px;padding:0 3px}
@@ -4052,13 +4055,13 @@ button.cl-cell:disabled{cursor:default}
    押すと一覧が開く。自分の番に使えるものがあるときだけ
    金の枠で静かに示す（点滅・震えはしない） */
 .controls .item-btn{flex:.85;color:var(--sub-strong);
-  background:color-mix(in srgb,var(--cell-blank) 55%,var(--panel2))}
+  --bb:color-mix(in srgb,var(--cell-blank) 55%,var(--panel2));--bbi:none}
 .controls .item-btn small{color:var(--sub);white-space:nowrap}
 .controls .item-btn.has-items{color:var(--ink)}
-.controls .item-btn.ready{border-color:var(--gold);
-  background:var(--gold-bg)}
-.controls .item-btn.selected{background:var(--gold);
-  border-color:#8a5d06;color:#fff}
+.controls .item-btn.ready{--bf:var(--gold);
+  --bb:var(--gold-bg);--bbi:none}
+.controls .item-btn.selected{--bb:var(--gold);--bbi:none;
+  --bf:#8a5d06;color:#fff}
 .controls .item-btn.selected small{color:rgba(255,255,255,.92)}
 /* 相手の持ちアイテム: 相手の顔の横に印だけの小さな札で出す */
 .item-holdings{display:inline-flex;align-items:center;gap:3px;flex:none}
@@ -4091,9 +4094,9 @@ button.cl-cell:disabled{cursor:default}
   line-height:1.45;margin-top:1px}
 .item-row .item-state{flex:none;font-size:11px;font-weight:900;
   color:var(--sub);white-space:nowrap}
-.item-row.usable{border-color:var(--gold)}
+.item-row.usable{--bf:var(--gold)}
 .item-row.usable .item-state{color:var(--gold-ink)}
-.item-row.selected{background:var(--gold-bg);border-color:var(--gold)}
+.item-row.selected{--bb:var(--gold-bg);--bbi:none;--bf:var(--gold)}
 .item-row:disabled{opacity:.62;cursor:default}
 .item-note{font-size:12px;color:var(--sub-strong);line-height:1.6;
   margin:10px 2px 0}
@@ -4155,7 +4158,7 @@ button.cl-cell:disabled{cursor:default}
 /* 系統色は彩度を抑えた色に置き換える */
 :root{--cat-atk:#9a5a52;--cat-def:#5b7484;--cat-heal:#6d7f63;
   --cat-dis:#7d6f8a;--cat-comp:#a07a4e}
-@media (prefers-color-scheme:dark){
+@media (prefers-color-scheme: light) and (prefers-color-scheme: dark){
   :root{--cat-atk:#c08a80;--cat-def:#93a9b8;--cat-heal:#a3b596;
     --cat-dis:#b3a4c2;--cat-comp:#c8a878}
 }
@@ -4245,7 +4248,7 @@ button.cell.fillable{border-style:solid}
     var(--tex-wood);
   background-size:auto,760px;background-position:0 0,24% 40%;
   border-color:#b39a72}
-@media (prefers-color-scheme:dark){
+@media (prefers-color-scheme: light) and (prefers-color-scheme: dark){
   .center{
     background-image:linear-gradient(rgba(23,24,29,.78),rgba(23,24,29,.78)),
       var(--tex-wood);
@@ -4306,7 +4309,7 @@ button.cell.fillable{border-style:solid}
 .race .focus-pips{border-radius:4px;
   background:color-mix(in srgb,var(--panel2) 90%,transparent);
   border:1px solid #3d2f22}
-@media (prefers-color-scheme:dark){
+@media (prefers-color-scheme: light) and (prefers-color-scheme: dark){
   .race-track{border-color:#6b5638}
   .race .focus-pips{border-color:#6b5638}
 }
@@ -4332,7 +4335,7 @@ button.cell.fillable{border-style:solid}
 .cards.enemy .row-near-chip{grid-area:near}
 .cards.enemy .effect-btn{grid-area:effect;justify-self:end;
   font-size:9.5px;padding:0 6px;min-height:18px;line-height:1.5;
-  border-width:1px}
+  border-width:1px;--bw:1px}
 .effect-btn{color:var(--ink);background:var(--panel2)}
 .race-fill{position:relative}
 .race-fill.foe{box-shadow:inset 0 0 0 2px rgba(255,240,210,.85)}
@@ -4436,7 +4439,7 @@ button.cell.fillable{border-style:solid}
 /* ===== 数字下の補助帯は文字なし・色だけ／手札確認は3×9 =====
    帯の文字（コペイカ+1・課税 −100・列+金額 など）は小さくて読めないため
    出さない。帯の中身は空にして、色の帯だけで種類を示す
-   （金＝完全一致／赤＝列完成／青緑＝一の位・課税／紫＝十の位・コペイカ／
+   （金＝完全一致／赤＝列完成／青緑＝一の位・課税／緑＝十の位・コペイカ／
    濃茶＝選択済み）。帯があるマスは数字が少し小さくなる従来の
    レイアウトはそのまま。詳細はマスの aria-label に従来どおり入る。
    手札確認（ドラフト中・抽選中）のカードは、数字だけを詰めず
@@ -4464,7 +4467,7 @@ button.cell.fillable{border-style:solid}
   --print-ink-faint:rgba(76,61,35,.30);
   --print-paper:rgba(255,253,244,.48);
 }
-@media (prefers-color-scheme:dark){
+@media (prefers-color-scheme: light) and (prefers-color-scheme: dark){
   :root{
     --paper-edge-hi:#3a3d47;
     --paper-edge:#2e303a;
@@ -4504,7 +4507,7 @@ button.card.mini-player{
     0 5px 7px var(--paper-cast-soft),
     2px 9px 16px var(--paper-cast);
 }
-@media (prefers-color-scheme:dark){
+@media (prefers-color-scheme: light) and (prefers-color-scheme: dark){
   .card:not(.empty),.deal-big-card,.classic-card,.card-back{
     box-shadow:
       inset 0 1px 0 rgba(255,255,255,.16),
@@ -4711,7 +4714,7 @@ button.card.mini-player{
     inset -1px 0 0 var(--print-ink-faint),
     inset 0 -1px 0 var(--print-ink-faint);
 }
-@media (prefers-color-scheme:dark){
+@media (prefers-color-scheme: light) and (prefers-color-scheme: dark){
   .cell.blank,.cl-cell.blank{background-color:rgba(0,0,0,.20)}
 }
 /* 9列の右端と最終行の下端は外枠と二重にしない */
@@ -5088,7 +5091,7 @@ h1,h2,
 .home-panel{position:relative;border-color:#c4a061;
   background-image:linear-gradient(rgba(250,243,224,.52),rgba(250,243,224,.52)),var(--tex-paper)}
 .home-panel>*{position:relative;z-index:1}
-@media (prefers-color-scheme:dark){
+@media (prefers-color-scheme: light) and (prefers-color-scheme: dark){
   .home-panel{border-color:var(--line);
     background-image:linear-gradient(var(--veil-panel),var(--veil-panel)),var(--tex-paper)}
 }
@@ -5120,7 +5123,7 @@ h1,h2,
 }
 
 /* サブタイトル: ダークモードでは読める金茶にする */
-@media (prefers-color-scheme:dark){
+@media (prefers-color-scheme: light) and (prefers-color-scheme: dark){
   .home-title-sub{color:#d3ac72}
 }
 @media (max-height:560px){
@@ -5181,7 +5184,7 @@ button.cl-cell.pending:active{transform:none}
   --enamel-2:#e9dcba;
   --enamel-edge:#4d3f22;
 }
-@media (prefers-color-scheme:dark){
+@media (prefers-color-scheme: light) and (prefers-color-scheme: dark){
   :root{
     --iron-hi:#4c463e;
     --iron-1:#332f29;
@@ -5225,7 +5228,7 @@ button.cl-cell.pending:active{transform:none}
     0 2px 5px rgba(31,28,18,.3),
     0 8px 18px rgba(31,28,18,.16);
 }
-@media (prefers-color-scheme:dark){
+@media (prefers-color-scheme: light) and (prefers-color-scheme: dark){
   .center{
     box-shadow:
       inset 0 0 0 1px rgba(178,140,62,.28),
@@ -5265,7 +5268,7 @@ button.cl-cell.pending:active{transform:none}
     0 0 0 1px rgba(23,20,15,.85),
     0 2px 5px rgba(20,18,12,.45);
 }
-@media (prefers-color-scheme:dark){
+@media (prefers-color-scheme: light) and (prefers-color-scheme: dark){
   .race-track,.screen .race-track,.screen.p3 .race-track,
   .center .race-track{
     box-shadow:
@@ -5335,7 +5338,7 @@ button.cl-cell.pending:active{transform:none}
     inset 0 -1px 0 rgba(77,63,34,.22),
     0 1px 2px rgba(0,0,0,.35);
 }
-@media (prefers-color-scheme:dark){
+@media (prefers-color-scheme: light) and (prefers-color-scheme: dark){
   .race-diff,.round-left{
     box-shadow:
       inset 0 1px 0 rgba(255,255,255,.14),
@@ -5373,26 +5376,28 @@ button.cl-cell.pending:active{transform:none}
     0 1px 2px rgba(0,0,0,.3);
   border:1px solid rgba(23,20,15,.45)}
 .center .focus-act{
-  background-color:var(--enamel-1);
-  background-image:linear-gradient(180deg,
+  --bb:var(--enamel-1);
+  --bbi:linear-gradient(180deg,
     var(--enamel-hi) 0,var(--enamel-1) 55%,var(--enamel-2) 100%);
-  border:1.5px solid var(--brass-2);
-  box-shadow:
+  --bf:var(--brass-2);
+  --bsh:
     inset 0 1px 0 rgba(255,255,255,.7),
     inset 0 -2px 3px rgba(77,63,34,.18),
-    0 1px 2px rgba(0,0,0,.35);
+    inset 0 0 0 var(--bw) var(--bf);
+  box-shadow:0 1px 2px rgba(0,0,0,.35);
 }
 .center .focus-act.ready{
-  background-color:var(--gold-bg);
-  background-image:
+  --bb:var(--gold-bg);
+  --bbi:
     linear-gradient(180deg,#fdf3d0 0,var(--gold-bg) 52%,#e8cb7f 100%);
-  border-color:var(--brass-deep);
+  --bf:var(--brass-deep);
 }
 .center .focus-act.selected{
-  box-shadow:
+  --bsh:
     inset 0 2px 4px rgba(23,20,15,.3),
     inset 0 -1px 0 rgba(255,255,255,.4),
-    0 0 0 1.5px var(--gold);
+    inset 0 0 0 var(--bw) var(--bf);
+  box-shadow:0 0 0 1.5px var(--gold);
 }
 .center .focusbar>.focus-pips,.center .focus-pips,
 .turnlog-score .focus-pips{
@@ -5883,7 +5888,7 @@ button.cell.fillable.chosen .cell-badge.chosen{
 .card .effect,.deal-big-card .big-card-effect{color:#4a463c}
 .card .progress,.deal-big-card .progress{color:#6d675a}
 .card .tier-chip.tier-n,.deal-big-card .tier-chip.tier-n{color:#4a463c}
-.card .effect-btn{background:#f3efe2;border-color:#b9b2a0;color:#26231c}
+.card .effect-btn{--bb:#f3efe2;--bbi:none;--bf:#b9b2a0;color:#26231c}
 /* --- 通常マス: 白い紙・細い罫線・黒い数字（ふつうのロトと同じ） ---
    地色や印を持つ状態クラス（埋まった・仮置き・直近・置ける・
    脅威・一致の印など）は :not で外し、従来の表示をそのまま残す */
@@ -6447,6 +6452,117 @@ button.cell.fillable.chosen .cell-badge.chosen{
 .shop-state.locked{flex:none;font-weight:900;font-size:13px;
   color:var(--sub-strong)}
 .shop-item.locked .shop-name{color:var(--sub-strong)}
+
+/* ===== v0.33.0: 十の位ガイド（緑）／枠線ドット型（見本v3） =====
+   (1) color-scheme は light のみ（head の meta と同じ指定を
+       ここにも置き、端末のダークモードで配色が変わらない
+       ことを二重に固定する）
+   (2) 十の位一致のガイドは緑（--good）で目立たせる。
+       一の位一致のガイド（青緑 --teal）は従来どおりで、
+       メイン盤面の置けるマスの輪も青緑にそろえた。
+       両方に一致するマスは完全一致として金の表示が優先する
+       （.exact が勝つ従来の優先順位のまま）ので、緑・青緑の
+       ガイドとは競合しない。十の位の帯バッジ、簡略表示・
+       相手マス・凡例チップの十の位印も緑にそろえる
+   (3) 枠線ドット型（見本v3の候補寸法）: 基本単位1px、
+       角の欠き4px／2px（階段状の切り欠き）、枠は従来の
+       2px前後の線、影は2pxの落差。対象は盤面のマス／
+       カード／パネル／ボタン。内側の余白は足さないので
+       数字の表示領域は変わらず、小さいマスでも数字を
+       圧迫しない。レア度枠は従来の内側リング（色線は
+       1px幅: R=青／SR=紫／SSR=金）をそのまま使う */
+:root{color-scheme:light}
+/* --- (2) 十の位ガイド: 緑 --- */
+.card .grid button.cell.fillable:not(.exact):not(.chosen):not(.recommend),
+.card .hand-grid button.cell.fillable:not(.exact):not(.chosen):not(.recommend){
+  box-shadow:inset 0 0 0 2px var(--teal)}
+.card .grid button.cell.fillable.tens:not(.exact):not(.chosen):not(.recommend),
+.card .hand-grid button.cell.fillable.tens:not(.exact):not(.chosen):not(.recommend){
+  box-shadow:inset 0 0 0 2px var(--good)}
+.mini-player .cell.match-tens,.cards.enemy .cell.match-tens{
+  box-shadow:inset 0 0 0 1.5px var(--good),inset 0 -3px 0 var(--good)}
+.mini-player .cell.match-tens.match-dim,.cards.enemy .cell.match-tens.match-dim{
+  box-shadow:inset 0 0 0 1.5px rgba(46,125,79,.45),
+    inset 0 -3px 0 rgba(46,125,79,.45)}
+.legend-chip.match-tens{
+  border:2px dashed var(--good);background:rgba(46,125,79,.16);
+  box-shadow:inset 0 -3px 0 var(--good);color:var(--ink)}
+.legend-chip.match-tens.match-dim{
+  border-color:rgba(46,125,79,.45);background:rgba(46,125,79,.07);
+  box-shadow:inset 0 -3px 0 rgba(46,125,79,.45)}
+.cell-badge.tens{background:var(--good)}
+/* --- (3) 枠線ドット型: 角の欠き（4px／2pxの階段） --- */
+.home-panel,.sheet,.draw-sheet,.center,
+.card,.deal-big-card,.card-back,.classic-card,
+.turnlog-score,.intent-strip,.forecast-strip,
+.draft-piece,.draft-tray,
+.cell,.cl-cell,.big-num-chip{
+  clip-path:polygon(0 4px,2px 4px,2px 2px,4px 2px,4px 0,
+    calc(100% - 4px) 0,calc(100% - 4px) 2px,calc(100% - 2px) 2px,
+    calc(100% - 2px) 4px,100% 4px,100% calc(100% - 4px),
+    calc(100% - 2px) calc(100% - 4px),calc(100% - 2px) calc(100% - 2px),
+    calc(100% - 4px) calc(100% - 2px),calc(100% - 4px) 100%,
+    4px 100%,4px calc(100% - 2px),2px calc(100% - 2px),
+    2px calc(100% - 4px),0 calc(100% - 4px))}
+/* 角丸は欠きに置き換える */
+.home-panel,.sheet,.draw-sheet,.center{border-radius:0}
+/* ボタン類: button 要素自体に clip-path を当てると枠線の描画が
+   崩れる（実機プローブで確認: 上下の線だけがずれて描かれた）。
+   そのため要素本体は地・枠とも透明にし、背景側の疑似要素
+   （::before）を欠き形に切り抜いて、そこに地（--bb／--bbi）と
+   枠（inset の box-shadow: 太さ --bw・色 --bf）を描く。
+   枠線は疑似要素の中で完結するので崩れず、文字とタップ判定は
+   要素本体のままで変わらない。疑似要素は border 込みの大きさに
+   合わせるため、inset は枠太さ（--bw）の分だけ外へ広げる。
+   状態色は各状態ルール側で変数を差し替える（従来の
+   background／border-color の指定を付け替えた）。
+   破線・点線の枠（.piece-btn の未決定表示など）は inset の
+   box-shadow では描けないため、枠は実線に統一した。
+   .home-btn の2px落差影は ::after を2px下げて同じ欠き形で描く
+   （--bshadow が透明のボタンは落差影なし） */
+.btn,.home-btn,.mini-btn,.menu-item,.focus-act,.piece-btn,
+.stage-arrow,.item-row,.effect-btn,.intent-toggle,.classic-history-toggle{
+  border-radius:0;position:relative;isolation:isolate;
+  background:transparent;border-color:transparent}
+.btn,.home-btn,.mini-btn,.menu-item,.focus-act,.piece-btn{
+  --bf:var(--line);--bw:1.5px;--bb:var(--panel2);
+  --bbi:linear-gradient(var(--veil-panel2),var(--veil-panel2)),var(--tex-paper)}
+.mini-btn{--bw:1px}
+.piece-btn{--bw:2px}
+.stage-arrow,.item-row,.effect-btn,.intent-toggle,.classic-history-toggle{
+  --bf:var(--line);--bw:1.5px;--bb:var(--panel2);--bbi:none}
+.stage-arrow{--bb:var(--panel)}
+.intent-toggle,.classic-history-toggle{--bw:1px}
+.btn::before,.home-btn::before,.mini-btn::before,.menu-item::before,
+.focus-act::before,.piece-btn::before,.stage-arrow::before,.item-row::before,
+.effect-btn::before,.intent-toggle::before,.classic-history-toggle::before{
+  content:"";position:absolute;inset:calc(-1*var(--bw));z-index:-1;
+  background-color:var(--bb);background-image:var(--bbi);
+  background-size:auto,300px;background-position:0 0,48% 42%;
+  box-shadow:var(--bsh,inset 0 0 0 var(--bw) var(--bf));
+  clip-path:polygon(0 4px,2px 4px,2px 2px,4px 2px,4px 0,
+    calc(100% - 4px) 0,calc(100% - 4px) 2px,calc(100% - 2px) 2px,
+    calc(100% - 2px) 4px,100% 4px,100% calc(100% - 4px),
+    calc(100% - 2px) calc(100% - 4px),calc(100% - 2px) calc(100% - 2px),
+    calc(100% - 4px) calc(100% - 2px),calc(100% - 4px) 100%,
+    4px 100%,4px calc(100% - 2px),2px calc(100% - 2px),
+    2px calc(100% - 4px),0 calc(100% - 4px))}
+.home-btn{--bshadow:rgba(60,50,20,.20)}
+.home-btn:not(.deny-state)::after{
+  content:"";position:absolute;inset:calc(-1*var(--bw));z-index:-2;
+  transform:translateY(2px);background:var(--bshadow);
+  clip-path:polygon(0 4px,2px 4px,2px 2px,4px 2px,4px 0,
+    calc(100% - 4px) 0,calc(100% - 4px) 2px,calc(100% - 2px) 2px,
+    calc(100% - 2px) 4px,100% 4px,100% calc(100% - 4px),
+    calc(100% - 2px) calc(100% - 4px),calc(100% - 2px) calc(100% - 2px),
+    calc(100% - 4px) calc(100% - 2px),calc(100% - 4px) 100%,
+    4px 100%,4px calc(100% - 2px),2px calc(100% - 2px),
+    2px calc(100% - 4px),0 calc(100% - 4px))}
+/* パネル類の影は2pxの落差に寄せる（clip-path では従来の
+   box-shadow が角の外へ出ないため、落差影で置き換える） */
+.home-panel,.sheet{box-shadow:0 2px 0 rgba(60,50,20,.18)}
+/* 列完成の札は、カードの角の欠きに切られないよう内側へ寄せる */
+.card .row-done-banner{top:2px}
 </style>
 </head>
 <body>
@@ -16287,7 +16403,7 @@ function publicRulesOverlayHTML(){
       '<span class="lg"><span class="legend-chip match-ones">32</span>一の位一致＝−'+rub(1)+'</span>'+
       '<span class="lg"><span class="legend-chip match-tens">47</span>十の位一致＝コペイカ'+focusPizzaHTML(CFG.focusMax,{mini:true,after:true})+'+1</span>'+
       '<span class="lg"><span class="legend-chip match-none">35</span>埋められない</span></div>'+
-      '<p>割り当てた駒やマスをもう一度押すと割り当てが外れ、「決定」を押すまでは何度でも選び直せます。一の位・十の位のボーナスは各1ラウンド1回までで、完全一致のときは付きません。完全一致でない置き方でも、カード効果の条件（「数字を閉じる度」「同じ列で数字を2個閉じる度」「数字を3個閉じる度」）を満たせば効果は発動します。マスの下の帯は色だけで結果の種類を示し（金＝完全一致／赤＝列完成／青緑＝一の位・課税／紫＝十の位・コペイカ）、列完成ができるマスには赤枠が付きます。</p>'+
+      '<p>割り当てた駒やマスをもう一度押すと割り当てが外れ、「決定」を押すまでは何度でも選び直せます。一の位・十の位のボーナスは各1ラウンド1回までで、完全一致のときは付きません。完全一致でない置き方でも、カード効果の条件（「数字を閉じる度」「同じ列で数字を2個閉じる度」「数字を3個閉じる度」）を満たせば効果は発動します。マスの下の帯は色だけで結果の種類を示し（金＝完全一致／赤＝列完成／青緑＝一の位・課税／緑＝十の位・コペイカ）、列完成ができるマスには赤枠が付きます。</p>'+
       '<h3>列完成・役・ミニ役</h3>'+
       '<p><b>横5個の数字が全部閉じたら列完成</b>で'+rub(CFG.rowScore)+'稼ぎ、そのカードは終了して手札から外れます（縦・斜めは列完成にはなりません）。ラウンド終了時に手札が次のラウンドの上限未満なら、候補3枚から1枚選んで補充します。</p>'+
       '<p><b>役</b>は列が完成したとき、その列の5つの数字の並びで判定して列完成に上乗せされます。違う役は重なります。役の最大は、カードの見出しの「役 最大」の札に出ます（そのカードで一番高い列の見込みです）。役に関わるマスには下辺に金の線が付きます。</p>'+
@@ -17346,7 +17462,7 @@ function homeHTML(){
     "</nav>"+
     (standalone?"":'<p class="home-add-note">ホーム画面に追加できます'+
       '（Safariの共有ボタン →「ホーム画面に追加」）</p>')+
-    '<div class="home-version">v0.32.0</div>'+
+    '<div class="home-version">v0.33.0</div>'+
     '<div class="home-footer">'+
     '<a class="home-contact" href="https://forms.gle/dXEMHCRG3FUAVSfN7" '+
     'target="_blank" rel="noopener">バグ報告・お問い合わせ</a>'+
