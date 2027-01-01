@@ -1,3 +1,4 @@
+"use strict";
 /* ===== 進行: 操作 → まとめて解決 → ログ → ターンエンド ===== */
 function queueEffect(entry){
   entry.seq=++G.queueSeq;
