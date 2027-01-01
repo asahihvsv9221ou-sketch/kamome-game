@@ -6889,3 +6889,29 @@ button.cell.fillable.chosen .cell-badge.chosen{
 .tutorial-spot{border-color:transparent;border-radius:0}
 .tutorial-spot::after{content:"";position:absolute;inset:0;
   border:3px solid var(--gold);clip-path:var(--dot-notch)}
+/* ===== v0.44.2/0.44.3（スペース版からのポート） ===== */
+/* 見込み帯: 選択が見込みに反映されている間は明るく保つ */
+.forecast-strip.lit{border:2px solid var(--good);
+  background:color-mix(in srgb,var(--good) 20%,var(--panel));
+  box-shadow:inset 0 0 12px color-mix(in srgb,var(--good) 35%,transparent)}
+/* 選択中の駒: ボタンと駒自体に静止した金の光彩（点滅・震えなし） */
+.piece-btn.sel{filter:drop-shadow(0 0 5px rgba(201,138,18,.75))}
+.piece-btn.sel svg{filter:drop-shadow(0 0 3px rgba(201,138,18,.8)) brightness(1.1)}
+/* コペイカ表示の囲み: 地のある札だけ欠き形に（ピザ型ゲージ本体は円のまま） */
+.focusbar>.focus-pips,.race .focus-pips,.race-actor .focus-pips{
+  border-radius:0;clip-path:var(--dot-notch)}
+/* 手元グループ囲み: はみ出す札を切らないよう ::before 方式 */
+.hand-group{border-radius:0;border-color:transparent;background:transparent}
+.hand-group::before{content:"";position:absolute;inset:0;z-index:-1;
+  background:var(--panel);box-shadow:inset 0 0 0 1.5px var(--line);
+  clip-path:var(--dot-notch)}
+.hand-group-focus{background:transparent;border-color:transparent}
+.hand-group-focus::before{
+  background:color-mix(in srgb,var(--gold) 7%,var(--panel));
+  box-shadow:inset 0 0 0 1.5px var(--gold)}
+/* お金メーターまわり */
+.scorebar,.scorerow .scorebar,.turnlog-score .scorebar,
+.race-track,.race-fillwrap{border-radius:0;clip-path:var(--dot-notch)}
+/* 効果チップ・バッジ類の角をドット型に統一 */
+.cell-badge,.rec-mark,.forecast-chip,.item-chip,.role-chip,.focus-tag{
+  border-radius:0;clip-path:var(--dot-notch)}

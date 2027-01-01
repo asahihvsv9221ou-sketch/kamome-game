@@ -630,14 +630,23 @@ function trickFoeCandidates(actorKey){
   return (G.draft.picks[foeKey]||[]).filter(function(i){
     return i!==leftover&&!assigned[i];});
 }
-function performTrick(actorKey,selectedPiece){
+function performTrick(actorKey,selectedPiece,forceOwn){
   var actor=G[actorKey];
   if(!actorHasItem(actor,"trick"))return null;
-  var ownCands=trickOwnCandidates(actorKey,selectedPiece);
   var foeCands=trickFoeCandidates(actorKey);
-  if(!ownCands.length||!foeCands.length)return null;
+  if(!foeCands.length)return null;
+  var ownIndex;
+  if(forceOwn===null||forceOwn===undefined){
+    var ownCands=trickOwnCandidates(actorKey,selectedPiece);
+    if(!ownCands.length)return null;
+    ownIndex=ownCands[Math.floor(Math.random()*ownCands.length)];
+  }else{
+    /* プレイヤーの実操作専用: 選択中の駒そのものを交換に出す */
+    if((G.draft.picks[actorKey]||[]).indexOf(forceOwn)<0)return null;
+    if(forceOwn===G.draft.leftover)return null;
+    ownIndex=forceOwn;
+  }
   if(!consumeItem(actor,"trick"))return null;
-  var ownIndex=ownCands[Math.floor(Math.random()*ownCands.length)];
   var foeIndex=foeCands[Math.floor(Math.random()*foeCands.length)];
   var foeKey=actorKey==="player"?"enemy":"player";
   var ownPos=G.draft.picks[actorKey].indexOf(ownIndex);
@@ -692,12 +701,16 @@ function ensureEnemyPlan(allowTrick){
    相手が先に使ったトリックのチップは予定に残す */
 function playerUseTrick(){
   if(!playerCanSelect())return false;
-  var res=performTrick("player",G.selectedPiece);
+  if(G.selectedPiece===null||G.selectedPiece===undefined)return false;
+  var res=performTrick("player",G.selectedPiece,G.selectedPiece);
   if(!res)return false;
   seItemUse();
   /* 交換に出した駒の行き先と強制割当の選択は戻す */
   if(G.choice.pieces[res.ownIndex])unassignPiece(res.ownIndex);
   if(G.choice.focusWild===res.ownIndex)G.choice.focusWild=null;
+  /* 選択は受け取った駒へ引き継ぐ */
+  G.selectedPiece=res.foeIndex;
+  G.drawn=G.roundDraws[res.foeIndex];
   var oldPlan=G.enemyPlan;
   var trickEntry=oldPlan?oldPlan.actions.filter(function(e){
     return e.type==="itemTrick";})[0]:null;

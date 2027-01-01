@@ -230,7 +230,7 @@ function homeHTML(){
     "</nav>"+
     (standalone?"":'<p class="home-add-note">ホーム画面に追加できます'+
       '（Safariの共有ボタン →「ホーム画面に追加」）</p>')+
-    '<div class="home-version">v0.44.1</div>'+
+    '<div class="home-version">v0.44.3</div>'+
     '<div class="home-footer">'+
     '<a class="home-contact" href="https://forms.gle/dXEMHCRG3FUAVSfN7" '+
     'target="_blank" rel="noopener">バグ報告・お問い合わせ</a>'+

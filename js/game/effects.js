@@ -155,9 +155,9 @@ function nextRound(){
       if(G.player.items.indexOf("double")<0)G.player.items.push("double");
     }
     grantItem(G.enemy);
-    G.tut.gateText="ここからは9ラウンド目まで、通常ルールで自由に"+
-      "遊んでいいよ。アイテムを2個渡したよ。リロールは駒を選ぶ番に、"+
-      "二重取りは自分の番に、手元の「アイテム」から使うよ。";
+    G.tut.gateText="ここからは9ラウンド目まで、通常のルールで自由に"+
+      "遊んでください。アイテムを2つお渡ししました。リロールは駒を選ぶ番に、"+
+      "二重取りは自分の番に、手元の「アイテム」から使えます。";
     G.tut.pending=function(){};
   }
   /* 先攻は各ラウンドのサイコロで決まる */

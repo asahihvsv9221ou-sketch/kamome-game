@@ -951,7 +951,8 @@ function forecastHTML(){
     "）"+
     (f.shieldEffective>0?"。相手に課税 −"+rub(f.shieldEffective)+"をかける":"")+
     (f.focusDelta!==0?"。コペイカは"+(f.focusDelta>0?"+"+f.focusDelta:f.focusDelta):"");
-  return '<div class="forecast-strip" role="img" aria-label="'+esc(label)+
+  var lit=(f.assigned>0||f.focusSpend>0||f.doubleItem);
+  return '<div class="forecast-strip'+(lit?" lit":"")+'" role="img" aria-label="'+esc(label)+
     '" title="'+esc(label)+'"><span class="forecast-label">見込み</span>'+
     '<span class="forecast-net">+'+rub(f.net)+"</span>"+
     '<span class="forecast-chips">'+chips.map(function(ch){
@@ -1806,11 +1807,11 @@ function itemsOverlayHTML(){
         :"持っていない";
     }else if(d.id==="trick"){
       var canTrick=myTurn&&count>0&&
-        trickOwnCandidates("player",G.selectedPiece).length>0&&
+        G.selectedPiece!==null&&G.selectedPiece!==undefined&&
         trickFoeCandidates("player").length>0;
       usable=canTrick;
       state=!count?"持っていない":canTrick?"使う"
-        :myTurn?"交換できる駒がない":"自分の番に使う";
+        :myTurn?"駒を選ぶと使える":"自分の番に使う";
     }else{
       selected=!!(G.choice&&G.choice.doubleItem);
       usable=myTurn&&(selected||count>0);
