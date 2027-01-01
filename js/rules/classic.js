@@ -1,3 +1,4 @@
+"use strict";
 /* ===== ルール（一般公開用） =====
    メニューの「ルール」は誰でも見られる遊び方だけを書く */
 function publicRulesOverlayHTML(){
