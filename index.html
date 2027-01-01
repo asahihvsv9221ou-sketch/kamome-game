@@ -6833,6 +6833,99 @@ button.cell.fillable.chosen .cell-badge.chosen{
   .story-masha-art{top:39%;width:42vw;min-width:126px}
 }
 @media (prefers-reduced-motion: reduce){.story-masha-art{animation:none}}
+
+/* ===== v0.43.0: 角の最終統一（ドット枠の型・全画面） =====
+   角丸の四角い要素が残らないよう、全画面を洗い出して
+   v0.33.0 で決めたドット枠の型（基本単位1px、角の欠き
+   4px／2pxの階段、枠2px前後、影は2pxの落差）にそろえる。
+   手法は v0.33.0 と同じ: ボタンでない要素は要素本体を
+   欠き形に切り抜き（clip-path）、ボタンは背景側の疑似要素
+   （::before）を欠き形にして地と枠を描く（要素本体に
+   clip-path を当てると枠線の描画が崩れるため）。
+   レア度などの色枠・色づけは従来のまま活かす。
+   対象外: 円そのものの要素（駒・サイコロの目・丸ドット・
+   顔アイコン等の border-radius:50%）と、お金メーター
+   （.race-track／.scorebar。本人の指定で両端の丸を維持） */
+:root{
+  --dot-notch:polygon(0 4px,2px 4px,2px 2px,4px 2px,4px 0,
+    calc(100% - 4px) 0,calc(100% - 4px) 2px,calc(100% - 2px) 2px,
+    calc(100% - 2px) 4px,100% 4px,100% calc(100% - 4px),
+    calc(100% - 2px) calc(100% - 4px),calc(100% - 2px) calc(100% - 2px),
+    calc(100% - 4px) calc(100% - 2px),calc(100% - 4px) 100%,
+    4px 100%,4px calc(100% - 2px),2px calc(100% - 2px),
+    2px calc(100% - 4px),0 calc(100% - 4px))}
+/* --- パネル・シート・帯（既適用分の再確認＋未適用分） --- */
+.home-panel,.sheet,.draw-sheet,.deal-sheet,.center,
+.turnlog-score,.intent-strip,.forecast-strip,.draft-tray,
+.tutorial-coach,.tutp-bar,.story-textbox,.story-table-popup,
+.sound-row,.shop-item,.enh-cand,.enh-offer,.home-points,
+.stage-switch,.classic-stage,.turn-banner,.toast,
+.unlock-note,.stage-result-note,.points-note,.enh-note,
+.omikuji-fortune,.tut-opt,.hands-empty,.die{
+  border-radius:0;clip-path:var(--dot-notch)}
+/* 切り抜いた要素の影は2pxの落差に寄せる（従来の柔らかい
+   box-shadow は clip-path で角の外へ出ないため） */
+.tutorial-coach{box-shadow:0 2px 0 rgba(20,16,4,.30)}
+.tutp-bar{box-shadow:0 2px 0 rgba(60,50,20,.18)}
+.story-textbox{box-shadow:0 2px 0 rgba(0,0,0,.40)}
+.turn-banner,.toast{box-shadow:0 2px 0 rgba(60,50,20,.18)}
+/* --- チップ・バッジ・札・小さなラベル類 --- */
+.tag,.tier-chip,.role-chip,.round-badge,.draft-owner,.draft-hint,
+.mark-badge,.kw,.legend-chip,.enh-chip,.penalty-chip,
+.intent-chip,.forecast-chip,.rec-chip,.recommend-badge,
+.row-near-chip,.focus-tag,.item-chip,.cl-chip,.dice-bonus,
+.draw-count,.turn-pill,.badge-shield,.floater,.scoretoken,
+.cause-label,.race-diff,.round-left,.home-beta,
+.omikuji-special-chip,.classic-smallwin,.hands-piece,
+.tut-facts span,.tut-owner,.tut-gap b,.tut-row .tut-cell,
+.tut-row .tut-banner,.tutp-speaker,.story-box-speaker,
+.row-done-banner,.home-rec-badge{
+  border-radius:0;clip-path:var(--dot-notch)}
+/* ログの現在行ハイライト（金の内側リング）も欠き形に */
+.turnlog-lines p.log-current{border-radius:0;clip-path:var(--dot-notch)}
+/* 山札の積み重ね・配布枠の下地レイヤーも本体とそろえる */
+.deal-deck-stack i{border-radius:0;clip-path:var(--dot-notch)}
+.deal-anim .deal-slot::before{border-radius:0;clip-path:var(--dot-notch)}
+/* 小さなバー類（2px前後の角丸）は四角に */
+.draft-piece::after,.draft-hint .hint-bar,.mark-badge .hint-bar{
+  border-radius:0}
+/* 画像サムネイル（駒スキン）も四角い要素としてそろえる */
+.skin-thumb{border-radius:0;clip-path:var(--dot-notch)}
+/* --- ボタン類: ::before 方式へ寄せる（未適用分） --- */
+#tutNextBtn,#tutSkip,.story-box-next{
+  border-radius:0;position:relative;isolation:isolate;
+  background:transparent;border-color:transparent}
+#tutNextBtn{--bf:#8a5d06;--bw:3px;--bb:var(--gold);--bbi:none}
+#tutSkip{--bf:var(--line);--bw:1.5px;--bb:var(--panel);--bbi:none}
+.story-box-next{--bf:var(--gold);--bw:1.5px;--bb:var(--gold-bg);--bbi:none}
+#tutNextBtn::before,#tutSkip::before,.story-box-next::before{
+  content:"";position:absolute;inset:calc(-1*var(--bw));z-index:-1;
+  background-color:var(--bb);background-image:var(--bbi);
+  box-shadow:inset 0 0 0 var(--bw) var(--bf);
+  clip-path:var(--dot-notch)}
+/* .btn と併用されるボタンは ::before 方式で適用済み。
+   角丸の再宣言だけ打ち消す */
+.draw-btn,.deal-next-btn,.sheet .turnlog-next,.classic-nav-btn,
+.tut-foot .btn{border-radius:0}
+/* コーチ内のスキップ（地なしテキストボタン）は角丸だけ外す */
+.tut-skip{border-radius:0}
+/* --- スポットライトの金枠 --- */
+/* 固定表示の金枠（#tutSpot）: 本体を欠き形に切り抜き、
+   ゆっくりした明滅は box-shadow ではなく drop-shadow で
+   欠き形に沿わせる（clip-path では box-shadow が外へ出ない） */
+#tutSpot{border-radius:0;clip-path:var(--dot-notch);
+  animation:tutSpotNotch 2.6s ease-in-out infinite alternate}
+@keyframes tutSpotNotch{
+  from{filter:drop-shadow(0 0 0 rgba(201,138,18,0))}
+  to{filter:drop-shadow(0 0 7px rgba(201,138,18,.55))}}
+@media (prefers-reduced-motion: reduce){
+  #tutSpot{animation:none}}
+/* 説明カード側の金枠（.tutorial-spot）: 周囲を暗くする
+   box-shadow（9999px）は本体に残し、金の枠だけを
+   疑似要素で欠き形に描く */
+.tutorial-spot{border-color:transparent;border-radius:0}
+.tutorial-spot::after{content:"";position:absolute;inset:0;
+  border:3px solid var(--gold);clip-path:var(--dot-notch)}
 </style>
 </head>
 <body>
@@ -8797,6 +8890,15 @@ function stageResultNoteHTML(){
    主ボタンにし、同じステージの再戦も残す。負けたら再挑戦が主ボタン */
 function stageResultButtonsHTML(){
   var btnStyle=' style="flex:none;font-size:16px;padding:12px 32px"';
+  /* 実践チュートリアルの結果画面（v0.42.0）: 表示は通常対戦と
+     同じだが、進行ボタンだけは勝敗にかかわらずチュートリアル
+     完了として次のステージへ進めるようにする。再戦は通常対戦の
+     ステージ1として始まる */
+  if(G.tut&&G.tut.resultPhase)
+    return '<button class="btn" data-act="restart"'+btnStyle+">"+
+      (G.winner==="player"?"再戦する":"再挑戦する")+"</button>"+
+      '<button class="btn primary" data-act="tutp-result-next"'+btnStyle+
+      ">次のステージへ</button>";
   if(G.winner==="player"&&typeof G.stageIndex==="number"&&
      G.stageIndex+1<STAGES.length)
     return '<button class="btn" data-act="restart"'+btnStyle+">再戦する</button>"+
@@ -11411,8 +11513,8 @@ async function resolvePhase(){
   G.busy=false;
   /* ターン結果のポップアップは出さない。終わりなら結果画面、
      続くなら補充選択か、次のラウンド表示（ターン表示）へ進む。
-     実践チュートリアル中に対戦が終わったら、結果画面は出さず
-     チュートリアル完了として次のステージへ進む */
+     実践チュートリアル中に対戦が終わったら、終了コメントを
+     挟んでから通常対戦と同じ結果画面を出す（v0.42.0） */
   if(G.over){
     if(G.tut){if(!tutEndIntercept())finishPracticalTutorial();return;}
     G.phase="over";G.showResult=true;render();return;
@@ -11606,9 +11708,10 @@ function gameOver(winner,text){
   addLog("sys",text);
   addEvent("sys",text);
   seGameEnd(winner==="player"?"win":winner==="enemy"?"lose":"draw");
-  /* 実践チュートリアル中に対戦が終わったら、まずマーシャの
-     終了コメントを出し（v0.39.0）、その「次へ」でチュートリアル
-     完了として次のステージへ進む（結果画面は出さない） */
+  /* 実践チュートリアル中に対戦が終わったら、まず終了コメントを
+     出し（v0.39.0）、その「次へ」で通常対戦と同じ勝敗リザルトを
+     出す。ステージ1クリア扱いと次のステージへの移行はリザルト
+     画面から行う（v0.42.0） */
   if(G.tut){if(!tutEndIntercept())finishPracticalTutorial();return;}
   render();
 }
@@ -13327,17 +13430,17 @@ function playerFill(ci,r,c){
   if(G.tut&&G.round<=3&&!wild){
     if(G.round===3&&!G.recPaidPlace&&recommendOn&&
        G.player.focus>=recommendCost()){
-      tutNudge("まずは「ヒント」を買ってみよう。コペイカ"+
-        recommendCost()+"枚で置き場の印が出るよ。");
+      tutNudge("まずは「ヒント」を買ってみましょう。コペイカが"+
+        recommendCost()+"枚あれば、置ける場所に印が出ますよ。");
       return;
     }
     var tutTarget=TUT_FILLS[number];
     if(tutTarget===undefined){
-      tutNudge("駒"+number+"は置けるマスがないよ。「破棄」してコペイカに換えよう。");
+      tutNudge("駒"+number+"は置けるマスがありませんね。「破棄」してコペイカに換えましょう。");
       return;
     }
     if(cell.num!==tutTarget){
-      tutNudge("駒"+number+"は「"+tutTarget+"」のマスに置こう。");
+      tutNudge("駒"+number+"は「"+tutTarget+"」のマスに置きましょう。");
       return;
     }
   }
@@ -13362,8 +13465,8 @@ function playerDiscard(){
   }
   /* 実践チュートリアル（R1〜R3）: 置ける駒の破棄は受け付けない */
   if(G.tut&&G.round<=3&&TUT_FILLS[G.roundDraws[i]]!==undefined){
-    tutNudge("駒"+G.roundDraws[i]+"は「"+TUT_FILLS[G.roundDraws[i]]+
-      "」のマスに置けるよ。破棄は、置けない駒だけにしよう。");
+    tutNudge("あら、その駒は置けるマスがありますよ。駒"+G.roundDraws[i]+"は「"+TUT_FILLS[G.roundDraws[i]]+
+      "」のマスに置けます。破棄するのは、置けない駒だけにしましょう。");
     return;
   }
   /* 強制割当するつもりだった駒を破棄したら、強制割当の選択も戻す */
@@ -13426,7 +13529,7 @@ function untakeLeftoverChoice(){
 function playerFocus(){
   if(!playerCanSelect())return;
   if(G.tut&&G.round<=3){
-    tutNudge("コペイカの使い道は、まずラウンド3の「ヒント」で覚えよう。");
+    tutNudge("コペイカの使い道は、まずラウンド3の「ヒント」で覚えましょう。ほかの使い方は、そのあとでいいんです。");
     return;
   }
   if(G.choice.focusLeftover){
@@ -13455,7 +13558,7 @@ function playerFocus(){
 function playerFocusShield(){
   if(!playerCanSelect())return;
   if(G.tut&&G.round<=3){
-    tutNudge("コペイカの使い道は、まずラウンド3の「ヒント」で覚えよう。");
+    tutNudge("コペイカの使い道は、まずラウンド3の「ヒント」で覚えましょう。ほかの使い方は、そのあとでいいんです。");
     return;
   }
   if(G.choice.focusShield){
@@ -13475,7 +13578,7 @@ function playerFocusShield(){
 function playerFocusWild(){
   if(!playerCanSelect()||G.selectedPiece===null)return;
   if(G.tut&&G.round<=3){
-    tutNudge("コペイカの使い道は、まずラウンド3の「ヒント」で覚えよう。");
+    tutNudge("コペイカの使い道は、まずラウンド3の「ヒント」で覚えましょう。ほかの使い方は、そのあとでいいんです。");
     return;
   }
   if(G.choice.focusWild===G.selectedPiece){
@@ -14545,7 +14648,7 @@ function buyPlacementRecommend(){
   /* 実践チュートリアルではヒント購入は R3 の課題なので、
      R1・R2 ではコペイカを温存させる */
   if(G&&G.tut&&G.round<3){
-    tutNudge("ヒントはラウンド3で使うよ。今はコペイカをためておこう。");
+    tutNudge("ヒントはラウンド3で使いましょう。今はコペイカをためておいてくださいな。");
     return;
   }
   if(!canBuyPlacementRecommend())return;
@@ -17058,7 +17161,7 @@ function startPracticalTutorial(){
     planSeen:false,
     typeFor:null,typeCount:0,typeDone:false,
     itemsGiven:false,rerollNoteDone:false,doubleNoteDone:false,
-    freeText:null,endText:null,endShown:false,
+    freeText:null,endText:null,endShown:false,resultPhase:false,
     eventText:null,eventRound:0,rowsAtStart:null,
     lastFreeIdx:-1,lastGoodIdx:-1,lastFoeGoodIdx:-1};
   G.stageIntroPending=false;
@@ -17115,9 +17218,10 @@ function exitPracticalTutorial(done){
 function finishPracticalTutorial(){
   exitPracticalTutorial(true);
 }
-/* 試合終了時のマーシャのコメント（v0.39.0）。チュートリアル中の
-   対戦が終わったら、チュートリアル完了へ進む前に、勝敗に
-   応じたコメントを1回だけ出す。「次へ」（gate）で完了へ進む。
+/* 試合終了時のコメント（v0.39.0）。チュートリアル中の対戦が
+   終わったら、チュートリアル完了へ進む前に、勝敗に応じた
+   コメントを1回だけ出す。「次へ」（gate）で、通常対戦と同じ
+   勝敗リザルト画面へ進む（v0.42.0）。
    台詞は TUT_MASHA_END_LINES（データ分離。後で差し替え可能）。
    コメントを出したら true を返し、呼び出し側はここで止まる */
 function tutEndIntercept(){
@@ -17129,10 +17233,33 @@ function tutEndIntercept(){
   G.tut.endText=Array.isArray(endPool)
     ?endPool[Math.floor(Math.random()*endPool.length)]:endPool;
   G.tut.pending=function(){
-    if(G&&G.tut)finishPracticalTutorial();};
+    if(G&&G.tut)tutShowResult();};
   G.phase="over"; G.showResult=false; G.busy=false;
   render();
   return true;
+}
+/* 終了コメントを読み終えたら、通常対戦と同じ勝敗リザルトを
+   出す（v0.42.0）。ステージ1クリア扱いと次のステージへの
+   移行は、リザルト画面のボタン側で行う */
+function tutShowResult(){
+  if(!G||!G.tut)return;
+  G.tut.endText=null;
+  G.tut.resultPhase=true;
+  G.phase="over"; G.showResult=true; G.busy=false;
+  render();
+}
+/* リザルト画面から「次のステージへ」以外（再戦・ホーム等）で
+   離れるときの後片付け。完了の印とステージ1クリア扱いだけ
+   済ませて、行き先は押されたボタンの通常の動きに任せる */
+function tutFinalizeResult(){
+  if(!G||!G.tut)return;
+  G.tut=null;
+  tutStory=null;
+  markTutorialSeen();
+  if(clearedStageCount<1){
+    clearedStageCount=1;
+    saveStageProgress();
+  }
 }
 /* シナリオ外の操作への案内。フェーズが変わるまでの間だけ
    コーチ文の代わりに出す */
@@ -17189,76 +17316,76 @@ function tutCoachText(){
     if(ph==="draft"&&!t.rerollNoteDone&&
        currentDraftPicker()==="player"&&
        actorHasItem(G.player,"reroll"))
-      return "アイテム「リロール」は、駒を選ぶ番に場の駒を1個引き直せるよ。下の「リロール」ボタンから使ってね。";
+      return "「リロール」は、駒を選ぶ番に、場の駒を1個引き直せるアイテムです。下の「リロール」ボタンから使えますよ。";
     if(ph==="player"&&!t.doubleNoteDone&&
        actorHasItem(G.player,"double"))
-      return "アイテム「二重取り」は、手元の「アイテム」ボタンから使うよ。このターンの儲けと非課税が1.5倍になるよ。トリック（駒の交換）も同じボタンから使うよ。";
+      return "「二重取り」は、手元の「アイテム」ボタンから使います。このターンの儲けと非課税が1.5倍になるんです。トリック、つまり駒の交換も、同じボタンからできますよ。";
     return "";
   }
   if(ph==="draw"){
     if(G.drawAnim==="revealed")
-      return "「次へ」でサイコロへ進もう。";
-    if(r===1)return "これから実際に触りながら覚えていくよ。まずは袋から駒を5個引こう。";
-    return "ラウンド"+r+"。袋から駒を5個引こう。";
+      return "さあ、次はサイコロね。「次へ」を押して先へ進みましょう。";
+    if(r===1)return "さあ、実際に駒を動かして覚えていきましょう。まずは袋から5個、引いてごらんなさい。";
+    return "ラウンド"+r+"ね。袋から駒を5個引きましょう。";
   }
   if(ph==="turnbanner")
-    return "ラウンド"+r+"が始まるよ。画面をタップして進もう。";
+    return "ラウンド"+r+"が始まります。画面を押して先へ進みましょう。";
   if(ph==="dice")
-    return "サイコロで、駒を選ぶ順番を決める。大きい目を出した方が先に選ぶよ。";
+    return "サイコロで駒を選ぶ順番を決めるんです。大きい目を出した方が、先に選べますよ。";
   if(ph==="draft"){
     var d=G.draft;
-    if(d&&d.complete)return "選び終わり。「ターンへ」を押そう。";
+    if(d&&d.complete)return "駒は選び終わりましたね。「ターンへ」を押してくださいな。";
     var picker=currentDraftPicker();
     /* 相手が選んでいる間は案内を出さない。相手が選んで赤い印が
        付いてから、最初の1回だけ次の自分の番で知らせる */
     if(picker==="enemy")return "";
     if(picker==="player"){
       var want=TUT_PICKS[r].player[G.draft.picks.player.length];
-      if(r===1&&want===12)return "駒選び。まずは「12」を取ろう。あんたのカードの12と完全一致する駒だよ。";
-      if(r===1&&want===73)return "相手が取った駒には、赤い印が付いたよ。次は「73」。置けるマスはないけれど、破棄するとコペイカがもらえる駒だよ。";
-      if(r===2&&want===21)return "「21」を取ろう。25と十の位が同じだから、25のマスに置けるよ。";
-      if(r===2&&want===77)return "「77」を取ろう。37と一の位が同じだから、37のマスに置けるよ。";
-      if(r===3&&want===58)return "「58」を取ろう。カードの58と完全一致するよ。";
-      if(r===3&&want===79)return "「79」も取ろう。69と一の位が同じで、上段の列がそろう駒だよ。";
+      if(r===1&&want===12)return "まずは「12」を取りましょう。あなたのカードの12と、ぴったり同じ数字です。";
+      if(r===1&&want===73)return "相手が取った駒には赤い印がつきましたね。次は「73」を。置けるマスはありませんけれど、破棄すればコペイカが1枚もらえますよ。";
+      if(r===2&&want===21)return "「21」を取りましょう。25と十の位が同じですから、25のマスに置けます。";
+      if(r===2&&want===77)return "今度は「77」を。37と一の位が同じですね。37のマスに置けますよ。";
+      if(r===3&&want===58)return "「58」を取りましょう。カードの58と完全に一致しています。";
+      if(r===3&&want===79)return "「79」も取っておきましょう。69と一の位が同じです。これで上段の列がそろいますよ。";
     }
-    return "駒を選ぼう。";
+    return "さあ、駒を選びましょう。";
   }
   if(ph==="player"){
     if(r===1){
-      if(!tutAssigned(12))return "駒12を選んで、カード上段の「12」のマスをタップ。同じ数字どうしは完全一致で+"+rub(CFG.exactScore)+"だよ。";
-      if(!tutAssigned(73))return "73はどのマスにも置けない。こういう駒は「破棄」するとコペイカが1枚もらえるよ。";
-      return "そろった。「決定」を押して確定しよう。";
+      if(!tutAssigned(12))return "駒の「12」を選んで、カード上段にある「12」のマスを押してください。同じ数字どうしは完全一致。得点は＋"+rub(CFG.exactScore)+"です。";
+      if(!tutAssigned(73))return "73はどのマスにも置けませんね。こういう駒は「破棄」すればいいんです。コペイカが1枚もらえますから。";
+      return "これで駒は全部割り当てましたね。「決定」を押して確定しましょう。";
     }
     if(r===2){
       if(!tutAssigned(21)&&!tutAssigned(77)&&!t.planSeen)
-        return "相手のカードの周りには「相手の予定」、下には「見込み」が出ている。置く前に、相手の稼ぎを確認するのがコツだよ。";
-      if(!tutAssigned(21))return "21は25のマスへ（十の位一致）。置くとコペイカが1枚もらえるよ。";
-      if(!tutAssigned(77))return "77は37のマスへ（一の位一致）。一の位一致は、相手に課税をかける置き方だよ。";
-      return "そろった。「決定」を押そう。";
+        return "相手のカードのまわりには「相手の予定」、その下には「見込み」が出ていますね。置く前に、相手がどれくらい稼ぎそうかも見ておくといいですよ。";
+      if(!tutAssigned(21))return "21は25のマスへ置きましょう。十の位が一致していますね。置けばコペイカが1枚もらえます。";
+      if(!tutAssigned(77))return "77は37のマスへ。こちらは一の位が一致しています。一の位一致は、相手に課税をかける置き方ですよ。";
+      return "これで全部そろいましたね。「決定」を押してください。";
     }
     if(r===3){
       if(!G.recPaidPlace){
         if(G.player.focus>=recommendCost())
-          return "コペイカがたまっているね。まず「ヒント」を買ってみよう。置き場の印が出るよ。";
-        return "58は58のマスへ、79は69のマスへ置こう。";
+          return "コペイカがたまりましたね。せっかくですから、「ヒント」を買ってみましょう。置ける場所に印が出ますよ。";
+        return "ヒントを買うには、もう少しコペイカが必要ね。先に駒を置いていきましょう。";
       }
-      if(!tutAssigned(58))return "58は58のマスへ（完全一致）。ヒントの印も頼りにしてね。";
-      if(!tutAssigned(79))return "79は69のマスへ（一の位一致）。これで上段の5マスが全部埋まるよ。";
-      return "「決定」を押そう。横5マスがそろうと、どうなるか見てみて。";
+      if(!tutAssigned(58))return "58は58のマスへ。完全一致ですね。ヒントの印も見ておくといいでしょう。";
+      if(!tutAssigned(79))return "79は69のマスへ。一の位が一致しています。これで上段の5マスが全部埋まりますね。";
+      return "さあ、「決定」を押してごらんなさい。横に5マスそろうと、どうなるか見ていてください。";
     }
   }
-  if(ph==="enemy")return "相手の番。さっき表示された予定どおりに置いていくよ。";
-  if(ph==="roundStart")return "ラウンドの初めに、カードの毎ラウンド効果が発生するよ。";
+  if(ph==="enemy")return "今度は相手の番ですね。さっき表示された予定どおりに置いていきますよ。";
+  if(ph==="roundStart")return "ラウンドの初めには、カードの毎ラウンド効果が発生します。まずはそこを見ておきましょう。";
   if(ph==="resolve"){
-    if(r===3)return "結果をよく見て。用語は、成功した直後の表示で覚えるのが早いよ。";
-    return "両方の操作が終わった。効果の発生と結果を見てみよう。";
+    if(r===3)return "さあ、結果をよく見てください。用語は、実際に成功したときの表示で覚えるのがいちばんですよ。";
+    return "お互いの操作が終わりましたね。さて、どんな効果が発生するのか、結果を見てみましょう。";
   }
-  if(ph==="refill")return "新しいカードを1枚補充するよ。タップして受け取ろう。";
+  if(ph==="refill")return "新しいカードを1枚補充します。好きなものを選んでください。";
   /* 演出だけのフェーズでは案内を出さない（文章のない場面で
      バーだけが残らないように） */
   if(ph==="dealing"||ph==="turnlog"||ph==="refillReveal"||ph==="over")
     return "";
-  return "分からなくなったら、まず駒を選んでみて。";
+  return "迷ったら、まず駒を選んでみることです。";
 }
 /* 今の案内の場面の種類（v0.39.0 で出し分けを決め直した）。
    gate: 進行の待ち（pending）があり、「次へ」を押さないと
@@ -17311,13 +17438,10 @@ function tutMarkRead(txt){
     if(txt.indexOf("二重取り")>=0)t.doubleNoteDone=true;
   }
 }
-/* バー・帯の話者チップ。自由区間と試合終了時のコメントは
-   マーシャ、それ以外は「女」（v0.39.0） */
+/* バー・帯の話者チップ。チュートリアル内の表示は場面に
+   かかわらず「女」に統一する（v0.42.0。自由区間・試合終了時の
+   コメントも「女」名義で出す） */
 function tutSpeaker(){
-  var t=G.tut;
-  if(t.endText)return "マーシャ";
-  if(t.freeText&&t.freeText.round===G.round&&
-     tutCoachText()===t.freeText.text)return "マーシャ";
   return "女";
 }
 /* 案内バーの中身（盤面の重ねバー／シート内の帯で共用）。
@@ -18980,7 +19104,7 @@ function homeHTML(){
     "</nav>"+
     (standalone?"":'<p class="home-add-note">ホーム画面に追加できます'+
       '（Safariの共有ボタン →「ホーム画面に追加」）</p>')+
-    '<div class="home-version">v0.41.0</div>'+
+    '<div class="home-version">v0.43.0</div>'+
     '<div class="home-footer">'+
     '<a class="home-contact" href="https://forms.gle/dXEMHCRG3FUAVSfN7" '+
     'target="_blank" rel="noopener">バグ報告・お問い合わせ</a>'+
@@ -19304,6 +19428,13 @@ if(!IS_SIM){
       if(peekSave())seClick(); else seStart();
     }
     else if(CLICK_SE_ACTS.indexOf(act)>=0)seClick();
+    /* 実践チュートリアルの結果画面から再戦・ホーム・次ステージで
+       離れるときは、先にチュートリアル完了の後片付け
+       （ステージ1クリア扱い）を済ませ、行き先は各ボタンの
+       通常の動きに任せる（v0.42.0） */
+    if(G&&G.tut&&G.tut.resultPhase&&
+       (act==="restart"||act==="open-home"||act==="stage-next"))
+      tutFinalizeResult();
     if(act==="home-makai"){homeMakai=true;render();return;}
     if(act==="makai-back"){homeMakai=false;render();return;}
     if(act==="intent-toggle"){intentOpen=!intentOpen;render();return;}
@@ -19416,6 +19547,7 @@ if(!IS_SIM){
     if(act==="tut-skip"){endTutorial();return;}
     if(act==="tutp-skip"){exitPracticalTutorial(false);return;}
     if(act==="tutp-next"){tutNext();return;}
+    if(act==="tutp-result-next"){finishPracticalTutorial();return;}
     if(act==="tutstory-next"){tutStoryNext();return;}
     if(act==="tutstory-skip"){tutStorySkip();return;}
     if(act==="turn-banner-skip"){skipTurnBanner();return;}
