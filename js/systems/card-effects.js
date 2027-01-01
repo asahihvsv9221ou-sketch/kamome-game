@@ -1,3 +1,4 @@
+"use strict";
 /* 効果文（定義から生成。本文と毎ラウンド効果を並べる） */
 function defEffectText(def){
   var c={def:def};
