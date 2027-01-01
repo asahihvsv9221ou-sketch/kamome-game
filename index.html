@@ -667,7 +667,7 @@ button.cell.fillable.tens{border:2px dashed var(--purple)}
 /* ログ行: 誰の行動かは左の色帯と薄い背景で分け（自分=緑／相手=赤／進行=灰）、
    重要な語句は種類ごとの色で目立たせる。色はメイン画面のバッジ等とそろえる
    （得点=赤、完全一致=金、列完成=赤地、追加得点=緑、シールド=青、
-   コペイカ=金茶、十の位・妨害=紫、一の位=青緑） */
+   コペイカ=金茶、十の位=緑、妨害=紫、一の位=青） */
 .loglist p,.turnlog-lines p{margin:0;padding:4px 6px 4px 9px;
   border-bottom:1px dotted var(--line);border-left:3px solid transparent;
   border-radius:0 6px 6px 0}
@@ -6563,6 +6563,166 @@ button.cell.fillable.chosen .cell-badge.chosen{
 .home-panel,.sheet{box-shadow:0 2px 0 rgba(60,50,20,.18)}
 /* 列完成の札は、カードの角の欠きに切られないよう内側へ寄せる */
 .card .row-done-banner{top:2px}
+
+/* ===== v0.34.0: 一致ガイドの色分け／暗いカードのガイド／空きマス =====
+   (1) 一致ガイドの色相をはっきり離す: 完全一致=金（従来どおり）、
+       一の位一致=青（--ones）、十の位一致=緑（--good）。
+       v0.33.0 で十の位は緑になったが、一の位の青緑（--teal）と
+       近くて見分けにくかったため、一の位を青へ移す。対象は
+       メイン盤面の置けるマスの輪と帯バッジ、簡略表示・相手マス・
+       凡例チップの一致印、ログの色付け（kw-ones／kw-tens）
+   (2) 選択していない駒で置けるマスにもガイドを出す。
+       メイン盤面では、選択中の駒では置けないが他の手持ち駒で
+       置けるマスに match-* の印を付ける（JS側でクラスを付与）。
+       簡略表示の一致印も手持ち駒全体で判定する。暗い表示
+       （match-none の減光）はそのまま残し、ガイドの色は
+       判別できる明るさで出す
+   (3) 数字のない空きマスは、×印＋沈んだ見た目にして
+       「何も置けない」ことが見て分かるようにする。数字のある
+       マスの表示領域と数字の大きさは変えない */
+:root{--ones:#2563eb}
+/* --- (1) 一の位ガイド: 青 --- */
+.card .grid button.cell.fillable:not(.exact):not(.chosen):not(.recommend),
+.card .hand-grid button.cell.fillable:not(.exact):not(.chosen):not(.recommend){
+  box-shadow:inset 0 0 0 2px var(--ones)}
+.cell-badge.ones{background:var(--ones)}
+.mini-player .cell.match-ones,.cards.enemy .cell.match-ones{
+  box-shadow:inset 0 0 0 1.5px var(--ones),inset 0 -3px 0 var(--ones)}
+.legend-chip.match-ones{
+  border:2px solid var(--ones);background:rgba(37,99,235,.16);
+  box-shadow:inset 0 -3px 0 var(--ones);color:var(--ink)}
+.kw-ones{color:var(--ones);
+  background:rgba(37,99,235,.14)}
+.kw-tens{color:var(--good);
+  background:rgba(46,125,79,.14)}
+/* --- (2) メイン盤面の「他の駒で置けるマス」のガイド --- */
+.cards.player .main-card .cell.match-ones{
+  box-shadow:inset 0 0 0 2px var(--ones),inset 0 -3px 0 var(--ones);
+  background:rgba(37,99,235,.13)}
+.cards.player .main-card .cell.match-tens{
+  box-shadow:inset 0 0 0 2px var(--good),inset 0 -3px 0 var(--good);
+  background:rgba(46,125,79,.13)}
+.cards.player .main-card .cell.match-tens.match-dim{
+  box-shadow:inset 0 0 0 2px rgba(46,125,79,.45),
+    inset 0 -3px 0 rgba(46,125,79,.45);
+  background:rgba(46,125,79,.06)}
+.cards.player .main-card .cell.match-exact{
+  box-shadow:inset 0 0 0 2px #7a5205,inset 0 -3px 0 #8a5d06;
+  background:var(--gold-bg)}
+/* --- (3) 空きマス: ×印＋沈んだ見た目 --- */
+.cell.blank{
+  box-shadow:inset 0 2px 5px rgba(60,50,20,.30),
+    inset 0 0 0 1px rgba(60,50,20,.14)}
+.cell.blank::after{
+  content:"×";position:absolute;inset:0;display:flex;
+  align-items:center;justify-content:center;pointer-events:none;
+  font-size:.95em;font-weight:900;line-height:1;
+  color:rgba(96,84,54,.55)}
+.big-num-chip.blank{position:relative;
+  box-shadow:inset 0 2px 5px rgba(60,50,20,.25)}
+.big-num-chip.blank::after{
+  content:"×";position:absolute;inset:0;display:flex;
+  align-items:center;justify-content:center;pointer-events:none;
+  font-weight:900;line-height:1;color:rgba(96,84,54,.5)}
+/* ===== 実践チュートリアルの案内バー（話者「女」） =====
+   盤面では画面下部に重ねて出し、重ね画面（抽選・サイコロ・
+   駒選び・補充）ではシートの下部に帯として出す（「次へ」を
+   下の方の押しやすい場所に置くため）。
+   スキップボタンは常時ここに置く */
+.tutp-bar{display:flex;align-items:flex-start;gap:8px;text-align:left;
+  background:var(--panel2);border:1.5px solid var(--gold);
+  border-radius:12px;padding:7px 10px;box-shadow:var(--shadow)}
+/* シート内の帯はシートの下部に出す（「次へ」を下の方の押しやすい
+   場所に置くため） */
+.tutp-strip{margin-top:8px}
+.tutp-speaker{flex:none;font-family:"Zen Maru Gothic",sans-serif;
+  font-weight:900;font-size:12.5px;color:#fff;background:var(--shield);
+  border-radius:999px;padding:1px 11px;line-height:1.7;margin-top:1px}
+.tutp-text{flex:1;min-width:0;font-size:12.5px;font-weight:600;
+  line-height:1.55;color:var(--ink)}
+.tutp-skip{flex:none;border:1.5px solid var(--line);
+  background:var(--panel);border-radius:9px;font-size:12px;
+  font-weight:700;padding:4px 10px;min-height:32px;
+  color:var(--sub-strong)}
+/* ===== v0.36.0: 「次へ」の小型化と出し分け／タイプ表示／
+   スポットライトの暗転からセリフを除外／R4〜R9 の自由プレイ =====
+/* ===== v0.35.0: 案内バーの重ね表示／スポットライト／旅の導入 =====
+   案内バーは盤面のグリッド行に入れず、画面下部に重ねて出す。
+   コメントが出てもカードの大きさは変わらない。読み終わって
+   「次へ」で消すと、右上の小さな札（話者＋スキップ）だけが残る */
+.tutp-float{position:fixed;left:8px;right:8px;z-index:40;
+  bottom:calc(8px + var(--bottombar));max-width:1064px;margin:0 auto}
+.tutp-float.slim{left:auto;right:8px;bottom:auto;margin:0;
+  top:calc(4px + var(--topbar));background:none;border:none;
+  box-shadow:none;padding:0}
+/* 「次へ」は小さく地味に（赤い目立つ色は使わない）。出すのは
+   次へを押さないと進まない場面だけ。位置は画面下部のバーの中 */
+.tutp-next{flex:none;border:1.5px solid var(--line);background:var(--panel);
+  color:var(--sub-strong);border-radius:8px;font-size:12px;font-weight:700;
+  padding:3px 12px;min-height:30px}
+/* 読むターンの分離: 案内文の表示中は、案内バー以外の盤面要素を
+   操作できないようにする（カードが潰れる場面で必ず適用する。
+   シート内の帯は行を取る形なので対象外） */
+.screen.tut-reading>*:not(.tutp-float){pointer-events:none}
+/* 案内対象のスポットライト: 周りを暗くし、対象の枠だけを
+   ゆっくり明滅させる（高速点滅・震えはしない）。暗転は
+   別レイヤー（#tutDim）で、対象とセリフのテキストボックスの
+   範囲を穴として抜くので、セリフは暗くならない */
+#tutDim{position:fixed;inset:0;z-index:79;pointer-events:none;
+  display:none}
+#tutDim svg{display:block;width:100%;height:100%}
+#tutSpot{position:fixed;z-index:80;pointer-events:none;display:none;
+  border:3px solid var(--gold);border-radius:12px;
+  animation:tutSpotPulse 2.6s ease-in-out infinite alternate}
+@keyframes tutSpotPulse{
+  from{box-shadow:0 0 0 0 rgba(201,138,18,0)}
+  to{box-shadow:0 0 18px 5px rgba(201,138,18,.55)}}
+@media (prefers-reduced-motion: reduce){#tutSpot{animation:none}}
+/* 旅の導入（ストーリー）の会話画面。ブランチ
+   refactor/split-css-foe-skill の storyIntro の旅の場面を移植 */
+:root{--story-box-bg:rgba(250,246,232,.97);--story-box-ink:#26231c}
+.story-intro-overlay{display:block;position:fixed;inset:0;overflow:hidden;
+  padding:0;background:#1b2929}
+.story-intro-scene{position:absolute;inset:0;overflow:hidden}
+.story-scene-svg{display:block;width:100%;height:100%;filter:saturate(.82)}
+.story-intro-overlay::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(14,20,22,.10) 0%,rgba(14,20,22,.02) 42%,
+  rgba(10,13,17,.48) 100%)}
+.story-textbox{position:absolute;z-index:4;left:50%;bottom:calc(14px + var(--bottombar));
+  transform:translateX(-50%);width:min(620px,calc(100vw - 24px));
+  min-height:168px;max-height:min(43vh,calc(var(--usable) - 16px));
+  overflow:auto;padding:17px 22px 14px;border:2px solid var(--gold);
+  border-radius:14px;background:var(--story-box-bg);color:var(--story-box-ink);
+  box-shadow:0 12px 40px rgba(0,0,0,.48);display:flex;flex-direction:column}
+.story-box-speaker{align-self:flex-start;min-width:72px;margin:0 0 10px;
+  padding:6px 16px;border:2px solid var(--gold);border-radius:8px;
+  background:var(--gold-bg);color:var(--gold-ink);
+  font-family:"Zen Maru Gothic",sans-serif;font-size:14px;font-weight:900;text-align:center}
+.story-box-speaker-empty{display:none}
+.story-box-text{font-family:"Zen Old Mincho",serif;font-size:17px;line-height:1.85;
+  overflow-wrap:anywhere;min-height:52px}
+.story-box-controls{display:flex;justify-content:space-between;align-items:center;margin-top:6px}
+/* 会話の「次へ」も小さく地味に。セリフがタイプ表示で出切るまで
+   出さない（表示制御は tutStoryHTML 側） */
+.story-box-next{flex:none;border:1.5px solid var(--gold);
+  background:var(--gold-bg);color:var(--gold-ink);border-radius:9px;
+  font-size:13px;font-weight:700;padding:6px 16px;min-height:34px}
+.story-box-skip{border:none;background:none;color:var(--sub-strong);
+  font-size:12.5px;font-weight:700;padding:8px 6px;text-decoration:underline}
+.story-masha-art{position:absolute;z-index:3;left:50%;top:43%;
+  transform:translate(-50%,-50%);width:min(34vw,190px);min-width:132px;
+  aspect-ratio:1;animation:storyMashaIn .45s ease-out both;
+  filter:drop-shadow(0 8px 16px rgba(0,0,0,.38))}
+.story-masha-face{display:block;width:100%;height:100%;border-radius:50%;
+  border:4px solid rgba(238,211,154,.95);background:#28372e}
+@keyframes storyMashaIn{from{opacity:0;transform:translate(-50%,-44%) scale(.88)}
+  to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+@media(max-width:480px){
+  .story-textbox{width:calc(100vw - 20px);min-height:158px;padding:18px 16px 12px}
+  .story-box-text{font-size:15.5px;line-height:1.75}
+  .story-masha-art{top:39%;width:42vw;min-width:126px}
+}
+@media (prefers-reduced-motion: reduce){.story-masha-art{animation:none}}
 </style>
 </head>
 <body>
@@ -7660,7 +7820,8 @@ var CLICK_SE_ACTS=["home-continue","home-omikuji","home-tutorial","home-makai",
   "draft-hands-open","draft-hands-foe-toggle",
   "draft-reroll-mode",
   "dice-next","draft-next","draw-next","tut-next",
-  "tut-skip","turn-banner-skip","buy-recommend"];
+  "tut-skip","tutp-skip","tutp-next","tutstory-next","tutstory-skip",
+  "turn-banner-skip","buy-recommend"];
 /* 勝敗: 短いフレーズ（勝ちは昇り、負けは下がり、引き分けは同じ音2つ） */
 function seGameEnd(kind){
   if(!seAudio())return;
@@ -8801,7 +8962,7 @@ function canFill(num,drawn){
   return num===drawn||onesMatch(num,drawn)||tensMatch(num,drawn);
 }
 /* 自分の簡略カードの一致印用（相手カードには付けない）。
-   色はメインカードのバッジと同じ（完全一致=金／一の位=青緑／十の位=紫）。
+   色はメインカードのバッジと同じ（完全一致=金／一の位=青／十の位=緑）。
    十の位ボーナス使用済み・コペイカ上限のときは薄くする */
 function matchKind(num,drawn){
   if(drawn===null||drawn===undefined)return null;
@@ -8814,6 +8975,31 @@ function matchMarkClass(actor,num,drawn){
   var k=matchKind(num,drawn);
   if(!k)return " match-none";
   var dim=(k==="tens"&&(actor.tensFocusGained||actor.focus>=CFG.focusMax))
+    ?" match-dim":"";
+  return " match-"+k+dim;
+}
+/* 手持ち駒全体（未割り当てのもの）での一致の種類。選択中の駒だけで
+   なく、まだ選んでいない駒で置けるマスにもガイドを出すために使う。
+   優先順位は matchKind と同じ（完全一致＞十の位＞一の位）。
+   excludeIdx の駒は除く（メイン盤面では選択中の駒ぶんは
+   置けるマスのボタン側で示すため） */
+function handMatchKind(num,excludeIdx){
+  if(!G||G.phase!=="player"||!G.choice||!G.choice.pieces)return null;
+  var best=null,bestRank=0;
+  ownPickIndices("player").forEach(function(i){
+    if(i===excludeIdx)return;
+    if(G.choice.pieces[i])return;
+    var k=matchKind(num,G.roundDraws[i]);
+    if(!k)return;
+    var rank=k==="exact"?3:k==="tens"?2:1;
+    if(rank>bestRank){bestRank=rank;best=k;}
+  });
+  return best;
+}
+function handMatchClass(num,excludeIdx){
+  var k=handMatchKind(num,excludeIdx);
+  if(!k)return " match-none";
+  var dim=(k==="tens"&&(G.player.tensFocusGained||G.player.focus>=CFG.focusMax))
     ?" match-dim":"";
   return " match-"+k+dim;
 }
@@ -9877,6 +10063,9 @@ function startRound(){
 }
 function scheduleTurnBanner(delay){
   if(G.bannerTimer)clearTimeout(G.bannerTimer);
+  /* 実践チュートリアルの案内フェーズ（R1〜R3）は自動で消さない。
+     タップで進める。R4 以降は通常どおり自動で消える */
+  if(tutGuided())return;
   var seq=gameSeq;
   G.bannerTimer=setTimeout(function(){
     G.bannerTimer=null;
@@ -9905,6 +10094,16 @@ function beginRoundEffects(){
   var retry=function(){
     if(seq!==gameSeq||G.over||G.phase!=="roundStart")return;
     if(homeOpen){setTimeout(retry,400);return;}
+    /* 実践チュートリアルの案内フェーズ（R1〜R3）は毎ラウンド効果も
+       自動で流さない。案内を読んで「次へ」を押すまで待つ */
+    if(tutGuided()){
+      G.tut.pending=function(){
+        if(seq===gameSeq&&G&&G.tut&&!G.over&&
+           G.phase==="roundStart")resolveRoundStart();
+      };
+      render();
+      return;
+    }
     resolveRoundStart();
   };
   setTimeout(retry,G.effectQueue.length?300:520);
@@ -10076,6 +10275,15 @@ function flipNextDraw(){
 function markDrawRevealed(){
   if(G.phase!=="draw"||!G.roundDraws.length)return;
   G.drawAnim="revealed"; render();
+  /* 実践チュートリアルの案内フェーズ（R1〜R3）は自動でサイコロへ
+     進まない。案内を読んで「次へ」を押すまで待つ */
+  if(tutGuided()){
+    G.tut.pending=function(){
+      if(G&&G.tut&&G.phase==="draw")finishDraw();
+    };
+    render();
+    return;
+  }
   scheduleDraw(finishDraw,reducedMotion()?500:700);
 }
 function finishDraw(){
@@ -10149,6 +10357,8 @@ function rollDice(){
   if(G.draft.stage!=="ready"&&G.draft.stage!=="tie")return;
   G.draft.dicePlayer=1+Math.floor(Math.random()*6);
   G.draft.diceEnemy=1+Math.floor(Math.random()*6);
+  /* 実践チュートリアル（R1〜R3）は、あなたが先に選ぶ固定シナリオ */
+  if(G.tut&&G.round<=3){G.draft.dicePlayer=6;G.draft.diceEnemy=1;}
   G.draft.winner=null; G.draft.stage="rolling";
   seDice(!reducedMotion());
   render(); /* 目はこの時点で確定して保存される */
@@ -10195,12 +10405,15 @@ function clearDraftTimer(){
 function scheduleCpuDraftPick(){
   clearDraftTimer();
   if(G.phase!=="draft"||currentDraftPicker()!=="enemy")return;
+  /* 実践チュートリアルでも相手の選択は止めない。「相手が選んでいる」
+     という案内は出さず、相手が選んで赤い印が付いてから一度だけ
+     知らせる（案内文側）。間は通常より少しだけ長く取る */
   var seq=gameSeq;
   G.draftTimer=setTimeout(function(){
     G.draftTimer=null;
     if(seq===gameSeq&&!G.over&&G.phase==="draft"&&
        currentDraftPicker()==="enemy")cpuDraftPick();
-  },reducedMotion()?300:1000);
+  },G.tut?1100:(reducedMotion()?300:1000));
 }
 function makeDraftPick(actorKey,index){
   if(!G.draft||G.draft.complete)return false;
@@ -10225,12 +10438,32 @@ function makeDraftPick(actorKey,index){
 }
 function playerDraftPick(index){
   if(G.phase!=="draft"||currentDraftPicker()!=="player")return;
+  /* 実践チュートリアル（R1〜R3）は取る駒が固定シナリオ。
+     違う駒は受け付けず、案内を出す */
+  if(G.tut&&TUT_PICKS[G.round]){
+    var want=TUT_PICKS[G.round].player[G.draft.picks.player.length];
+    if(G.roundDraws[index]!==want){
+      tutNudge("このラウンドは「"+want+"」を取ろう。");
+      return;
+    }
+  }
   if(!makeDraftPick("player",index))return;
+  tutClearNudge();
   render();
   scheduleCpuDraftPick();
 }
 function cpuDraftPick(){
   if(G.phase!=="draft"||currentDraftPicker()!=="enemy")return;
+  /* 実践チュートリアル（R1〜R3）は相手の取る駒も固定シナリオ */
+  if(G.tut&&TUT_PICKS[G.round]){
+    var tutVal=TUT_PICKS[G.round].enemy[G.draft.picks.enemy.length];
+    var tutIdx=G.roundDraws.indexOf(tutVal);
+    if(tutIdx>=0&&draftTakenIndices().indexOf(tutIdx)<0){
+      makeDraftPick("enemy",tutIdx);
+      render();
+      return;
+    }
+  }
   /* 相手も自分の番にリロールを使う（使ったら知らせが出る） */
   maybeEnemyDraftReroll();
   var taken=draftTakenIndices(), best=null;
@@ -10556,6 +10789,8 @@ function performDiceDraftSync(){
    1個をすぐ開く。全部開いたあとはサイコロへ進む */
 function skipDraw(){
   if(G.phase!=="draw"||!G.roundDraws.length)return;
+  /* タップで進めたら、チュートリアルの待ち（次へ）も解く */
+  if(G.tut)G.tut.pending=null;
   if(G.drawAnim==="spin")beginDrawReveal();
   else if(G.drawAnim==="revealing"&&
       (G.drawRevealCount||0)<G.roundDraws.length)flipNextDraw();
@@ -10590,6 +10825,15 @@ function beginEnemyTurn(){
   G.drawn=G.aiRemaining.length?G.roundDraws[G.aiRemaining[0]]:null;
   render();
   if(IS_SIM)return;
+  /* 実践チュートリアルの案内フェーズ（R1〜R3）は相手の番も自動で
+     始めない。案内を読んで「次へ」を押すまで待つ */
+  if(tutGuided()){
+    G.tut.pending=function(){
+      if(G&&G.tut&&!G.over&&G.phase==="enemy")aiSequence();
+    };
+    render();
+    return;
+  }
   var seq=gameSeq;
   setTimeout(function(){ if(seq===gameSeq&&!G.over&&G.phase==="enemy")aiSequence(); },460);
 }
@@ -10959,6 +11203,16 @@ function expireShieldsAtRoundEnd(){
 }
 async function resolvePhase(){
   G.phase="resolve"; G.choice=emptyChoice();
+  /* 実践チュートリアルの案内フェーズ（R1〜R3）は効果発生も自動で
+     始めない。案内を読んで「次へ」を押すまで待つ（通常対戦と
+     R4 以降は従来どおり） */
+  if(!IS_SIM&&tutGuided()&&!G.tut.passResolve){
+    G.tut.passResolve=true;
+    G.tut.pending=function(){ if(G&&G.tut)resolvePhase(); };
+    render();
+    return;
+  }
+  if(G.tut)G.tut.passResolve=false;
   if(IS_SIM){
     resolveQueueSync();
     checkWin();
@@ -10985,8 +11239,13 @@ async function resolvePhase(){
   var fx=fxLayer(); if(fx)fx.innerHTML="";
   G.busy=false;
   /* ターン結果のポップアップは出さない。終わりなら結果画面、
-     続くなら補充選択か、次のラウンド表示（ターン表示）へ進む */
-  if(G.over){G.phase="over";G.showResult=true;render();return;}
+     続くなら補充選択か、次のラウンド表示（ターン表示）へ進む。
+     実践チュートリアル中に対戦が終わったら、結果画面は出さず
+     チュートリアル完了として次のステージへ進む */
+  if(G.over){
+    if(G.tut){finishPracticalTutorial();return;}
+    G.phase="over";G.showResult=true;render();return;
+  }
   advanceAfterTurn();
 }
 /* ===== 結果の見せ方: バーのアニメーション =====
@@ -11056,10 +11315,16 @@ function animateAmounts(fromState,toStateOverride){
 function advanceAfterTurn(){
   /* 通常は解決フェーズで判定済み。旧ルールの保存から再開して
      最終ラウンドを過ぎていた場合だけ、ここで判定して終わる */
-  if(checkWin()){G.phase="over";G.showResult=true;render();return;}
+  if(checkWin()){
+    if(G.tut){finishPracticalTutorial();return;}
+    G.phase="over";G.showResult=true;render();return;
+  }
   roundEnd();
 }
 function roundEnd(){
+  /* 実践チュートリアルは R4 以降も通常ルールで R9 まで続ける。
+     完了は対戦そのものが終わった時点（resolvePhase／gameOver 側で
+     受けて finishPracticalTutorial へつなぐ） */
   /* 通常は効果発生の最後に消滅済み。旧保存から再開した場合だけここで消す */
   [G.player,G.enemy].forEach(function(a){
     if(a.shield>0){
@@ -11078,6 +11343,23 @@ function roundEnd(){
 /* 手札が次のラウンドの上限未満なら補充候補3枚を引いて選択画面へ。
    列完成で複数枚終わった場合は、不足分だけ繰り返す */
 function startPlayerRefill(){
+  /* 実践チュートリアルは R1・R2 の終わりだけ補充を挟まない
+     （固定カード1枚のまま進める）。R3 の終わりは列完成で
+     カードが終了するので R4 の練習用に補充するが、候補を
+     引き直し続ける形にはせず、ランダムな1枚だけを候補に
+     出して1回で終わらせる */
+  if(G.tut&&G.round<=3){
+    if(G.round!==3||G.player.cards.length>=1)return false;
+    var tutCard=drawCard(G.player);
+    if(!tutCard)return false;
+    applyEnhancementToCard(tutCard);
+    G.refillCards=[tutCard];
+    G.phase="refill";
+    addEvent("sys","補充");
+    addLog("sys","補充の候補は1枚");
+    render();
+    return true;
+  }
   if(G.player.cards.length>=refillCap())return false;
   if(drawRefillCards()<=0)return false;
   /* ここで初めて候補3枚を引いて、同時にめくれて表示する */
@@ -11091,6 +11373,10 @@ function startPlayerRefill(){
    （候補を見ずに1枚引く形だと、補充のたびに自分だけ選択の得をして
    AI同士の勝率が60%近くまで偏ったため） */
 function enemyRefill(){
+  /* 実践チュートリアルの案内フェーズ（R1〜R3）は相手の盤面も固定の
+     ままにする（補充でランダムなカードが増えると固定盤面と矛盾
+     する）。R4 以降は通常どおり補充する */
+  if(G.tut&&G.round<=3)return null;
   var last=null;
   while(G.enemy.cards.length<refillCap()){
     var cands=drawChoiceCards(G.enemy,true);
@@ -11108,6 +11394,21 @@ function enemyRefill(){
 }
 function nextRound(){
   G.round++;
+  /* 実践チュートリアルは R4 から通常ルールで自由に遊ぶ。入る時に
+     アイテムの使い方を説明し、使えるアイテムを渡す（相手にも通常
+     どおり1個）。説明は読み終わるまで「次へ」待ちにする */
+  if(G.tut&&G.round===4&&!G.tut.itemsGiven){
+    G.tut.itemsGiven=true;
+    if(Array.isArray(G.player.items)){
+      if(G.player.items.indexOf("reroll")<0)G.player.items.push("reroll");
+      if(G.player.items.indexOf("double")<0)G.player.items.push("double");
+    }
+    grantItem(G.enemy);
+    G.tut.gateText="ここからは9ラウンド目まで、通常ルールで自由に"+
+      "遊んでいいよ。アイテムを2個渡したよ。リロールは駒を選ぶ番に、"+
+      "二重取りは自分の番に、手元の「アイテム」から使うよ。";
+    G.tut.pending=function(){};
+  }
   /* 先攻は各ラウンドのサイコロで決まる */
   startRound();
 }
@@ -11134,6 +11435,9 @@ function gameOver(winner,text){
   addLog("sys",text);
   addEvent("sys",text);
   seGameEnd(winner==="player"?"win":winner==="enemy"?"lose":"draw");
+  /* 実践チュートリアル中に対戦が終わったら、チュートリアル完了
+     として次のステージへ進む（結果画面は出さない） */
+  if(G.tut){finishPracticalTutorial();return;}
   render();
 }
 function restartGame(){
@@ -12846,12 +13150,32 @@ function playerFill(ci,r,c){
   if(G.selectedPiece===null)return;
   var number=G.roundDraws[G.selectedPiece];
   var wild=G.choice.focusWild===G.selectedPiece;
+  /* 実践チュートリアル（R1〜R3）は置き場所も固定シナリオ。
+     違うマスは受け付けず、案内を出す */
+  if(G.tut&&G.round<=3&&!wild){
+    if(G.round===3&&!G.recPaidPlace&&recommendOn&&
+       G.player.focus>=recommendCost()){
+      tutNudge("まずは「ヒント」を買ってみよう。コペイカ"+
+        recommendCost()+"枚で置き場の印が出るよ。");
+      return;
+    }
+    var tutTarget=TUT_FILLS[number];
+    if(tutTarget===undefined){
+      tutNudge("駒"+number+"は置けるマスがないよ。「破棄」してコペイカに換えよう。");
+      return;
+    }
+    if(cell.num!==tutTarget){
+      tutNudge("駒"+number+"は「"+tutTarget+"」のマスに置こう。");
+      return;
+    }
+  }
   if(!validFillChoice(ci,r,c,number,wild))return;
   var assignment={type:"fill",ci:ci,r:r,c:c};
   if(wild)assignment.wild=true;
   assignPiece(G.selectedPiece,assignment);
   sePlace(wild||cell.num===number);
   G.toast=null;
+  tutClearNudge();
   advancePieceSelection(G.selectedPiece);
   render();
 }
@@ -12864,9 +13188,16 @@ function playerDiscard(){
     G.toast=null;
     render(); return;
   }
+  /* 実践チュートリアル（R1〜R3）: 置ける駒の破棄は受け付けない */
+  if(G.tut&&G.round<=3&&TUT_FILLS[G.roundDraws[i]]!==undefined){
+    tutNudge("駒"+G.roundDraws[i]+"は「"+TUT_FILLS[G.roundDraws[i]]+
+      "」のマスに置けるよ。破棄は、置けない駒だけにしよう。");
+    return;
+  }
   /* 強制割当するつもりだった駒を破棄したら、強制割当の選択も戻す */
   if(G.choice.focusWild===i)G.choice.focusWild=null;
   assignPiece(i,{type:"discard"});
+  tutClearNudge();
   seDiscard();
   G.toast=null;
   advancePieceSelection(i);
@@ -12922,6 +13253,10 @@ function untakeLeftoverChoice(){
 }
 function playerFocus(){
   if(!playerCanSelect())return;
+  if(G.tut&&G.round<=3){
+    tutNudge("コペイカの使い道は、まずラウンド3の「ヒント」で覚えよう。");
+    return;
+  }
   if(G.choice.focusLeftover){
     untakeLeftoverChoice();
     G.toast=null;
@@ -12947,6 +13282,10 @@ function playerFocus(){
 }
 function playerFocusShield(){
   if(!playerCanSelect())return;
+  if(G.tut&&G.round<=3){
+    tutNudge("コペイカの使い道は、まずラウンド3の「ヒント」で覚えよう。");
+    return;
+  }
   if(G.choice.focusShield){
     G.choice.focusShield=false;
   }else{
@@ -12963,6 +13302,10 @@ function playerFocusShield(){
    コペイカが実際に減るのは「決定」で確定したとき */
 function playerFocusWild(){
   if(!playerCanSelect()||G.selectedPiece===null)return;
+  if(G.tut&&G.round<=3){
+    tutNudge("コペイカの使い道は、まずラウンド3の「ヒント」で覚えよう。");
+    return;
+  }
   if(G.choice.focusWild===G.selectedPiece){
     clearWildChoice();
   }else{
@@ -14027,6 +14370,12 @@ function canBuyPlacementRecommend(){
    「1ラウンドに1つまで」のコペイカの使い道とは別枠で、買ったあとでも
    課税・残り駒・強制割当は選べる（残りのコペイカが足りれば） */
 function buyPlacementRecommend(){
+  /* 実践チュートリアルではヒント購入は R3 の課題なので、
+     R1・R2 ではコペイカを温存させる */
+  if(G&&G.tut&&G.round<3){
+    tutNudge("ヒントはラウンド3で使うよ。今はコペイカをためておこう。");
+    return;
+  }
   if(!canBuyPlacementRecommend())return;
   var cost=recommendCost();
   G.player.focus-=cost;
@@ -14035,6 +14384,7 @@ function buyPlacementRecommend(){
   addLog("me",cost>0
     ?"コペイカ"+cost+"枚で置き場のヒントを見た"
     :"置き場のヒントを見た（見切り）");
+  tutClearNudge();
   render();
 }
 /* 強い候補の選び方: 一番手から1点（100₽）以内のものを最大3つ。
@@ -14486,7 +14836,18 @@ function cardHTML(card,ci,actor,activeNumber,extraClass){
            '">'+(recommended?'<span class="rec-mark" aria-hidden="true">ヒント</span>':"")+'<span class="cell-num">'+cell.num+'</span>'+
            (badge.text?'<span class="cell-badge '+badge.cls+(badge.dim?" dim":"")+'" aria-hidden="true"></span>':"")+'</button>';
       }else{
-        h+='<div class="'+cls+'" data-cell="'+actor.key+"-"+ci+"-"+r+"-"+c+'"'+style+'>'+
+        /* 選択中の駒では置けないマスでも、他の手持ち駒で置けるなら
+           一致ガイド（完全一致・一の位・十の位）を付ける。
+           どの駒でも置けないマスは従来どおり暗い表示（no-fill） */
+        var guideCls="";
+        if(isPlayer&&ci>=0&&!cell.filled&&!handHasWild&&
+           G.phase==="player"&&!G.busy&&!G.confirming){
+          var gk=handMatchKind(cell.num,G.selectedPiece);
+          if(gk)guideCls=" match-"+gk+
+            (gk==="tens"&&(G.player.tensFocusGained||
+              G.player.focus>=CFG.focusMax)?" match-dim":"");
+        }
+        h+='<div class="'+cls+guideCls+'" data-cell="'+actor.key+"-"+ci+"-"+r+"-"+c+'"'+style+'>'+
            (isPending&&isPlayer?'<span class="cell-num">'+cell.num+'</span><span class="cell-badge exact" aria-hidden="true"></span>'
              :cell.num)+'</div>';
       }
@@ -14604,7 +14965,12 @@ function miniCardHTML(card,ci){
         (isPending?" pending":"")+(isLast&&!isPending?" last":"")+(flash?" rowflash":"")+
         (miniSets.done[r+"-"+c]?" mini-done":
          miniSets.near[r+"-"+c]?" mini-near":"")+
-        (showDrawn&&!wildActive&&!cell.filled?matchMarkClass(G.player,cell.num,G.drawn):"")+
+        /* 一致印は選択中の駒だけでなく手持ち駒全体で判定する。
+           選択していない（簡略表示の）カードでも、どれかの駒で
+           置けるマスにはガイドが出る。どの駒でも置けないマスは
+           従来どおり match-none で暗くする */
+        (G.phase==="player"&&!G.busy&&!G.confirming&&!wildActive&&!cell.filled
+          ?handMatchClass(cell.num,-1):"")+
         (drawnOpp.rowCells[r+"-"+c]?" row-mark":"")+
         (drawnOpp.exactCells[r+"-"+c]?" exact-mark":"")+
         (chosenCell?" chosen-mark":"")+
@@ -14981,8 +15347,8 @@ function resultStatsHTML(){
 }
 /* ログ文の重要な語句に色を付ける。
    色の意味はメイン画面とそろえる: 儲け=赤、列完成=赤地、
-   完全一致=金、非課税=緑、課税=青、コペイカ=金茶、十の位一致・妨害=紫、
-   一の位一致=青緑、「起きなかった」系=灰。
+   完全一致=金、非課税=緑、課税=青、コペイカ=金茶、十の位一致=緑、
+   一の位一致=青、妨害=紫、「起きなかった」系=灰。
    カード名は太字で目立たせる */
 function highlightLogText(text){
   var re=/『[^』]+』|役 [^ ]+ \+\d+₽|下の位そろい|十の位そろい|下の位の連番|連番|ぞろ目|列完成|カード終了|完全一致|十の位一致|一の位一致|儲けなし|追加の儲け\d+₽|非課税[+\-]?\d+₽|非課税|臨時収入[+\-]?\d+₽|臨時収入|儲け ?\+?\d+₽→\d+₽|儲け ?\+?\d+₽|儲けは課税で引かれた|課税で全て引かれた|課税で\d+₽引かれた|同点|課税 −\d+₽が消滅|課税 −\d+₽解除|課税 −\d+₽|課税は上限|課税|コペイカは上限|コペイカ[+\-]\d+|コペイカは0|コペイカ|サイコロの出目1↓|出目1↓|相手は次ラウンドのサイコロ-1|サイコロ-1|\d+個を破棄|破棄|空振り|効果は発動しない|リロール|トリック|二重取り|アイテム|延長ラウンド|最終結果|延長戦の結果|毎ラウンド効果|勝利|敗北|引き分け|SSR|SR|補充/g;
@@ -14995,10 +15361,14 @@ function highlightLogText(text){
     else if(/^役 |そろい|連番|ぞろ目/.test(m))cls="kw-role";
     else if(/完成/.test(m))cls="kw-done";
     else if(m==="完全一致"||m==="SSR")cls="kw-exact";
-    else if(m==="十の位一致"||m==="SR"||
+    else if(m==="十の位一致")
+      cls="kw-tens";
+    else if(m==="SR"||
             /破棄|空振り|サイコロ-1|出目1↓/.test(m))
       cls="kw-purple";
-    else if(m==="一の位一致"||/毎ラウンド効果/.test(m))
+    else if(m==="一の位一致")
+      cls="kw-ones";
+    else if(/毎ラウンド効果/.test(m))
       cls="kw-teal";
     else if(/非課税|臨時収入/.test(m))cls="kw-bonus";
     else if(/儲け/.test(m)||m==="同点")cls="kw-score";
@@ -15738,7 +16108,7 @@ function drawOverlayHTML(){
       '<div class="draw-big-kegs'+
         (revealing&&shown===0?" is-entering":"")+'">'+kegs+"</div>"+
       '<span class="draw-live" aria-live="polite">'+live+"</span>"+
-      "</div>"+foot+
+      "</div>"+foot+tutStripHTML()+
       "</div></div>";
   }
   var action=!G.roundDraws.length
@@ -15753,7 +16123,7 @@ function drawOverlayHTML(){
     '<div class="draw-stage '+(spinning?"spinning":"pre")+'">'+
     bagSVG()+
     '<div class="draw-ball wait">'+kegSVG("?","wait")+"</div></div>"+
-    action+
+    action+tutStripHTML()+
     "</div></div>";
 }
 /* 大きなカード表示: 名前・段階の枠色・カテゴリ・効果の全文・数字まで読める。
@@ -15888,7 +16258,7 @@ function diceOverlayHTML(){
       d.diceEnemy+modText(bonusEnemy,penEnemy,cardBonusEnemy))+'">'+
     dieFaceHTML(d.diceEnemy,rolling)+'</div><span class="die-shadow" aria-hidden="true"></span></div></div>'+
     '<div class="dice-result'+resultCls+'" aria-live="polite">'+result+"</div>"+
-    orderLine+action+"</div></div>";
+    orderLine+action+tutStripHTML()+"</div></div>";
 }
 function draftOpp(actor,number){
   var exact=false,row=false;
@@ -15993,7 +16363,7 @@ function draftOverlayHTML(){
     rerollUI+
     '<button class="btn hands-btn" data-act="draft-hands-open" '+
     'aria-label="自分の手札を見る（ドラフトはそのまま）">手札を見る</button>'+
-    action+"</div></div>";
+    action+tutStripHTML()+"</div></div>";
 }
 /* ===== 手札確認（ドラフト中・抽選の開示中） =====
    開いている間は相手の選択タイマー／抽選の開示・自動進行タイマーを
@@ -16375,6 +16745,653 @@ function tutorialBack(){
   render();
 }
 
+/* ===== 実践チュートリアル（ストーリー仕立て・固定シナリオ） =====
+   「はじめから」を選ぶと、説明を読むだけの旧チュートリアルでは
+   なく、固定シナリオの対戦を実際に操作しながら学ぶこちらが
+   始まる。導入には旅の場面（会話画面）が入り、その後ろに
+   今の入り方がつながる。話者は「女」（名乗りはしない）。進行は:
+     R1 駒選び・完全一致・破棄でコペイカ獲得
+     R2 相手の予定・見込み・十の位一致・一の位一致（課税）
+     R3 コペイカでヒント購入・列完成
+     R4 アイテムの使い方を説明してアイテムを渡す
+     R4〜R9 固定シナリオを外し、通常ルールで最後まで自由に遊ぶ
+   9ラウンドの対戦が終わるとチュートリアル完了になり、ステージ1
+   はクリア済みになって次のステージへ進む。スキップしたときだけ、
+   ステージ1の通常対戦が始まる。
+   固定値: あなたの完成対象は上段 [12, 25, 37, 58, 69]、
+   抽選は R1: 12, 73, 34, 66, 81／R2: 21, 77, 11, 66, 89／
+   R3: 58, 79, 14, 82, 90（R4 は通常どおり抽選）。
+   盤面はプレイヤー・相手とも全マス固定で、各駒の置ける場所が
+   指定の1か所だけ（73 は本当にどこにも置けない）になるよう
+   数字を組んである:
+     12→12のマスだけ／73→置けるマスなし（破棄）／
+     21→25だけ（十の位）／77→37だけ（一の位）／
+     58→58だけ／79→69だけ（一の位）
+   シナリオ外の操作（違う駒を取る・違うマスに置く・コペイカの
+   別の使い道など）は、案内文を出して受け付けない形で誘導する。
+   案内フェーズ（R1〜R3）は、案内の文章が出ている間は自動で次へ
+   進まない（相手の番・効果発生・抽選の確定は「次へ」を押すまで
+   待つ。相手の駒選びだけは止めず、選ばれてから一度だけ知らせる）。
+   R4 以降は通常対戦と同じ自動進行で、案内もアイテムの使い方
+   以外は出さない。
+   案内文は1文字ずつタイプ表示し、出切るまで「次へ」は出さない。
+   「次へ」を出すのは、押さないと進まない場面（待ちがある時と、
+   読むだけの説明）だけ。画面の操作を促す場面では出さず、タイプ
+   表示が終われば案内は畳まれ、促された操作そのもので次へ進む。
+   ルール自体は通常対戦と同じで、セーブのキー・構造・版番号は
+   変えない（G.tut は保存対象に含めないので、途中で離れると
+   通常のステージ1対戦として復元される） */
+var TUT_DRAWS={1:[12,73,34,66,81],2:[21,77,11,66,89],3:[58,79,14,57,90]};
+var TUT_PICKS={1:{player:[12,73],enemy:[34,66]},
+               2:{player:[21,77],enemy:[11,89]},
+               3:{player:[58,79],enemy:[14,57]}};
+/* 置くべきマス（数字→数字）。73 は置けるマスがなく破棄が正解 */
+var TUT_FILLS={12:12,21:25,77:37,58:58,79:69};
+var TUT_PLAYER_ROWS=[[12,25,37,58,69],[4,30,45,64,85],[6,36,40,65,84]];
+/* 相手の盤面も全マス固定で、相手の駒も置ける場所が1か所だけ
+   （34→34／66→66／11→11／89→89／57→57。14 は置けるマスが
+   なく破棄になる）よう数字を組んである */
+var TUT_ENEMY_ROWS=[[5,25,34,40,66],[3,11,28,43,89],[8,22,45,57,75]];
+function tutColOf(n){return n===90?8:Math.floor(n/10);}
+function tutFixedCard(def,rowNums){
+  var rows=rowNums.map(function(list){
+    var row=Array(9).fill(null);
+    list.forEach(function(n){row[tutColOf(n)]={num:n,filled:false};});
+    return row;
+  });
+  return {uid:++cardUidSeq,def:def,rows:rows,rowDone:[false,false,false]};
+}
+function tutOverwriteRows(card,rowNums){
+  card.rows=rowNums.map(function(list){
+    var row=Array(9).fill(null);
+    list.forEach(function(n){row[tutColOf(n)]={num:n,filled:false};});
+    return row;
+  });
+  /* ミニ役の並びはカードにキャッシュされる（miniTriples）ので、
+     数字配置を差し替えたら捨てる。残すと旧配置のマスを指して
+     描画時に落ちる */
+  card._miniTriples=null;
+  card.rowDone=[false,false,false];
+}
+/* 固定抽選: R1〜R3 の引く順がそのまま出るよう、袋（pool）の
+   並びを組み替える。個数構成は変えないので poolCounts は不変 */
+function tutArrangePool(){
+  var seq=[];
+  [1,2,3].forEach(function(r){
+    TUT_DRAWS[r].forEach(function(n){seq.push(n);});});
+  seq.forEach(function(n){
+    var i=G.pool.indexOf(n);
+    if(i>=0)G.pool.splice(i,1);
+  });
+  for(var k=seq.length-1;k>=0;k--)G.pool.push(seq[k]);
+}
+function startPracticalTutorial(){
+  if(G&&G.bannerTimer)clearTimeout(G.bannerTimer);
+  if(G&&G.logTimer)clearTimeout(G.logTimer);
+  if(G&&G.dealTimer)clearTimeout(G.dealTimer);
+  clearDrawTimer(); clearDraftTimer();
+  classicStopAuto(); classicOpen=false;
+  homeOpen=false; homeConfirm=false; homeOmikuji=false;
+  homeShop=false; homeMakai=false;
+  clearSave();
+  if(!recommendOn)setRecommendOn(true); /* R3 のヒント購入に必要 */
+  newGame(0);
+  G.tut={nudge:null,nudgeRound:0,nudgePhase:"",
+    pending:null,readText:null,gateText:null,passResolve:false,
+    typeFor:null,typeCount:0,typeDone:false,
+    itemsGiven:false,rerollNoteDone:false,doubleNoteDone:false};
+  G.stageIntroPending=false;
+  G.suppressBannerOnce=true; /* 初回バナーは案内バーと重ねない */
+  /* あなたのカードは固定シナリオ用に差し替える（配布は挟まない）。
+     効果は通常カード（列の商売）そのままで、ルールは変えない */
+  var pDef=baseDefById("atk2")||CARD_DEFS[0];
+  var pc=tutFixedCard(pDef,TUT_PLAYER_ROWS);
+  G.player.cards=[pc];
+  G.focusCardUid=pc.uid;
+  G.dealCards=[];
+  /* 相手のカードも数字だけ固定に差し替える。効果は通常カードに
+     そろえ、毎ラウンド効果や妨害でシナリオが崩れないようにする */
+  if(G.enemy.cards[0]){
+    G.enemy.cards[0].def=pDef;
+    tutOverwriteRows(G.enemy.cards[0],TUT_ENEMY_ROWS);
+  }
+  /* アイテムはシナリオ外の操作になるので持たせない */
+  G.player.items=[]; G.enemy.items=[];
+  G.log=G.log.filter(function(l){
+    return l.text.indexOf("アイテム")!==0&&
+      l.text.indexOf("相手専用カード")!==0;});
+  G.events=G.events.filter(function(l){return l.text.indexOf("アイテム")!==0;});
+  tutArrangePool();
+  G.busy=false; G.dealStage=null;
+  startRound();
+  /* 導入として、まず旅の場面（会話）を出す。読み終えるか
+     「会話をとばす」と、抽選の案内から実践が始まる */
+  tutStory={line:0,typeFor:-1,typeCount:0,typeDone:false};
+  render();
+}
+/* スキップ／完了: 完了したらステージ1はチュートリアルで
+   終わったものとしてクリア済みにし、次のステージへ進む。
+   スキップしたときだけ、ステージ1の通常対戦が始まる */
+function exitPracticalTutorial(done){
+  if(!G||!G.tut)return;
+  G.tut=null;
+  tutStory=null;
+  markTutorialSeen();
+  if(done){
+    /* クリア状態の付け方は既存の進行データ（clearedStageCount）の
+       範囲で。キーの名前・構造は変えない */
+    if(clearedStageCount<1){
+      clearedStageCount=1;
+      saveStageProgress();
+    }
+    startStageGame(Math.min(clearedStageCount,STAGES.length-1));
+    return;
+  }
+  /* ステージ1の通常対戦へ。開始時のステージ紹介が本番の合図になる */
+  startStageGame(0);
+}
+function finishPracticalTutorial(){
+  exitPracticalTutorial(true);
+}
+/* シナリオ外の操作への案内。フェーズが変わるまでの間だけ
+   コーチ文の代わりに出す */
+function tutNudge(msg){
+  if(!G||!G.tut)return;
+  G.tut.nudge=msg; G.tut.nudgeRound=G.round; G.tut.nudgePhase=G.phase;
+  G.tut.readText=null; /* 新しい案内は必ず表示する */
+  render();
+}
+function tutClearNudge(){
+  if(G&&G.tut)G.tut.nudge=null;
+}
+/* その駒について、割り当て済みかどうか */
+function tutAssigned(val){
+  var idx=G.roundDraws.indexOf(val);
+  if(idx<0)return false;
+  if(G.choice&&G.choice.pieces[idx])return true;
+  /* 「決定」直後の確定演出中は choice が空に戻っているので、
+     表示用に残してある割り当てでも判定する（案内文が最初の
+     文に戻ってしまわないように） */
+  return !!(G.displayAssignments&&G.displayAssignments[idx]);
+}
+/* 案内フェーズかどうか（R1〜R3）。この間だけ、進行は「次へ」
+   待ちで止まる。R4 以降は通常対戦と同じ自動進行になる */
+function tutGuided(){
+  return !!(typeof G!=="undefined"&&G&&G.tut&&G.round<=3);
+}
+/* コーチ文（女）。1回3行程度に収める。状態から毎回組み立てる。
+   見れば分かること（引いた駒の列挙など）は言わない */
+function tutCoachText(){
+  if(!G||!G.tut)return "";
+  var t=G.tut;
+  if(t.nudge&&t.nudgeRound===G.round&&t.nudgePhase===G.phase)
+    return t.nudge;
+  if(t.pending&&t.gateText)return t.gateText;
+  var r=G.round, ph=G.phase;
+  if(r>=4){
+    /* R4 以降は通常ルールで自由に遊ぶ。案内はアイテムの使い方
+       だけ、使う場面で1回ずつ出す */
+    if(ph==="draft"&&!t.rerollNoteDone&&
+       currentDraftPicker()==="player"&&
+       actorHasItem(G.player,"reroll"))
+      return "アイテム「リロール」は、駒を選ぶ番に場の駒を1個引き直せるよ。下の「リロール」ボタンから使ってね。";
+    if(ph==="player"&&!t.doubleNoteDone&&
+       actorHasItem(G.player,"double"))
+      return "アイテム「二重取り」は、手元の「アイテム」ボタンから使うよ。このターンの儲けと非課税が1.5倍になるよ。トリック（駒の交換）も同じボタンから使うよ。";
+    return "";
+  }
+  if(ph==="draw"){
+    if(G.drawAnim==="revealed")
+      return "「次へ」でサイコロへ進もう。";
+    if(r===1)return "これから実際に触りながら覚えていくよ。まずは袋から駒を5個引こう。";
+    return "ラウンド"+r+"。袋から駒を5個引こう。";
+  }
+  if(ph==="turnbanner")
+    return "ラウンド"+r+"が始まるよ。画面をタップして進もう。";
+  if(ph==="dice")
+    return "サイコロで、駒を選ぶ順番を決める。大きい目を出した方が先に選ぶよ。";
+  if(ph==="draft"){
+    var d=G.draft;
+    if(d&&d.complete)return "選び終わり。「ターンへ」を押そう。";
+    var picker=currentDraftPicker();
+    /* 相手が選んでいる間は案内を出さない。相手が選んで赤い印が
+       付いてから、最初の1回だけ次の自分の番で知らせる */
+    if(picker==="enemy")return "";
+    if(picker==="player"){
+      var want=TUT_PICKS[r].player[G.draft.picks.player.length];
+      if(r===1&&want===12)return "駒選び。まずは「12」を取ろう。あんたのカードの12と完全一致する駒だよ。";
+      if(r===1&&want===73)return "相手が取った駒には、赤い印が付いたよ。次は「73」。置けるマスはないけれど、破棄するとコペイカがもらえる駒だよ。";
+      if(r===2&&want===21)return "「21」を取ろう。25と十の位が同じだから、25のマスに置けるよ。";
+      if(r===2&&want===77)return "「77」を取ろう。37と一の位が同じだから、37のマスに置けるよ。";
+      if(r===3&&want===58)return "「58」を取ろう。カードの58と完全一致するよ。";
+      if(r===3&&want===79)return "「79」も取ろう。69と一の位が同じで、上段の列がそろう駒だよ。";
+    }
+    return "駒を選ぼう。";
+  }
+  if(ph==="player"){
+    if(r===1){
+      if(!tutAssigned(12))return "駒12を選んで、カード上段の「12」のマスをタップ。同じ数字どうしは完全一致で+"+rub(CFG.exactScore)+"だよ。";
+      if(!tutAssigned(73))return "73はどのマスにも置けない。こういう駒は「破棄」するとコペイカが1枚もらえるよ。";
+      return "そろった。「決定」を押して確定しよう。";
+    }
+    if(r===2){
+      if(!tutAssigned(21)&&!tutAssigned(77))
+        return "相手のカードの周りには「相手の予定」、下には「見込み」が出ている。置く前に、相手の稼ぎを確認するのがコツだよ。";
+      if(!tutAssigned(21))return "21は25のマスへ（十の位一致）。置くとコペイカが1枚もらえるよ。";
+      if(!tutAssigned(77))return "77は37のマスへ（一の位一致）。一の位一致は、相手に課税をかける置き方だよ。";
+      return "そろった。「決定」を押そう。";
+    }
+    if(r===3){
+      if(!G.recPaidPlace){
+        if(G.player.focus>=recommendCost())
+          return "コペイカがたまっているね。まず「ヒント」を買ってみよう。置き場の印が出るよ。";
+        return "58は58のマスへ、79は69のマスへ置こう。";
+      }
+      if(!tutAssigned(58))return "58は58のマスへ（完全一致）。ヒントの印も頼りにしてね。";
+      if(!tutAssigned(79))return "79は69のマスへ（一の位一致）。これで上段の5マスが全部埋まるよ。";
+      return "「決定」を押そう。横5マスがそろうと、どうなるか見てみて。";
+    }
+  }
+  if(ph==="enemy")return "相手の番。さっき表示された予定どおりに置いていくよ。";
+  if(ph==="roundStart")return "ラウンドの初めに、カードの毎ラウンド効果が発生するよ。";
+  if(ph==="resolve"){
+    if(r===3)return "結果をよく見て。用語は、成功した直後の表示で覚えるのが早いよ。";
+    return "両方の操作が終わった。効果の発生と結果を見てみよう。";
+  }
+  if(ph==="refill")return "新しいカードを1枚補充するよ。タップして受け取ろう。";
+  return "分からなくなったら、まず駒を選んでみて。";
+}
+/* 今の案内が「次へ」を必要とする場面かどうか。
+   gate: 進行の待ち（pending）があり、押さないと進まない
+   action: 画面の操作（駒を取る・マスをタップ・ボタンを押す）で
+     進む場面。「次へ」は出さず、タイプ表示が終われば案内は畳む
+   info: 読むだけの説明。押すと案内が消える */
+function tutIsActionState(){
+  var ph=G.phase;
+  if(ph==="player"||ph==="refill"||ph==="turnbanner")return true;
+  if(ph==="draw")return G.drawAnim!=="revealed";
+  if(ph==="dice"){
+    var d=G.draft;
+    return !!d&&(d.stage==="ready"||d.stage==="tie"||d.stage==="result");
+  }
+  if(ph==="draft")
+    return !!G.draft&&(G.draft.complete||currentDraftPicker()==="player");
+  return false;
+}
+function tutStepKind(){
+  if(!G||!G.tut)return "info";
+  if(G.tut.pending)return "gate";
+  return tutIsActionState()?"action":"info";
+}
+/* 案内を読み終わったことにする。R4 のアイテム案内は、読み終わった
+   ものを繰り返さないよう印も付ける */
+function tutMarkRead(txt){
+  var t=G.tut;
+  t.readText=txt;
+  if(G.round>=4&&txt&&txt!==t.gateText){
+    if(txt.indexOf("リロール")>=0)t.rerollNoteDone=true;
+    if(txt.indexOf("二重取り")>=0)t.doubleNoteDone=true;
+  }
+}
+/* 案内バーの中身（盤面の重ねバー／シート内の帯で共用）。
+   文章は1文字ずつタイプ表示し、出切るまでは「次へ」を出さない。
+   出切ったあと「次へ」を出すのは、押さないと進まない場面と
+   読むだけの説明だけ。操作を促す場面では出さず、タイプ表示が
+   終わり次第、案内は畳まれて操作そのもので次へ進む */
+function tutBarInnerHTML(){
+  var t=G.tut;
+  var txt=tutCoachText();
+  var typing=txt!==""&&t.typeFor===txt&&!t.typeDone;
+  /* 待ち（pending）がある間は、読み終わった文でも「次へ」を
+     必ず出す（進める手段が無くなるのを防ぐ） */
+  var showText=txt!==""&&(typing||t.readText!==txt||!!t.pending);
+  var h='<span class="tutp-speaker">女</span>';
+  if(showText){
+    h+='<span class="tutp-text">'+
+      esc(typing?txt.slice(0,t.typeCount):txt)+"</span>";
+    if(!typing&&tutStepKind()!=="action")
+      h+='<button class="tutp-next" data-act="tutp-next">次へ</button>';
+  }
+  h+='<button class="tutp-skip" data-act="tutp-skip">スキップ</button>';
+  return h;
+}
+function tutBarSlim(){
+  var t=G.tut;
+  var txt=tutCoachText();
+  if(txt==="")return true;
+  if(t.typeFor===txt&&!t.typeDone)return false;
+  return !t.pending&&t.readText===txt;
+}
+function tutBarHTML(){
+  if(!G||!G.tut)return "";
+  /* 重ね画面（抽選・サイコロ・駒選び・補充）が出ている間は、
+     案内はシート内の帯に一本化する。盤面側のバーを出すと
+     「次へ」が二重になってしまうため出さない */
+  if(["draw","dice","draft","refill"].indexOf(G.phase)>=0)return "";
+  return '<div class="tutp-bar tutp-float'+(tutBarSlim()?" slim":"")+
+    '" role="status">'+tutBarInnerHTML()+"</div>";
+}
+function tutStripHTML(){
+  if(!G||!G.tut)return "";
+  return '<div class="tutp-bar tutp-strip" role="status">'+
+    tutBarInnerHTML()+"</div>";
+}
+/* 「次へ」: 待ちがあればそれを進め、なければ今の案内を消す */
+function tutNext(){
+  if(!G||!G.tut)return;
+  var t=G.tut;
+  /* タイプ表示の途中は「次へ」を出さない決まりだが、保険として
+     押されたらまず表示を出し切る */
+  if(t.typeFor===tutCoachText()&&!t.typeDone){
+    tutTypeStop();
+    t.typeCount=t.typeFor.length; t.typeDone=true;
+    render();
+    return;
+  }
+  if(t.pending){
+    var fn=t.pending;
+    t.pending=null; t.gateText=null; t.readText=null;
+    fn();
+    return;
+  }
+  tutMarkRead(tutCoachText());
+  render();
+}
+/* 案内文のタイプ表示。render のたびに現在の案内文と付き合わせ、
+   新しい文なら1文字ずつ出す。出切ったら、操作を促す場面では
+   案内を畳み（読み終わったことにする）、それ以外は「次へ」を
+   出すために描き直す。速度は読みやすい一定間隔で、点滅や
+   震えは入れない */
+var tutTypeTimer=null;
+function tutTypeStop(){
+  if(tutTypeTimer){clearInterval(tutTypeTimer);tutTypeTimer=null;}
+}
+function tutTypeSync(){
+  if(!G||!G.tut){tutTypeStop();return;}
+  /* 旅の会話が出ている間は、裏で案内文を進めない */
+  if(tutStory){tutTypeStop();return;}
+  var t=G.tut;
+  var txt=tutCoachText();
+  if(txt===""||t.readText===txt){tutTypeStop();return;}
+  if(t.typeFor!==txt){t.typeFor=txt;t.typeCount=0;t.typeDone=false;}
+  if(t.typeDone){tutTypeStop();return;}
+  if(tutTypeTimer)return;
+  tutTypeTimer=setInterval(function(){
+    if(!G||!G.tut||tutStory){tutTypeStop();return;}
+    /* 文章が切り替わっていたら、このタイマーは捨てて現在の
+       文章でタイマーを張り直す（張り直しのきっかけになる描画が
+       もう来ない場合でも、タイプ表示が止まったままにならない
+       ようにする） */
+    if(G.tut.typeFor!==txt){tutTypeStop();tutTypeSync();return;}
+    G.tut.typeCount++;
+    var sub=txt.slice(0,G.tut.typeCount);
+    document.querySelectorAll(".tutp-text").forEach(function(n){
+      n.textContent=sub;});
+    if(G.tut.typeCount>=txt.length){
+      tutTypeStop();
+      G.tut.typeDone=true;
+      if(tutStepKind()==="action")tutMarkRead(txt);
+      render();
+    }
+  },30);
+}
+
+/* ===== 旅の導入（チュートリアルの前に出す会話場面） =====
+   素材は GitHub ブランチ refactor/split-css-foe-skill の
+   ストーリー導入（storyIntro）の旅の部分（ページ0）。
+   読み終えるか「会話をとばす」と、実践チュートリアルの
+   今の入り方（抽選の案内）へつながる */
+var tutStory=null;
+function tutStoryLines(){
+  return [
+    {speaker:"",text:"どこだ、ここ……。"},
+    {speaker:"",text:"歩いていた。来る日も来る日も、あてどなく。\nただ湖畔を東へと歩いてきた。"},
+    {speaker:"",text:"いつから歩いていたのか、もう覚えていない。\n気がつけば、見知らぬ場所にたどり着いていた。"},
+    {speaker:"？？？",text:"あなた、なにしてるの？"},
+    {speaker:"あなた",text:"え？それって…"},
+    {speaker:"女",text:"そう、あなたよ。他に誰もいないですわ。"},
+    {speaker:"あなた",text:"すみません。少し迷ってしまって。"},
+    {speaker:"女",text:"迷った？"},
+    {speaker:"あなた",text:"ええ。ずいぶん長く歩いてきたものでしてね…ここは……？"},
+    {speaker:"女",text:"Сорин家の領地ですわ。"},
+    {speaker:"あなた",text:"そうでしたか。失礼。とっとと立ち去ります…。"},
+    {speaker:"女",text:"立ち去るって、どこへ？"},
+    {speaker:"あなた",text:"それが、まだ決まっていないんです。"},
+    {speaker:"女",text:"歩き疲れたのでしょう。少し休んでいけばいいわ。"},
+    {speaker:"あなた",text:"いいんですか？"},
+    {speaker:"女",text:"少し休むだけなら。"}
+  ];
+}
+function tutStorySceneHTML(){
+  return '<svg class="story-scene-svg" viewBox="0 0 1000 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'+
+    '<defs><linearGradient id="storyLakeSky" x2="0" y2="1"><stop stop-color="#b9c9c4"/><stop offset="1" stop-color="#e5d9b9"/></linearGradient><linearGradient id="storyLakeWater" x2="0" y2="1"><stop stop-color="#6f9994"/><stop offset="1" stop-color="#345d5b"/></linearGradient></defs>'+
+    '<rect width="1000" height="640" fill="url(#storyLakeSky)"/>'+
+    '<circle cx="760" cy="135" r="58" fill="#e8d5a6" opacity=".8"/>'+
+    '<path d="M0 280 Q160 180 330 255 T680 235 T1000 245 V420 H0Z" fill="#64796a"/>'+
+    '<path d="M0 330 Q170 260 360 320 T720 300 T1000 310 V445 H0Z" fill="#8c987b"/>'+
+    '<path d="M0 355 Q210 310 430 350 T1000 335 V640 H0Z" fill="url(#storyLakeWater)"/>'+
+    '<path d="M0 395 Q180 370 350 395 T700 390 T1000 400 M70 455 Q230 438 390 458 M520 475 Q720 455 930 474 M130 535 Q300 518 450 536" fill="none" stroke="#c2c8b0" stroke-width="5" opacity=".48"/>'+
+    '<path d="M0 300 Q80 190 135 150 Q170 235 160 340Z M845 310 Q865 180 935 115 Q965 230 930 335Z" fill="#435b48"/>'+
+    '<g fill="#344c3d"><circle cx="85" cy="170" r="74"/><circle cx="145" cy="205" r="68"/><circle cx="915" cy="150" r="88"/><circle cx="850" cy="210" r="70"/></g>'+
+    '<path d="M0 570 Q190 530 330 565 T700 560 T1000 550 V640 H0Z" fill="#58664c"/>'+
+    '<path d="M0 595 Q150 570 300 596 M650 590 Q800 565 1000 585" fill="none" stroke="#a6a07a" stroke-width="8" opacity=".55"/>'+
+    '</svg>';
+}
+function tutStoryHTML(){
+  var lines=tutStoryLines();
+  var line=lines[Math.min(tutStory.line,lines.length-1)];
+  var speaker=line.speaker
+    ?'<div class="story-box-speaker">'+esc(line.speaker)+"</div>"
+    :'<div class="story-box-speaker story-box-speaker-empty"></div>';
+  var last=tutStory.line>=lines.length-1;
+  var masha=tutStory.line>=5
+    ?'<div class="story-masha-art" aria-label="女">'+
+      foePortraitHTML(stageDef(0),"story-masha-face")+"</div>"
+    :"";
+  /* セリフは1文字ずつタイプ表示。出切るまでは「次へ」を出さない */
+  var typed=tutStory.typeFor===tutStory.line;
+  var shown=typed?line.text.slice(0,tutStory.typeCount):"";
+  return '<div class="overlay story-intro-overlay" role="dialog" aria-modal="true" aria-label="会話">'+
+    '<div class="story-intro-scene">'+tutStorySceneHTML()+"</div>"+
+    masha+
+    '<div class="story-textbox">'+speaker+
+    '<div class="story-box-text">'+
+    esc(shown).replace(/\n/g,"<br>")+"</div>"+
+    '<div class="story-box-controls">'+
+    '<button class="story-box-skip" data-act="tutstory-skip">会話をとばす</button>'+
+    (typed&&tutStory.typeDone
+      ?'<button class="story-box-next" data-act="tutstory-next">'+
+       (last?"チュートリアルをはじめる":"次へ")+"</button>"
+      :"")+
+    "</div></div></div>";
+}
+function tutStoryNext(){
+  if(!tutStory)return;
+  /* タイプ表示の途中は、まず表示を出し切る */
+  if(!tutStory.typeDone){
+    tutStoryTypeStop();
+    var lines=tutStoryLines();
+    tutStory.typeCount=lines[Math.min(tutStory.line,lines.length-1)].text.length;
+    tutStory.typeDone=true;
+    render();
+    return;
+  }
+  if(tutStory.line>=tutStoryLines().length-1){
+    tutStoryTypeStop(); tutStory=null; render(); return;
+  }
+  tutStory.line++;
+  render();
+}
+function tutStorySkip(){
+  if(!tutStory)return;
+  tutStoryTypeStop();
+  tutStory=null;
+  render();
+}
+/* 会話セリフのタイプ表示（案内文と同じ一定間隔） */
+var tutStoryTimer=null;
+function tutStoryTypeStop(){
+  if(tutStoryTimer){clearInterval(tutStoryTimer);tutStoryTimer=null;}
+}
+function tutStoryTypeSync(){
+  if(!tutStory){tutStoryTypeStop();return;}
+  var lines=tutStoryLines();
+  var line=lines[Math.min(tutStory.line,lines.length-1)];
+  var txt=line.text;
+  if(tutStory.typeFor!==tutStory.line){
+    tutStory.typeFor=tutStory.line; tutStory.typeCount=0;
+    tutStory.typeDone=false;
+  }
+  if(tutStory.typeDone){tutStoryTypeStop();return;}
+  if(tutStoryTimer)return;
+  tutStoryTimer=setInterval(function(){
+    if(!tutStory){tutStoryTypeStop();return;}
+    /* 行が切り替わっていたら、現在の行でタイマーを張り直す */
+    if(tutStory.typeFor!==tutStory.line){
+      tutStoryTypeStop();tutStoryTypeSync();return;}
+    tutStory.typeCount++;
+    var sub=txt.slice(0,tutStory.typeCount);
+    document.querySelectorAll(".story-box-text").forEach(function(n){
+      n.innerHTML=esc(sub).replace(/\n/g,"<br>");});
+    if(tutStory.typeCount>=txt.length){
+      tutStoryTypeStop();
+      tutStory.typeDone=true;
+      render();
+    }
+  },30);
+}
+
+/* ===== 案内対象のスポットライト =====
+   案内が指している対象（取る駒・置くマス・破棄ボタン・ヒント
+   ボタン・相手の予定・アイテムボタンなど）だけを光らせ、周りを
+   暗くする。暗転してもセリフのテキストボックスは暗くならない
+   （positionTutSpot がボックスの範囲を穴として抜く）。
+   説明文が出ている間と、出切って操作を待っている間に出す */
+function tutSpotSelector(){
+  if(!G||!G.tut||G.tut.pending)return null;
+  var t=G.tut;
+  var txt=tutCoachText();
+  var showing=txt!==""&&t.readText!==txt;
+  if(!showing&&!tutIsActionState())return null;
+  var ph=G.phase;
+  /* 「相手の予定」の説明中は、説明している相手の予定そのものを
+     光らせる */
+  if(ph==="player"&&G.round===2&&showing&&
+     !tutAssigned(21)&&!tutAssigned(77))
+    return ".intent-strip";
+  /* R4 のアイテム案内は、使うボタンそのものを光らせる */
+  if(G.round===4&&showing&&ph==="draft"&&!t.rerollNoteDone&&
+     actorHasItem(G.player,"reroll"))
+    return '[data-act="draft-reroll-mode"]';
+  if(G.round===4&&showing&&ph==="player"&&!t.doubleNoteDone&&
+     actorHasItem(G.player,"double"))
+    return '[data-act="open-items"]';
+  if(G.round>3)return null;
+  if(ph==="draw"){
+    return G.roundDraws.length?null:'[data-act="draw-start"]';
+  }
+  if(ph==="dice"){
+    var d=G.draft;
+    if(!d)return null;
+    if(d.stage==="ready"||d.stage==="tie")return '[data-act="dice-roll"]';
+    if(d.stage==="result")return '[data-act="dice-next"]';
+    return null;
+  }
+  if(ph==="draft"){
+    if(!G.draft||G.draft.complete)return null;
+    if(currentDraftPicker()!=="player")return null;
+    var picks=TUT_PICKS[G.round];
+    if(!picks)return null;
+    var want=picks.player[G.draft.picks.player.length];
+    if(want===undefined)return null;
+    var idx=G.roundDraws.indexOf(want);
+    return idx>=0?'.draft-piece[data-i="'+idx+'"]':null;
+  }
+  if(ph==="player"){
+    if(G.round===3&&!G.recPaidPlace&&recommendOn&&
+       G.player.focus>=recommendCost())
+      return '[data-act="buy-recommend"]';
+    var i=G.selectedPiece;
+    if(i===null||i===undefined)return null;
+    var target=TUT_FILLS[G.roundDraws[i]];
+    if(target===undefined)return '[data-act="discard"]';
+    for(var ci=0;ci<G.player.cards.length;ci++){
+      var card=G.player.cards[ci];
+      for(var r=0;r<card.rows.length;r++)
+        for(var c=0;c<card.rows[r].length;c++){
+          var cell=card.rows[r][c];
+          if(cell&&cell.num===target&&!cell.filled)
+            return '[data-act="fill"][data-ci="'+ci+
+              '"][data-r="'+r+'"][data-c="'+c+'"]';
+        }
+    }
+    return null;
+  }
+  return null;
+}
+function positionTutSpot(){
+  var spot=document.getElementById("tutSpot");
+  if(!spot){
+    spot=document.createElement("div");
+    spot.id="tutSpot";
+    spot.setAttribute("aria-hidden","true");
+    document.body.appendChild(spot);
+  }
+  var dim=document.getElementById("tutDim");
+  if(!dim){
+    dim=document.createElement("div");
+    dim.id="tutDim";
+    dim.setAttribute("aria-hidden","true");
+    document.body.appendChild(dim);
+  }
+  var sel=null;
+  if(typeof G!=="undefined"&&G&&G.tut&&!homeOpen&&!classicOpen&&
+     !tutorial&&!tutStory&&!G.overlay&&!draftHandsOpen&&
+     !shareOpen&&!soundOpen&&!G.stageIntroPending)
+    sel=tutSpotSelector();
+  var el=sel?document.querySelector(sel):null;
+  if(!el){spot.style.display="none";dim.style.display="none";return;}
+  var rect=el.getBoundingClientRect();
+  if(!rect.width&&!rect.height){
+    spot.style.display="none";dim.style.display="none";return;
+  }
+  var pad=4;
+  spot.style.display="block";
+  spot.style.left=(rect.left-pad)+"px";
+  spot.style.top=(rect.top-pad)+"px";
+  spot.style.width=(rect.width+pad*2)+"px";
+  spot.style.height=(rect.height+pad*2)+"px";
+  /* 周りの暗転。対象の範囲と、セリフのテキストボックス（案内
+     バー／シート内の帯）の範囲は穴として抜き、セリフは暗く
+     しない */
+  var holes=[[rect.left-pad,rect.top-pad,
+    rect.width+pad*2,rect.height+pad*2]];
+  var sheetOpen=!!document.querySelector(".overlay");
+  document.querySelectorAll(".tutp-bar").forEach(function(bar){
+    if(bar.classList.contains("slim"))return;
+    /* シート表示中は、盤面側のバーはシートに隠れているので
+       穴に含めない（見えている帯だけを抜く） */
+    if(sheetOpen&&!(bar.closest&&bar.closest(".overlay")))return;
+    var br=bar.getBoundingClientRect();
+    if(br.width>0&&br.height>0&&br.bottom>0&&br.top<window.innerHeight)
+      holes.push([br.left-4,br.top-4,br.width+8,br.height+8]);
+  });
+  var W=window.innerWidth,H=window.innerHeight;
+  /* 暗転は SVG の evenodd パスで描く（clip-path の多角形だと
+     穴と穴のつなぎ目に斜めの漏れが出るため） */
+  var d="M0 0H"+W+"V"+H+"H0Z";
+  holes.forEach(function(h){
+    var x=Math.max(0,h[0]),y=Math.max(0,h[1]);
+    var x2=Math.min(W,h[0]+h[2]),y2=Math.min(H,h[1]+h[3]);
+    if(x2<=x||y2<=y)return;
+    d+="M"+x+" "+y+"h"+(x2-x)+"v"+(y2-y)+"H"+x+"Z";
+  });
+  dim.innerHTML='<svg viewBox="0 0 '+W+" "+H+'" preserveAspectRatio="none" '+
+    'aria-hidden="true"><path fill-rule="evenodd" '+
+    'fill="rgba(24,20,10,.55)" d="'+d+'"/></svg>';
+  dim.style.display="block";
+}
+
 /* ===== ルール（一般公開用） =====
    メニューの「ルール」は誰でも見られる遊び方だけを書く */
 function publicRulesOverlayHTML(){
@@ -16403,7 +17420,7 @@ function publicRulesOverlayHTML(){
       '<span class="lg"><span class="legend-chip match-ones">32</span>一の位一致＝−'+rub(1)+'</span>'+
       '<span class="lg"><span class="legend-chip match-tens">47</span>十の位一致＝コペイカ'+focusPizzaHTML(CFG.focusMax,{mini:true,after:true})+'+1</span>'+
       '<span class="lg"><span class="legend-chip match-none">35</span>埋められない</span></div>'+
-      '<p>割り当てた駒やマスをもう一度押すと割り当てが外れ、「決定」を押すまでは何度でも選び直せます。一の位・十の位のボーナスは各1ラウンド1回までで、完全一致のときは付きません。完全一致でない置き方でも、カード効果の条件（「数字を閉じる度」「同じ列で数字を2個閉じる度」「数字を3個閉じる度」）を満たせば効果は発動します。マスの下の帯は色だけで結果の種類を示し（金＝完全一致／赤＝列完成／青緑＝一の位・課税／緑＝十の位・コペイカ）、列完成ができるマスには赤枠が付きます。</p>'+
+      '<p>割り当てた駒やマスをもう一度押すと割り当てが外れ、「決定」を押すまでは何度でも選び直せます。一の位・十の位のボーナスは各1ラウンド1回までで、完全一致のときは付きません。完全一致でない置き方でも、カード効果の条件（「数字を閉じる度」「同じ列で数字を2個閉じる度」「数字を3個閉じる度」）を満たせば効果は発動します。マスの下の帯は色だけで結果の種類を示し（金＝完全一致／赤＝列完成／青＝一の位（課税）／緑＝十の位（コペイカ））、列完成ができるマスには赤枠が付きます。</p>'+
       '<h3>列完成・役・ミニ役</h3>'+
       '<p><b>横5個の数字が全部閉じたら列完成</b>で'+rub(CFG.rowScore)+'稼ぎ、そのカードは終了して手札から外れます（縦・斜めは列完成にはなりません）。ラウンド終了時に手札が次のラウンドの上限未満なら、候補3枚から1枚選んで補充します。</p>'+
       '<p><b>役</b>は列が完成したとき、その列の5つの数字の並びで判定して列完成に上乗せされます。違う役は重なります。役の最大は、カードの見出しの「役 最大」の札に出ます（そのカードで一番高い列の見込みです）。役に関わるマスには下辺に金の線が付きます。</p>'+
@@ -17462,7 +18479,7 @@ function homeHTML(){
     "</nav>"+
     (standalone?"":'<p class="home-add-note">ホーム画面に追加できます'+
       '（Safariの共有ボタン →「ホーム画面に追加」）</p>')+
-    '<div class="home-version">v0.33.0</div>'+
+    '<div class="home-version">v0.36.0</div>'+
     '<div class="home-footer">'+
     '<a class="home-contact" href="https://forms.gle/dXEMHCRG3FUAVSfN7" '+
     'target="_blank" rel="noopener">バグ報告・お問い合わせ</a>'+
@@ -17477,6 +18494,8 @@ function homeConfirmHTML(){
     var st=stageDef(homeStagePending);
     rows.push(["ステージ","STAGE "+(homeStagePending+1)+" "+st.ru+
       "（相手 +"+st.bonus+"₽）"]);
+    if(homeStagePending===0)
+      rows.push(["はじめ方","実践チュートリアルから（スキップ可）"]);
   }
   return '<div class="overlay" role="dialog" aria-modal="true" '+
     'aria-label="はじめる確認">'+
@@ -17490,13 +18509,17 @@ function homeConfirmHTML(){
     "</div></div></div>";
 }
 function startNewFromHome(){
-  var idx=(homeStagePending!==null&&homeStagePending!==undefined)
-    ?homeStagePending:currentStageIndex();
   homeStagePending=null;
-  homeStageSel=null;
-  homeOpen=false; homeConfirm=false;
+  homeStageSel=0;
+  homeOpen=false; homeConfirm=false; homeMakai=false;
   tutorialAfterDeal=false;
-  startStageGame(idx);
+  /* 「はじめから」はステージ進行をリセットしてステージ1から。
+     以前はステージ切替で選んでいる相手から始まってしまった。
+     まず実践チュートリアル（固定シナリオ）が始まり、終わるか
+     スキップするとステージ1の通常対戦へ進む */
+  clearedStageCount=0;
+  saveStageProgress();
+  startPracticalTutorial();
 }
 /* 指定ステージで新しい対戦を始める（タイマーと保存を止めてから） */
 function startStageGame(idx){
@@ -17511,6 +18534,7 @@ function startStageGame(idx){
 }
 function overlayHTML(){
   if(tutorial)return tutorialHTML();
+  if(tutStory)return tutStoryHTML();
   var h="";
   if(G.stageIntroPending)return stageIntroHTML();
   if(G.phase==="dealing")h+=dealOverlayHTML();
@@ -17549,6 +18573,7 @@ function overlayHTML(){
       '<p class="refill-progress" aria-live="polite">'+
       (comebackActive(G.player)?"逆転補正：SR・SSRが出やすい・":"")+
       '1枚タップで選ぶ</p>'+
+      tutStripHTML()+
       '</div></div></div>';
   }
   if(G.overlay==="menu"){
@@ -17647,6 +18672,7 @@ function render(){
     }
     /* 魔改造版の render 末尾の saveGame と同じく、描画のたびに自動保存する */
     saveClassic();
+    positionTutSpot();
     return;
   }
   if(homeOpen){
@@ -17681,6 +18707,7 @@ function render(){
         :'[data-act="omikuji-draw"]');
       if(omiBtn&&omiBtn.focus)omiBtn.focus({preventScroll:true});
     }
+    positionTutSpot();
     return;
   }
   var activeNumber=null;
@@ -17688,12 +18715,19 @@ function render(){
     activeNumber=G.roundDraws[G.selectedPiece];
   currentPlacementRecs=placementRecommendations();
   var board='<div class="screen p'+G.player.cards.length+
+    (G.tut?" tut":"")+
+    /* 読むターンと操作するターンの分離: 案内文が出ている間は
+       盤面の操作を受け付けず、「次へ」で消してから操作に入る */
+    (G.tut&&!tutBarSlim()?" tut-reading":"")+
     (G.resolveSide==="player"?" resolve-me":
      G.resolveSide==="enemy"?" resolve-foe":"")+'">'+
     '<div data-tut="enemy">'+enemyHeadRowHTML()+cardsHTML(G.enemy,null)+intentHTML()+'</div>'+
     centerHTML()+
     cardsHTML(G.player,activeNumber)+
     controlsHTML()+
+    /* 案内バーはグリッドの行に入れず、画面下部に重ねて出す
+       （コメントが出てもカードが細くならないように） */
+    tutBarHTML()+
     '</div>';
   var over=(G.toast&&G.toast.deny
       ?'<div class="toast deny" role="status" aria-label="'+esc(G.toast.text)+'">✕</div>'
@@ -17720,6 +18754,9 @@ function render(){
       if(nextBtn&&nextBtn.focus)nextBtn.focus({preventScroll:true});
     }
   }
+  positionTutSpot();
+  tutTypeSync();
+  tutStoryTypeSync();
   saveGame();
 }
 
@@ -17782,17 +18819,25 @@ if(!IS_SIM){
       return;
     }
     if(act==="home-start"){
-      homeStagePending=homeSelectedStage();
+      /* 「はじめから」は常にステージ1から（ステージ切替で選んでいる
+         相手から始まるのではない）。開始先は startNewFromHome 側で
+         進行リセット＋実践チュートリアル経由にそろえる */
+      homeStagePending=0;
       if(peekSave()){homeConfirm=true;render();}
       else startNewFromHome();
       return;
     }
-    if(act==="stage-prev"){
+    if(act==="stage-prev"&&homeOpen){
       homeStageSel=Math.max(0,homeSelectedStage()-1);
       render();
       return;
     }
-    if(act==="stage-next"){
+    /* ホームのステージ切替の › と、結果画面の「次のステージへ」は
+       同じ data-act="stage-next" を使う。ホーム表示中だけ切替として
+       扱い、それ以外（結果画面）は下のステージ進行側へ渡す。
+       以前はここで常に横取りして再描画だけしていたため、結果画面の
+       「次のステージへ」が押せても進めなかった */
+    if(act==="stage-next"&&homeOpen){
       homeStageSel=Math.min(currentStageIndex(),homeSelectedStage()+1);
       render();
       return;
@@ -17867,6 +18912,10 @@ if(!IS_SIM){
     if(act==="tut-next"){tutorialNext();return;}
     if(act==="tut-back"){tutorialBack();return;}
     if(act==="tut-skip"){endTutorial();return;}
+    if(act==="tutp-skip"){exitPracticalTutorial(false);return;}
+    if(act==="tutp-next"){tutNext();return;}
+    if(act==="tutstory-next"){tutStoryNext();return;}
+    if(act==="tutstory-skip"){tutStorySkip();return;}
     if(act==="turn-banner-skip"){skipTurnBanner();return;}
     if(act==="deal-choose"){chooseDealCard(+el.getAttribute("data-i"));return;}
     if(act==="draw-start"){startDraw();return;}
@@ -17986,7 +19035,7 @@ if(!IS_SIM){
     }
   });
   window.addEventListener("pagehide",function(){saveGame();saveClassic();});
-  window.addEventListener("resize",function(){positionTutorial();});
+  window.addEventListener("resize",function(){positionTutorial();positionTutSpot();});
   document.addEventListener("keydown",function(e){
     /* めくり候補（div role="button"）のキーボード操作 */
     if((e.key==="Enter"||e.key===" ")&&e.target&&e.target.closest){
@@ -17996,6 +19045,11 @@ if(!IS_SIM){
         return;}
     }
     if(homeOmikuji&&e.key==="Escape"){closeOmikuji();return;}
+    if(tutStory){
+      if(e.key==="Enter"||e.key===" "||e.key==="ArrowRight")tutStoryNext();
+      else if(e.key==="Escape")tutStorySkip();
+      return;
+    }
     if(!tutorial)return;
     if(e.key==="Escape")endTutorial();
     else if(e.key==="ArrowRight")tutorialNext();
