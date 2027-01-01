@@ -388,14 +388,6 @@ button.cell.fillable.tens{border:2px dashed var(--purple)}
 .cord-sway{transform-box:view-box;transform-origin:130px 88px}
 .draw-stage.spinning .cord-sway{animation:cordsway 1.25s ease-in-out infinite alternate}
 @keyframes cordsway{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
-/* 袋の口から覗く駒（側面）: 抽選前は口が締まっていて見えず、
-   揺らすと口元で跳ね、出たあとは口元に残る */
-.mouth-keg{opacity:0;transform-box:fill-box;transform-origin:center}
-.draw-stage.spinning .mouth-keg{opacity:1;animation:mouthbob 1.15s ease-in-out infinite alternate}
-.draw-stage.revealed .mouth-keg{opacity:1}
-@keyframes mouthbob{
-  from{transform:translateY(1px) rotate(-2.5deg)}
-  to{transform:translateY(-3px) rotate(2.5deg)}}
 /* 出てきた駒: 袋の口から飛び出して、端面（輪の中の数字）を向けて手前に収まる */
 .draw-ball{position:absolute;left:50%;bottom:0;transform:translateX(-50%);
   width:clamp(58px,17vw,74px);height:auto;aspect-ratio:1}
@@ -1237,7 +1229,7 @@ button.cell.fillable.tens{border:2px dashed var(--purple)}
 .draw-sheet.big .draw-hint{min-height:34px;margin-top:2px}
 @media (prefers-reduced-motion:reduce){
   .scorefill{transition:none}
-  .scorebar.shake,.card.round-glow,.cell.rowflash,.row-done-banner,.floater,.target-hit,.btn.focus-btn,.focus-act.ready,.focus-pips.flash .focus-pizza,.choice .card.tier-ssr,.draw-stage.spinning .bag-g,.draw-stage.spinning .bag-bump,.draw-stage.spinning .cord-sway,.draw-stage.spinning .mouth-keg,.draw-stage.revealed .draw-ball,.draw-big-keg{animation-duration:.01s}
+  .scorebar.shake,.card.round-glow,.cell.rowflash,.row-done-banner,.floater,.target-hit,.btn.focus-btn,.focus-act.ready,.focus-pips.flash .focus-pizza,.choice .card.tier-ssr,.draw-stage.spinning .bag-g,.draw-stage.spinning .bag-bump,.draw-stage.spinning .cord-sway,.draw-stage.revealed .draw-ball,.draw-big-keg{animation-duration:.01s}
 }
 /* ===== 選択してから「決定」で確定 =====
    選んだマス・ボタンは金色で塗って枠を付け、
@@ -2203,7 +2195,7 @@ button.cell.fillable.exact{border:2.5px solid var(--gold)}
 .tap-cue .tap-ring,.card-back .back-tap,.wait-dots i,
 .die.rolling,.deal-anim .deal-deck-stack,
 .draw-stage.spinning .bag-g,.draw-stage.spinning .bag-bump,
-.draw-stage.spinning .cord-sway,.draw-stage.spinning .mouth-keg{
+.draw-stage.spinning .cord-sway{
   animation:none}
 .tap-cue .tap-ring,.card-back .back-tap{opacity:.85}
 .wait-dots i{opacity:.55}
@@ -2250,7 +2242,6 @@ button.cell.fillable.exact{border:2.5px solid var(--gold)}
 .turnlog-score .race-marker.anim,.turnlog-score .race-fill.anim{
   animation-duration:.95s}
 .card{transition:box-shadow .65s ease}
-.mouth-keg{transition:opacity 1s ease}
 /* 抽選・サイコロ・ドラフトの操作欄は高さをそろえ、段階が変わっても
    シートが跳ねて見えないようにする */
 .draw-sheet .tap-cue{min-height:56px;margin-top:5px}
@@ -2265,7 +2256,7 @@ button.cell.fillable.exact{border:2.5px solid var(--gold)}
   .toast.deny,.turnlog-score .scorefill.anim,
   .turnlog-score .race-marker.anim,.turnlog-score .race-fill.anim{
     animation:none}
-  .scorefill,.race-fill,.race-marker,.race-boundary,.race-diff,.card,.mouth-keg{transition:none}
+  .scorefill,.race-fill,.race-marker,.race-boundary,.race-diff,.card{transition:none}
 }
 /* 取引停止のサイコロ-1表示 */
 .penalty-chip{flex:none;display:inline-flex;align-items:center;gap:3px;
@@ -3730,10 +3721,11 @@ body{background-image:linear-gradient(var(--veil-bg),var(--veil-bg)),var(--tex-w
    ロシアのロト占い（гадание на лото）を元に、袋から駒を1個引く。
    袋の揺れ・駒の出方は抽選画面と同じゆっくりした動きを使い回す */
 .omikuji-sheet{max-width:430px}
-.omikuji-intro{margin:0 0 4px;text-align:center;color:var(--sub-strong);
-  font-size:12.5px;line-height:1.6;font-weight:700}
-.omikuji-intro .ru{font-family:Georgia,"Times New Roman",serif;
-  color:var(--gold-ink)}
+.omikuji-help-btn{font-weight:900;font-size:15px}
+.omikuji-help{margin:0 0 8px;background:var(--panel2);
+  border:1.5px solid var(--line);padding:9px 13px}
+.omikuji-help p{margin:0;font-size:13px;line-height:1.7;font-weight:700;
+  color:var(--sub-strong)}
 .omikuji-stage{margin:0 auto}
 .omikuji-stage .draw-ball{width:clamp(68px,20vw,86px)}
 .omikuji-result{min-height:138px;display:flex;flex-direction:column;
@@ -3768,7 +3760,7 @@ body{background-image:linear-gradient(var(--veil-bg),var(--veil-bg)),var(--tex-w
   font-family:"Zen Maru Gothic",sans-serif;font-weight:900;letter-spacing:.04em}
 @media (prefers-reduced-motion:reduce){
   .omikuji-stage.spinning .bag-g,.omikuji-stage.spinning .bag-bump,
-  .omikuji-stage.spinning .cord-sway,.omikuji-stage.spinning .mouth-keg,
+  .omikuji-stage.spinning .cord-sway,
   .omikuji-stage.revealed .draw-ball{animation:none}
 }
 
@@ -8013,7 +8005,7 @@ var START_SE_ACTS=["home-start-confirm","newgame-confirm","restart",
 /* クリック音を鳴らす選択系の操作（専用の効果音がある操作は除く） */
 var CLICK_SE_ACTS=["home-continue","home-omikuji","home-tutorial","home-makai",
   "stage-prev","stage-next",
-  "open-home","omikuji-close","classic-auto","classic-history",
+  "open-home","omikuji-close","omikuji-help","classic-auto","classic-history",
   "classic-home","classic-intro-close","classic-rules","open-menu",
   "menu-newgame","open-log",
   "open-public-rules",
@@ -9433,6 +9425,8 @@ var homeFocusPending=!IS_SIM, tutorialAfterDeal=false;
    表示し続けて引き直しはできない。日付が変わればまた引ける */
 var omikuji={phase:"ready",num:null,history:[]};
 var omikujiTimer=null, omikujiFocusPending=false;
+/* おみくじの詳しい説明（「？」ボタンで開閉する）の表示状態 */
+var omikujiHelp=false;
 /* 普通のロト（魔改造前のもとのロシア式ロト）の状態。魔改造版の
    対戦とは別で、状態は魔改造版と同じ方式で別のキーに自動保存し、
    ホームに戻っても、再読み込みしても続きから再開できる */
@@ -16273,8 +16267,8 @@ function kegSidePaths(){
     '<ellipse class="keg-side-top-ring" cx="30" cy="6" rx="8" ry="2.2"/>';
 }
 /* 布の袋（мешок）: 濃い色の巾着。駒は不透明な袋の中にあり、
-   揺らすと布越しの膨らみが動き、口元に駒の側面が覗く。
-   袋の脇に置いた駒で側面の形（膨らみ＋横溝）も見せる */
+   揺らすと布越しの膨らみが動く。袋の横・口元に置く装飾の駒は
+   v0.44.0 で全画面から取り除いた（袋だけを描く） */
 function bagSVG(){
   var bumps=[[94,148,21],[152,176,25],[170,126,16],[106,196,15],[132,138,13]];
   var h='<svg viewBox="0 0 260 238" aria-hidden="true" focusable="false">';
@@ -16290,17 +16284,7 @@ function bagSVG(){
     '<image href="'+TEX_CLOTH_URI+'" width="84" height="84"'+
     ' preserveAspectRatio="xMidYMid slice"/></pattern></defs>';
   h+='<ellipse class="bag-shadow" cx="130" cy="224" rx="92" ry="9"/>';
-  /* 袋の脇の駒（側面） */
-  h+='<g transform="translate(14 166) rotate(-7 20 23) scale(.68)">'+kegSidePaths()+'</g>';
-  h+='<g transform="translate(206 172) rotate(8 18 21) scale(.6)">'+kegSidePaths()+'</g>';
   h+='<g class="bag-g">';
-  /* 口元の駒（側面）: ひだの奥に隠れ、揺らすと跳ねる */
-  h+='<g class="mouth-keg" style="animation-delay:-.05s">'+
-     '<g transform="translate(88 16) rotate(-14 15 17) scale(.52)">'+kegSidePaths()+'</g></g>';
-  h+='<g class="mouth-keg" style="animation-delay:-.18s">'+
-     '<g transform="translate(140 14) rotate(13 15 17) scale(.52)">'+kegSidePaths()+'</g></g>';
-  h+='<g class="mouth-keg" style="animation-delay:-.11s">'+
-     '<g transform="translate(114 6) rotate(-3 16 19) scale(.56)">'+kegSidePaths()+'</g></g>';
   /* 締めた口のひだ（下の塗りは画像が読めないときの地色） */
   var ruffleD="M94 78 C84 60 90 44 101 40 C98 29 111 22 119 31 "+
      "C123 21 137 21 141 31 C149 22 162 29 159 40 C170 44 176 60 166 78 Z";
@@ -18780,6 +18764,7 @@ function syncOmikujiDaily(){
 }
 function openOmikuji(){
   syncOmikujiDaily();
+  omikujiHelp=false;
   homeOmikuji=true;
   omikujiFocusPending=true;
   render();
@@ -18854,11 +18839,16 @@ function omikujiOverlayHTML(){
   return '<div class="overlay" data-act="omikuji-close" role="dialog" '+
     'aria-modal="true" aria-label="おみくじ">'+
     '<div class="sheet omikuji-sheet"><div class="sheet-head"><h2>おみくじ</h2>'+
-    '<button class="btn sheet-close" data-act="omikuji-close">閉じる</button></div>'+
+    '<div class="sheet-head-btns">'+
+    '<button class="btn sheet-close omikuji-help-btn" data-act="omikuji-help" '+
+    'aria-expanded="'+!!omikujiHelp+'" aria-label="おみくじの説明">？</button>'+
+    '<button class="btn sheet-close" data-act="omikuji-close">閉じる</button>'+
+    "</div></div>"+
     '<div class="sheet-body">'+
-    '<p class="omikuji-intro">ロシアのロト占い <span class="ru" lang="ru">'+
-    "гадание на лото</span> を元にしたおまけ。袋から駒を1個引き、"+
-    "各位を足して一桁にする。特別な数字は足さずそのまま。1日1回だけ。</p>"+
+    (omikujiHelp
+      ?'<div class="omikuji-help"><p>袋から駒を1個引き、各位を足して一桁にする。'+
+        "特別な数字は足さずそのまま。1日一回だけの運試し。</p></div>"
+      :"")+
     '<div class="draw-stage omikuji-stage '+stageCls+'" aria-hidden="true">'+
     bagSVG()+'<div class="draw-ball">'+
     (phase==="revealed"&&num!==null?kegSVG(num):kegSVG("?","wait"))+
@@ -19104,7 +19094,7 @@ function homeHTML(){
     "</nav>"+
     (standalone?"":'<p class="home-add-note">ホーム画面に追加できます'+
       '（Safariの共有ボタン →「ホーム画面に追加」）</p>')+
-    '<div class="home-version">v0.43.0</div>'+
+    '<div class="home-version">v0.44.0</div>'+
     '<div class="home-footer">'+
     '<a class="home-contact" href="https://forms.gle/dXEMHCRG3FUAVSfN7" '+
     'target="_blank" rel="noopener">バグ報告・お問い合わせ</a>'+
@@ -19495,6 +19485,7 @@ if(!IS_SIM){
     if(act==="home-classic"){startClassic();return;}
     if(act==="home-omikuji"){openOmikuji();return;}
     if(act==="omikuji-draw"){drawOmikuji();return;}
+    if(act==="omikuji-help"){omikujiHelp=!omikujiHelp;render();return;}
     if(act==="omikuji-close"){
       if(el.classList.contains("overlay")&&e.target!==el)return;
       closeOmikuji();return;
