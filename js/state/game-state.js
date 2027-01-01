@@ -128,7 +128,7 @@ function newGame(stageIdx){
       "山札は"+stage.biasLabel+"です");
   addLog("sys","全"+CFG.maxRounds+"ラウンド、多く稼いだ方の勝ち。"+
     "同額なら決着がつくまで延長。駒を選ぶ順番はサイコロで決め、"+
-    "置くときは相手の予定を見てから決める");
+    "置くときは相手の見込みを見てから決める");
   addLog("sys","アイテム あなた『"+itemNames(G.player).join("・")+
     "』／相手『"+itemNames(G.enemy).join("・")+
     "』（列完成でもう1個、上限"+CFG.itemMax+"個）");
@@ -744,6 +744,11 @@ function loadGame(){
 }
 function resumeRestored(){
   var seq=gameSeq;
+  if(G.phase==="refill"){
+    /* 補充の途中で離れていたら、候補は見た済みとして
+       表向き・タップ可能なまま再開する（めくり直しにしない） */
+    G.refillFlipStarted=true; G.refillFlipReady=true;
+  }
   if(G.phase==="dealing"){
     /* 配布の途中で離れていたら、同じ候補3枚のまま再開する。
        旧保存（配布で自分のカードが配られていた頃）は、その手札のまま開始 */

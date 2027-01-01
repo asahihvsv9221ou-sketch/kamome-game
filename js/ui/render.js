@@ -309,7 +309,7 @@ function focusBarHTML(){
     (leftNum!==null
       ?'<span class="left-keg '+(leftNum%2?"odd":"even")+'">'+leftNum+'</span>'
       :'<span class="left-num">—</span>')+
-    (leftReserved?'<span class="focus-tag">相手の予定</span>'
+    (leftReserved?'<span class="focus-tag">相手の見込み</span>'
       :leftStealable?'<span class="focus-tag stealable">先に取れる</span>':"")+
     '</button>'+
     '<button class="focus-act wild-act'+(wildSel?" selected":wildReady?" ready":"")+
@@ -703,7 +703,7 @@ function intentHTML(){
       ?"+"+rub(plan.totalScore)
       :"0₽");
   if(plan.totalBonus>0)total+="・非課税+"+rub(plan.totalBonus);
-  var label="相手の予定："+plan.actions.map(intentChipText).join("、")+
+  var label="相手の見込み："+plan.actions.map(intentChipText).join("、")+
     "。合計の見込みは儲け"+(plan.totalScore>0?rub(plan.totalScore):"なし")+
     (plan.totalBonus>0?"、非課税"+rub(plan.totalBonus):"")+
     "（課税で引かれる前）"+
@@ -711,11 +711,11 @@ function intentHTML(){
       (plan.roleTotal>0?"、役+"+rub(plan.roleTotal):""):"");
   return '<div class="intent-strip'+(intentOpen?" open":"")+'">'+
     '<span class="intent-main" role="img" aria-label="'+esc(label)+
-    '" title="'+esc(label)+'"><span class="intent-label">相手の予定</span>'+
+    '" title="'+esc(label)+'"><span class="intent-label">相手の見込み</span>'+
     chips+'<span class="intent-total">'+esc(total)+"</span></span>"+
     '<button class="intent-toggle" data-act="intent-toggle" '+
     'aria-expanded="'+(intentOpen?"true":"false")+'" aria-label="'+
-    (intentOpen?"相手の予定をたたむ":"相手の予定をすべて表示")+'">'+
+    (intentOpen?"相手の見込みをたたむ":"相手の見込みをすべて表示")+'">'+
     (intentOpen?"∧":"∨")+"</button></div>";
 }
 /* テクスチャ画像（木目・布）は外部ファイル参照をやめ、data URIで
@@ -1475,12 +1475,15 @@ function cardHTML(card,ci,actor,activeNumber,extraClass){
            '">'+(recommended?'<span class="rec-mark" aria-hidden="true">ヒント</span>':"")+'<span class="cell-num">'+cell.num+'</span>'+
            (badge.text?'<span class="cell-badge '+badge.cls+(badge.dim?" dim":"")+'" aria-hidden="true"></span>':"")+'</button>';
       }else{
-        /* 選択中の駒では置けないマスでも、他の手持ち駒で置けるなら
-           一致ガイド（完全一致・一の位・十の位）を付ける。
-           どの駒でも置けないマスは従来どおり暗い表示（no-fill） */
+        /* 駒を何も選択していないときだけ、他の手持ち駒で置ける
+           マスにも一致ガイド（完全一致・一の位・十の位）を付ける。
+           駒を選択している間は、その駒のガイドだけにする
+           （v0.44.4）。どの駒でも置けないマスは従来どおり
+           暗い表示（no-fill） */
         var guideCls="";
         if(isPlayer&&ci>=0&&!cell.filled&&!handHasWild&&
-           G.phase==="player"&&!G.busy&&!G.confirming){
+           G.phase==="player"&&!G.busy&&!G.confirming&&
+           (G.selectedPiece===null||G.selectedPiece===undefined)){
           var gk=handMatchKind(cell.num,G.selectedPiece);
           if(gk)guideCls=" match-"+gk+
             (gk==="tens"&&(G.player.tensFocusGained||
@@ -2964,7 +2967,7 @@ function draftOverlayHTML(){
   }).join("");
   var action=d.complete
     ?'<button class="btn primary draw-btn" data-act="draft-next" '+
-      'aria-label="ターンへ（相手の予定を見て、自分の2個を置くか破棄する）">ターンへ</button>'
+      'aria-label="ターンへ（相手の見込みを見て、自分の2個を置くか破棄する）">ターンへ</button>'
     :(picker==="player"?""
       :waitDotsHTML("相手の選択を待っています"));
   var notice=G.draftNotice

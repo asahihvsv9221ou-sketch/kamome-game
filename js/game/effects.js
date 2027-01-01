@@ -109,6 +109,7 @@ function startPlayerRefill(){
     addEvent("sys","補充");
     addLog("sys","補充の候補は1枚");
     render();
+    scheduleRefillFlip();
     return true;
   }
   if(G.player.cards.length>=refillCap())return false;
@@ -118,6 +119,7 @@ function startPlayerRefill(){
   addEvent("sys","補充");
   addLog("sys","補充の候補は"+G.refillCards.length+"枚");
   render();
+  scheduleRefillFlip();
   return true;
 }
 /* 相手の補充も自分と同じく、候補3枚から1枚選ぶ形にする
@@ -165,6 +167,9 @@ function nextRound(){
 }
 function chooseRefill(idx){
   if(G.phase!=="refill"||G.busy)return;
+  /* 裏面の静止中・めくり中は選べない（表が見えてから選ぶ。
+     配布の dealFlipReady と同じ守り） */
+  if(!IS_SIM&&!G.refillFlipReady)return;
   var chosen=G.refillCards[idx]; if(!chosen)return;
   sePaperFlip(); /* 補充カード（紙）を選ぶ: ペラッという紙めくりの音 */
   G.refillCards.forEach(function(c,i){ if(i!==idx)G.discard.push(c); });
@@ -222,6 +227,33 @@ function scheduleDealFlip(){
     if(el)el.classList.add("flip-started");
     else render();
   },900);
+}
+/* 補充候補のめくり開始。配布（scheduleDealFlip）と同方式で
+   状態をゲーム側に持つ。再描画で候補の DOM が作り直されても、
+   めくりとタップ不可のロックが最初からやり直しにならない
+   ようにする（v0.44.4。以前は CSS アニメーション任せで、
+   再描画のたびにめくり直しになり1回目のタップが無効化した）。
+   補充は静止400msと短め（配布は900ms） */
+function scheduleRefillFlip(){
+  if(IS_SIM||!G||G.phase!=="refill")return;
+  var seq=gameSeq;
+  G.refillFlipStarted=false;
+  G.refillFlipReady=false;
+  setTimeout(function(){
+    if(seq!==gameSeq||!G||G.phase!=="refill"||G.refillFlipStarted)return;
+    G.refillFlipStarted=true;
+    /* めくり（2.15秒＋3枚目の遅れ）が終わって表が読めるように
+       なってから選べるようにする */
+    setTimeout(function(){
+      if(seq!==gameSeq||!G||G.phase!=="refill")return;
+      G.refillFlipReady=true;
+      var doneEl=document.querySelector(".refill-choices");
+      if(doneEl)doneEl.classList.add("flip-done");
+    },reducedMotion()?1400:2600);
+    var el=document.querySelector(".refill-choices");
+    if(el)el.classList.add("flip-started");
+    else render();
+  },400);
 }
 /* 配布: 同時にめくれた候補3枚から1枚選んで対戦開始。
    選ばなかった候補は捨て札へ回る */

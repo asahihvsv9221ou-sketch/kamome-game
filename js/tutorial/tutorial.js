@@ -43,7 +43,7 @@ function tutorialSteps(){
        "<b>「おすすめ」</b>は強い候補の目印です。"+
        "<b>「手札を見る」</b>で相手のカードも確認できます。",
      visual:'<div class="tut-kegs">'+kegs+"</div>"},
-    {target:"enemy",pos:"bottom",title:"相手の予定を確認する",
+    {target:"enemy",pos:"bottom",title:"相手の見込みを確認する",
      body:"駒を取り終えると、相手の<b>配置予定</b>と<b>獲得見込み</b>が表示されます。"+
        "相手が大きく稼ぐときは、<b>課税</b>で儲けを減らすか、"+
        "自分も稼いで対抗しましょう。"+
@@ -105,7 +105,7 @@ function tutorialSteps(){
        "<b>リロール</b>：未選択の駒を引き直す<br>"+
        "<b>トリック</b>：自分の駒と相手の駒をランダム交換<br>"+
        "<b>二重取り</b>：このターンの儲けと非課税が"+CFG.doubleRate+"倍<br>"+
-       "アイテムは相手も所持・使用します。相手が使用すると<b>「相手の予定」</b>に表示されます。",
+       "アイテムは相手も所持・使用します。相手が使用すると<b>「相手の見込み」</b>に表示されます。",
      visual:'<div class="tut-facts"><span>↻ リロール</span>'+
        '<span>⇄ トリック</span><span>×'+CFG.doubleRate+' 二重取り</span></div>'},
     {target:"race",pos:"bottom",title:"課税と逆転補正",
@@ -567,7 +567,7 @@ function tutCoachText(){
     }
     if(r===2){
       if(!tutAssigned(21)&&!tutAssigned(77)&&!t.planSeen)
-        return "相手のカードのまわりには「相手の予定」、その下には「見込み」が出ていますね。置く前に、相手がどれくらい稼ぎそうかも見ておくといいですよ。";
+        return "相手のカードの下には「相手の見込み」が出ていますね。置く前に、相手がどれくらい稼ぎそうか、見ておくといいですよ。";
       if(!tutAssigned(21))return "21は25のマスへ置きましょう。十の位が一致していますね。置けばコペイカが1枚もらえます。";
       if(!tutAssigned(77))return "77は37のマスへ。こちらは一の位が一致しています。一の位一致は、相手に課税をかける置き方ですよ。";
       return "これで全部そろいましたね。「決定」を押してください。";

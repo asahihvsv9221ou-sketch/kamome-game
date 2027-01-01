@@ -6915,3 +6915,52 @@ button.cell.fillable.chosen .cell-badge.chosen{
 /* 効果チップ・バッジ類の角をドット型に統一 */
 .cell-badge,.rec-mark,.forecast-chip,.item-chip,.role-chip,.focus-tag{
   border-radius:0;clip-path:var(--dot-notch)}
+
+/* ===== v0.44.4: ガイド枠・メーター金枠・増減チップ・操作ゾーン外枠 =====
+   残っていた角丸の枠を既存ドット型（--dot-notch、欠き4px/2px）に
+   そろえる。色分け（金・青・緑・赤）と実線／破線の区別はそのまま。
+   円そのものに意味がある要素（ボール・サイコロの目・駒・
+   ピザ型ゲージ・コイン）は対象外 */
+.card .grid .cell.fillable,.card .hand-grid .cell.fillable,
+.card .grid .cell.no-fill,.card .hand-grid .cell.no-fill,
+.card .grid .cell.recommend,.card .hand-grid .cell.recommend,
+.card .grid .cell.pending,.card .hand-grid .cell.pending{
+  border-radius:0;clip-path:var(--dot-notch)}
+.race-track,.screen .race-track,.screen.p3 .race-track,.center .race-track{
+  border-radius:0;clip-path:var(--dot-notch)}
+.race-fillwrap,.race-track .race-fillwrap{
+  border-radius:0;clip-path:var(--dot-notch)}
+.scorebar,.scorerow .scorebar,.turnlog-score .scorebar{
+  border-radius:0;clip-path:var(--dot-notch)}
+.race-diff,.floater,.scoretoken{border-radius:0;clip-path:var(--dot-notch)}
+/* .race .floater は詳細度の高い側で border-radius:16px を
+   付け直していたため、同詳細度で打ち消す */
+.race .floater{border-radius:0;clip-path:var(--dot-notch)}
+.controls{border-radius:0;clip-path:var(--dot-notch)}
+
+/* ===== v0.44.4: 補充のめくりを再描画に強くする =====
+   補充候補は scheduleRefillFlip が .flip-started を付けるまで
+   裏面のまま静止し、めくり完了（.flip-done）後は再描画でも
+   最初から表向き・タップ可能に描く。配布側と同じ構造 */
+.refill-choices:not(.flip-started) .flip-inner{animation:none}
+.refill-choices:not(.flip-started) .flip-face.flip-back{
+  animation:none;visibility:visible;transform:none}
+.refill-choices:not(.flip-started) .flip-face.flip-front{
+  animation:none;visibility:hidden;transform:rotateY(-88deg)}
+.refill-choices.flip-done .flip-choice{animation:none;pointer-events:auto}
+.refill-choices.flip-done .flip-inner{animation:none}
+.refill-choices.flip-done .flip-face.flip-back{
+  animation:none;visibility:hidden}
+.refill-choices.flip-done .flip-face.flip-front{
+  animation:none;visibility:visible;transform:none}
+@media (prefers-reduced-motion:reduce){
+  .refill-choices:not(.flip-started) .flip-face.flip-back{
+    animation:none;visibility:visible;opacity:1;transform:none}
+  .refill-choices:not(.flip-started) .flip-face.flip-front{
+    animation:none;visibility:hidden;opacity:0;transform:none}
+  .refill-choices.flip-done .flip-choice{animation:none;pointer-events:auto}
+  .refill-choices.flip-done .flip-face.flip-back{
+    animation:none;visibility:hidden;opacity:0}
+  .refill-choices.flip-done .flip-face.flip-front{
+    animation:none;visibility:visible;opacity:1;transform:none}
+}

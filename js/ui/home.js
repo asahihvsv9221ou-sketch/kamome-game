@@ -230,7 +230,7 @@ function homeHTML(){
     "</nav>"+
     (standalone?"":'<p class="home-add-note">ホーム画面に追加できます'+
       '（Safariの共有ボタン →「ホーム画面に追加」）</p>')+
-    '<div class="home-version">v0.44.3</div>'+
+    '<div class="home-version">v0.44.6</div>'+
     '<div class="home-footer">'+
     '<a class="home-contact" href="https://forms.gle/dXEMHCRG3FUAVSfN7" '+
     'target="_blank" rel="noopener">バグ報告・お問い合わせ</a>'+
@@ -310,7 +310,7 @@ function overlayHTML(){
     h+='<div class="overlay" role="dialog" aria-modal="true" aria-label="補充カード">'+
       '<div class="sheet"><div class="sheet-head"><h2>補充</h2></div>'+
       '<div class="sheet-body">'+
-      '<div class="choices refill-choices">'+(function(){
+      '<div class="choices refill-choices'+(G.refillFlipReady?" flip-done":G.refillFlipStarted?" flip-started":"")+'">'+(function(){
         var refillRecs=refillRecommendations(G.refillCards);
         return G.refillCards.map(function(card,i){
           var recommended=!!refillRecs[i];
