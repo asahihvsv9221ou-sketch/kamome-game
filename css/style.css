@@ -6852,8 +6852,12 @@ button.cell.fillable.chosen .cell-badge.chosen{
 .skin-thumb{border-radius:0;clip-path:var(--dot-notch)}
 /* --- ボタン類: ::before 方式へ寄せる（未適用分） --- */
 #tutNextBtn,#tutSkip,.story-box-next{
-  border-radius:0;position:relative;isolation:isolate;
+  border-radius:0;isolation:isolate;
   background:transparent;border-color:transparent}
+/* position は元の指定（#tutNextBtn・#tutSkip は fixed、.story-box-next は
+   フレックス内の通常配置）を打ち消さない。::before の基準として
+   position が要るのは .story-box-next だけなので、そこにだけ付ける */
+.story-box-next{position:relative}
 #tutNextBtn{--bf:#8a5d06;--bw:3px;--bb:var(--gold);--bbi:none}
 #tutSkip{--bf:var(--line);--bw:1.5px;--bb:var(--panel);--bbi:none}
 .story-box-next{--bf:var(--gold);--bw:1.5px;--bb:var(--gold-bg);--bbi:none}
