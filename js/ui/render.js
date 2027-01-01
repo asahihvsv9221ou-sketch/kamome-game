@@ -1,3 +1,4 @@
+"use strict";
 /* ===== 描画 ===== */
 /* 文字ラベルの代わりの小さなアイコン（形で状態を示す） */
 function destIconHTML(kind){
