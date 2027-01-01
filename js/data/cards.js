@@ -1,3 +1,4 @@
+"use strict";
 /* ===== カード定義（20種。round = 毎ラウンド開始時効果）
    段階はN／R／SR／SSRの4段階で、tierが段階、
    copies = 山札に入る枚数（もとの12種はN8／R5／SR2／SSR1、
